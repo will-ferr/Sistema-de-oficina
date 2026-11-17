@@ -1,0 +1,90 @@
+import { useQuery } from '@tanstack/react-query'
+import { KeyRound, Pencil, Plus } from 'lucide-react'
+import { useState } from 'react'
+import { EmptyState, ErrorState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { usersService } from '@/services/users'
+import type { User } from '@/types/auth'
+import { formatDateTime } from '@/utils/format'
+import { RoleLabels } from '@/utils/permissions'
+import { ResetPasswordDialog } from './ResetPasswordDialog'
+import { UserFormDialog } from './UserFormDialog'
+
+export function UsersPage() {
+  const query = useQuery({ queryKey: ['users'], queryFn: usersService.list })
+  const [editing, setEditing] = useState<User | 'new' | null>(null)
+  const [resetting, setResetting] = useState<User | null>(null)
+
+  return (
+    <>
+      <PageHeader
+        title="Usuários"
+        description="Contas de acesso ao sistema e seus perfis."
+        actions={
+          <Button onClick={() => setEditing('new')}>
+            <Plus aria-hidden /> Novo usuário
+          </Button>
+        }
+      />
+
+      {query.isPending && <LoadingRows />}
+      {query.isError && <ErrorState error={query.error} onRetry={() => query.refetch()} />}
+      {query.data?.length === 0 && <EmptyState title="Nenhum usuário cadastrado" />}
+
+      {query.data && query.data.length > 0 && (
+        <div className="rounded-lg border bg-card">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Nome</TableHead>
+                <TableHead className="hidden md:table-cell">E-mail</TableHead>
+                <TableHead>Perfis</TableHead>
+                <TableHead className="hidden sm:table-cell">Situação</TableHead>
+                <TableHead className="hidden lg:table-cell">Último acesso</TableHead>
+                <TableHead className="w-24 text-right">Ações</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {query.data.map((user) => (
+                <TableRow key={user.id}>
+                  <TableCell className="font-medium">{user.name}</TableCell>
+                  <TableCell className="hidden text-muted-foreground md:table-cell">{user.email}</TableCell>
+                  <TableCell>
+                    <div className="flex flex-wrap gap-1">
+                      {user.roles.map((role) => (
+                        <Badge key={role} variant="secondary">
+                          {RoleLabels[role] ?? role}
+                        </Badge>
+                      ))}
+                    </div>
+                  </TableCell>
+                  <TableCell className="hidden sm:table-cell">
+                    <Badge variant={user.isActive ? 'outline' : 'destructive'}>{user.isActive ? 'Ativo' : 'Inativo'}</Badge>
+                  </TableCell>
+                  <TableCell className="hidden text-muted-foreground lg:table-cell">
+                    {user.lastLoginAt ? formatDateTime(user.lastLoginAt) : 'Nunca'}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button variant="ghost" size="icon-sm" aria-label={`Editar ${user.name}`} onClick={() => setEditing(user)}>
+                      <Pencil />
+                    </Button>
+                    <Button variant="ghost" size="icon-sm" aria-label={`Redefinir senha de ${user.name}`} onClick={() => setResetting(user)}>
+                      <KeyRound />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+
+      {editing && (
+        <UserFormDialog user={editing === 'new' ? null : editing} open onOpenChange={(open) => !open && setEditing(null)} />
+      )}
+      {resetting && <ResetPasswordDialog user={resetting} open onOpenChange={(open) => !open && setResetting(null)} />}
+    </>
+  )
+}

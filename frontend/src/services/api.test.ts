@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { server } from '@/test/server'
-import { api, ApiError } from './api'
+import { api, ApiError, configureAuth, tokenStore } from './api'
 
 async function captureError(request: Promise<unknown>): Promise<ApiError> {
   try {
@@ -11,6 +11,8 @@ async function captureError(request: Promise<unknown>): Promise<ApiError> {
   }
   throw new Error('A requisição deveria ter falhado')
 }
+
+afterEach(() => tokenStore.set(null))
 
 describe('api client', () => {
   it('converts validation problems into ApiError with field errors', async () => {
@@ -59,5 +61,38 @@ describe('api client', () => {
 
     expect(error.code).toBe('network_error')
     expect(error.message).toMatch(/Não foi possível conectar/)
+  })
+
+  it('sends the access token and, on 401, refreshes once and retries the request', async () => {
+    tokenStore.set('expired')
+    const refresh = vi.fn(async () => {
+      tokenStore.set('fresh')
+      return 'fresh'
+    })
+    configureAuth({ refresh, onSessionExpired: vi.fn() })
+    server.use(
+      http.get('/api/protected', ({ request }) =>
+        request.headers.get('Authorization') === 'Bearer fresh'
+          ? HttpResponse.json({ ok: true })
+          : new HttpResponse(null, { status: 401 }),
+      ),
+    )
+
+    const [a, b] = await Promise.all([api.get('/api/protected'), api.get('/api/protected')])
+
+    expect(a.data).toEqual({ ok: true })
+    expect(b.data).toEqual({ ok: true })
+    expect(refresh).toHaveBeenCalledTimes(1) // concurrent 401s share one refresh
+  })
+
+  it('ends the session when the refresh fails', async () => {
+    const onSessionExpired = vi.fn()
+    configureAuth({ refresh: async () => null, onSessionExpired })
+    server.use(http.get('/api/protected', () => new HttpResponse(null, { status: 401 })))
+
+    const error = await captureError(api.get('/api/protected'))
+
+    expect(error.status).toBe(401)
+    expect(onSessionExpired).toHaveBeenCalledOnce()
   })
 })

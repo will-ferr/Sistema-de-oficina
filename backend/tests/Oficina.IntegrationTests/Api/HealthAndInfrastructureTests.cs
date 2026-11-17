@@ -42,7 +42,9 @@ public class HealthAndInfrastructureTests(OficinaApiFactory factory)
     [Fact]
     public async Task Unknown_routes_return_problem_details_with_trace_id()
     {
-        var response = await _client.GetAsync("/api/rota-inexistente");
+        var client = await factory.CreateAdminClientAsync();
+
+        var response = await client.GetAsync("/api/rota-inexistente");
 
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
         response.Content.Headers.ContentType?.MediaType.ShouldBe("application/problem+json");

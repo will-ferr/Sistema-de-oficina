@@ -11,7 +11,7 @@ public static class HealthCheckExtensions
     /// </summary>
     public static WebApplication MapHealthEndpoints(this WebApplication app)
     {
-        app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+        app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false }).AllowAnonymous();
 
         app.MapHealthChecks("/health/ready", new HealthCheckOptions
         {
@@ -26,7 +26,7 @@ public static class HealthCheckExtensions
                     checks = report.Entries.ToDictionary(e => e.Key, e => e.Value.Status.ToString())
                 }));
             }
-        });
+        }).AllowAnonymous();
 
         return app;
     }

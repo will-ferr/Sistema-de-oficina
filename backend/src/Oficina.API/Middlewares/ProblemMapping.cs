@@ -30,6 +30,12 @@ public sealed record ProblemMapping(
                 .GroupBy(e => ToCamelCase(e.PropertyName))
                 .ToDictionary(g => g.Key, g => g.Select(e => e.ErrorMessage).Distinct().ToArray())),
 
+        AuthenticationFailedException authentication => new(
+            StatusCodes.Status401Unauthorized, "Não autenticado", authentication.Message, "authentication_failed"),
+
+        UnauthorizedAccessException => new(
+            StatusCodes.Status401Unauthorized, "Não autenticado", "Faça login para continuar.", "authentication_required"),
+
         NotFoundException notFound => new(
             StatusCodes.Status404NotFound, "Recurso não encontrado", notFound.Message, "not_found"),
 
