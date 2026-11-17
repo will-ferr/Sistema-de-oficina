@@ -1,0 +1,93 @@
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { Plus } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { Pagination, SearchBar } from '@/components/shared/ListControls'
+import { NativeSelect } from '@/components/shared/NativeSelect'
+import { EmptyState, ErrorState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { useAuth } from '@/contexts/AuthContext'
+import { useListState } from '@/hooks/useListState'
+import { vehiclesService } from '@/services/registry'
+import { formatNumber, formatPlate } from '@/utils/format'
+import { optionsOf, vehicleTypeLabels } from '@/utils/labels'
+import { Permissions } from '@/utils/permissions'
+import { VehicleFormDialog } from './VehicleFormDialog'
+
+export function VehiclesPage() {
+  const { can } = useAuth()
+  const navigate = useNavigate()
+  const [creating, setCreating] = useState(false)
+  const list = useListState({ type: '' })
+  const query = useQuery({
+    queryKey: ['vehicles', list.params],
+    queryFn: () => vehiclesService.list(list.params),
+    placeholderData: keepPreviousData,
+  })
+
+  return (
+    <>
+      <PageHeader
+        title="Veículos"
+        description="Carros e motos atendidos, com o histórico de manutenção de cada um."
+        actions={
+          can(Permissions.vehiclesManage) && (
+            <Button onClick={() => setCreating(true)}>
+              <Plus aria-hidden /> Novo veículo
+            </Button>
+          )
+        }
+      />
+
+      <SearchBar value={list.search} onChange={list.setSearch} placeholder="Buscar por placa, marca, modelo ou cliente">
+        <NativeSelect aria-label="Tipo de veículo" value={list.filters.type} onChange={(e) => list.setFilter('type', e.target.value)}>
+          <option value="">Carros e motos</option>
+          {optionsOf(vehicleTypeLabels).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </NativeSelect>
+      </SearchBar>
+
+      {query.isPending && <LoadingRows />}
+      {query.isError && <ErrorState error={query.error} onRetry={() => query.refetch()} />}
+      {query.data?.totalCount === 0 && <EmptyState title="Nenhum veículo encontrado" />}
+
+      {query.data && query.data.totalCount > 0 && (
+        <>
+          <div className="rounded-lg border bg-card">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Placa</TableHead>
+                  <TableHead>Veículo</TableHead>
+                  <TableHead className="hidden md:table-cell">Cliente</TableHead>
+                  <TableHead className="hidden text-right sm:table-cell">Quilometragem</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {query.data.items.map((v) => (
+                  <TableRow key={v.id} className="cursor-pointer" onClick={() => navigate(`/veiculos/${v.id}`)}>
+                    <TableCell>
+                      <Link to={`/veiculos/${v.id}`} className="font-mono font-semibold hover:underline" onClick={(e) => e.stopPropagation()}>
+                        {formatPlate(v.plate)}
+                      </Link>
+                    </TableCell>
+                    <TableCell>
+                      {v.brand} {v.model} {v.modelYear}
+                      <Badge variant="outline" className="ml-2 text-[10px]">{vehicleTypeLabels[v.type]}</Badge>
+                    </TableCell>
+                    <TableCell className="hidden md:table-cell">{v.customerName}</TableCell>
+                    <TableCell className="hidden text-right tabular-nums sm:table-cell">{formatNumber(v.currentMileage)} km</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+          <Pagination page={query.data.page} totalPages={query.data.totalPages} totalCount={query.data.totalCount} onPageChange={list.setPage} />
+        </>
+      )}
+
+      {creating && <VehicleFormDialog open onOpenChange={setCreating} onSaved={(v) => navigate(`/veiculos/${v.id}`)} />}
+    </>
+  )
+}

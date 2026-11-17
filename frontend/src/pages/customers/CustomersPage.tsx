@@ -1,0 +1,97 @@
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { Plus } from 'lucide-react'
+import { Link, useNavigate } from 'react-router'
+import { Pagination, SearchBar } from '@/components/shared/ListControls'
+import { NativeSelect } from '@/components/shared/NativeSelect'
+import { EmptyState, ErrorState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { useAuth } from '@/contexts/AuthContext'
+import { useListState } from '@/hooks/useListState'
+import { customersService } from '@/services/registry'
+import { formatPhone } from '@/utils/format'
+import { optionsOf, personTypeLabels } from '@/utils/labels'
+import { Permissions } from '@/utils/permissions'
+
+export function CustomersPage() {
+  const { can } = useAuth()
+  const navigate = useNavigate()
+  const list = useListState({ type: '' })
+  const query = useQuery({
+    queryKey: ['customers', list.params],
+    queryFn: () => customersService.list(list.params),
+    placeholderData: keepPreviousData,
+  })
+
+  return (
+    <>
+      <PageHeader
+        title="Clientes"
+        description="Pessoas físicas e jurídicas atendidas pela oficina."
+        actions={
+          can(Permissions.customersManage) && (
+            <Button render={<Link to="/clientes/novo" />}>
+              <Plus aria-hidden /> Novo cliente
+            </Button>
+          )
+        }
+      />
+
+      <SearchBar value={list.search} onChange={list.setSearch} placeholder="Buscar por nome, CPF/CNPJ, telefone ou e-mail">
+        <NativeSelect aria-label="Tipo de pessoa" value={list.filters.type} onChange={(e) => list.setFilter('type', e.target.value)}>
+          <option value="">Todos os tipos</option>
+          {optionsOf(personTypeLabels).map((o) => (
+            <option key={o.value} value={o.value}>{o.label}</option>
+          ))}
+        </NativeSelect>
+      </SearchBar>
+
+      {query.isPending && <LoadingRows />}
+      {query.isError && <ErrorState error={query.error} onRetry={() => query.refetch()} />}
+      {query.data?.totalCount === 0 && (
+        <EmptyState
+          title={list.params.search ? 'Nenhum cliente encontrado' : 'Nenhum cliente cadastrado'}
+          description={list.params.search ? 'Tente outro termo de busca.' : 'Cadastre o primeiro cliente para abrir ordens de serviço.'}
+        />
+      )}
+
+      {query.data && query.data.totalCount > 0 && (
+        <>
+          <div className="rounded-lg border bg-card">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Nome</TableHead>
+                  <TableHead className="hidden md:table-cell">CPF/CNPJ</TableHead>
+                  <TableHead className="hidden sm:table-cell">Telefone</TableHead>
+                  <TableHead className="hidden lg:table-cell">E-mail</TableHead>
+                  <TableHead className="text-right">Veículos</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {query.data.items.map((c) => (
+                  <TableRow key={c.id} className="cursor-pointer" onClick={() => navigate(`/clientes/${c.id}`)}>
+                    <TableCell>
+                      <Link to={`/clientes/${c.id}`} className="font-medium hover:underline" onClick={(e) => e.stopPropagation()}>
+                        {c.name}
+                      </Link>
+                      <div className="mt-0.5">
+                        <Badge variant="outline" className="text-[10px]">{personTypeLabels[c.type]}</Badge>
+                      </div>
+                    </TableCell>
+                    <TableCell className="hidden font-mono text-xs md:table-cell">{c.documentMasked}</TableCell>
+                    <TableCell className="hidden sm:table-cell">{formatPhone(c.phone)}</TableCell>
+                    <TableCell className="hidden text-muted-foreground lg:table-cell">{c.email ?? '—'}</TableCell>
+                    <TableCell className="text-right tabular-nums">{c.vehicleCount}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+          <Pagination page={query.data.page} totalPages={query.data.totalPages} totalCount={query.data.totalCount} onPageChange={list.setPage} />
+        </>
+      )}
+    </>
+  )
+}

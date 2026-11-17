@@ -23,10 +23,15 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   return children
 }
 
+/** On /login: once authenticated, go back to the page the user originally tried to open. */
 export function RedirectIfAuthenticated({ children }: { children: ReactNode }) {
   const { status } = useAuth()
+  const location = useLocation()
   if (status === 'loading') return <FullPageLoading />
-  if (status === 'authenticated') return <Navigate to="/" replace />
+  if (status === 'authenticated') {
+    const from = (location.state as { from?: string } | null)?.from
+    return <Navigate to={from && from !== '/login' ? from : '/'} replace />
+  }
   return children
 }
 

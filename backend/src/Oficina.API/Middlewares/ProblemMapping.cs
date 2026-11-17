@@ -1,5 +1,6 @@
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Oficina.Application.Common.Exceptions;
 using Oficina.Domain.Common;
 
@@ -44,6 +45,19 @@ public sealed record ProblemMapping(
             "Conflito de atualização",
             "O registro foi alterado por outro usuário. Recarregue os dados e tente novamente.",
             "concurrency_conflict"),
+
+        // Constraint violations that slipped past the service checks (e.g. two simultaneous inserts).
+        DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } } => new(
+            StatusCodes.Status409Conflict, "Registro duplicado",
+            "Já existe um registro com estes dados.", "duplicate"),
+
+        DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation } } => new(
+            StatusCodes.Status409Conflict, "Registro em uso",
+            "Este registro está vinculado a outros dados e não pode ser removido.", "in_use"),
+
+        DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.CheckViolation } } => new(
+            StatusCodes.Status422UnprocessableEntity, "Operação não permitida",
+            "Os dados violam uma regra de integridade.", "check_violation"),
 
         ConflictException conflict => new(
             StatusCodes.Status409Conflict, "Conflito", conflict.Message, "conflict"),

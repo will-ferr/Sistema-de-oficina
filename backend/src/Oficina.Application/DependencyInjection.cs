@@ -1,5 +1,9 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using Oficina.Application.Catalog;
+using Oficina.Application.Customers;
+using Oficina.Application.People;
+using Oficina.Application.Vehicles;
 
 namespace Oficina.Application;
 
@@ -8,6 +12,14 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddValidatorsFromAssembly(typeof(DependencyInjection).Assembly, includeInternalTypes: true);
+
+        services.AddScoped<CustomerService>();
+        services.AddScoped<VehicleService>();
+        services.AddScoped<EmployeeService>();
+        services.AddScoped<SupplierService>();
+        services.AddScoped<CategoryService>();
+        services.AddScoped<ServiceOfferingService>();
+
         return services;
     }
 }

@@ -59,7 +59,14 @@ export const navigation: NavGroup[] = [
 ]
 
 /** Routes that already have a page. Items are hidden until their module ships, so no menu entry leads nowhere. */
-export const availableRoutes = new Set<string>(['/usuarios'])
+export const availableRoutes = new Set<string>([
+  '/clientes',
+  '/veiculos',
+  '/servicos',
+  '/funcionarios',
+  '/fornecedores',
+  '/usuarios',
+])
 
 export function visibleNavigation(can: (permission: string) => boolean): NavGroup[] {
   return navigation

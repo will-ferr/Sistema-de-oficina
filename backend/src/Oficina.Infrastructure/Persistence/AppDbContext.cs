@@ -3,7 +3,11 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Oficina.Application.Common.Abstractions;
+using Oficina.Domain.Catalog;
 using Oficina.Domain.Common;
+using Oficina.Domain.Customers;
+using Oficina.Domain.People;
+using Oficina.Domain.Vehicles;
 using Oficina.Infrastructure.Identity;
 
 namespace Oficina.Infrastructure.Persistence;
@@ -12,6 +16,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>(options), IAppDbContext
 {
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<Customer> Customers => Set<Customer>();
+    public DbSet<Vehicle> Vehicles => Set<Vehicle>();
+    public DbSet<Employee> Employees => Set<Employee>();
+    public DbSet<Supplier> Suppliers => Set<Supplier>();
+    public DbSet<Category> Categories => Set<Category>();
+    public DbSet<ServiceOffering> ServiceOfferings => Set<ServiceOffering>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

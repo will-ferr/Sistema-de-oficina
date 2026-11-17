@@ -1,11 +1,27 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Oficina.Domain.Catalog;
+using Oficina.Domain.Customers;
+using Oficina.Domain.People;
+using Oficina.Domain.Vehicles;
+
 namespace Oficina.Application.Common.Abstractions;
 
 /// <summary>
 /// Persistence contract used by the application services. EF Core's DbContext already is a
 /// unit of work + repository, so we expose it through this interface instead of generic repositories.
-/// DbSets are added here module by module.
 /// </summary>
 public interface IAppDbContext
 {
+    DbSet<Customer> Customers { get; }
+    DbSet<Vehicle> Vehicles { get; }
+    DbSet<Employee> Employees { get; }
+    DbSet<Supplier> Suppliers { get; }
+    DbSet<Category> Categories { get; }
+    DbSet<ServiceOffering> ServiceOfferings { get; }
+
+    /// <summary>Explicit transactions for operations that span several writes (stock, finance).</summary>
+    DatabaseFacade Database { get; }
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

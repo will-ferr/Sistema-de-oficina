@@ -1,38 +1,42 @@
+import type { ReactNode } from 'react'
 import { Route, Routes } from 'react-router'
 import { EmptyState } from '@/components/shared/PageStates'
 import { AppLayout } from '@/layouts/AppLayout'
+import { ServicesPage } from '@/pages/catalog/ServicesPage'
+import { CustomerDetailsPage } from '@/pages/customers/CustomerDetailsPage'
+import { CustomerFormPage } from '@/pages/customers/CustomerFormPage'
+import { CustomersPage } from '@/pages/customers/CustomersPage'
 import { LoginPage } from '@/pages/LoginPage'
+import { EmployeesPage } from '@/pages/people/EmployeesPage'
+import { SuppliersPage } from '@/pages/people/SuppliersPage'
 import { UsersPage } from '@/pages/users/UsersPage'
+import { VehicleDetailsPage } from '@/pages/vehicles/VehicleDetailsPage'
+import { VehiclesPage } from '@/pages/vehicles/VehiclesPage'
 import { Permissions } from '@/utils/permissions'
 import { HomeRedirect, RedirectIfAuthenticated, RequireAuth, RequirePermission } from './guards'
+
+const guarded = (permission: string, page: ReactNode) => <RequirePermission permission={permission}>{page}</RequirePermission>
 
 export function AppRoutes() {
   return (
     <Routes>
-      <Route
-        path="/login"
-        element={
-          <RedirectIfAuthenticated>
-            <LoginPage />
-          </RedirectIfAuthenticated>
-        }
-      />
-      <Route
-        element={
-          <RequireAuth>
-            <AppLayout />
-          </RequireAuth>
-        }
-      >
+      <Route path="/login" element={<RedirectIfAuthenticated><LoginPage /></RedirectIfAuthenticated>} />
+      <Route element={<RequireAuth><AppLayout /></RequireAuth>}>
         <Route index element={<HomeRedirect />} />
-        <Route
-          path="usuarios"
-          element={
-            <RequirePermission permission={Permissions.usersManage}>
-              <UsersPage />
-            </RequirePermission>
-          }
-        />
+
+        <Route path="clientes" element={guarded(Permissions.customersView, <CustomersPage />)} />
+        <Route path="clientes/novo" element={guarded(Permissions.customersManage, <CustomerFormPage />)} />
+        <Route path="clientes/:id" element={guarded(Permissions.customersView, <CustomerDetailsPage />)} />
+        <Route path="clientes/:id/editar" element={guarded(Permissions.customersManage, <CustomerFormPage />)} />
+
+        <Route path="veiculos" element={guarded(Permissions.vehiclesView, <VehiclesPage />)} />
+        <Route path="veiculos/:id" element={guarded(Permissions.vehiclesView, <VehicleDetailsPage />)} />
+
+        <Route path="servicos" element={guarded(Permissions.catalogView, <ServicesPage />)} />
+        <Route path="funcionarios" element={guarded(Permissions.employeesView, <EmployeesPage />)} />
+        <Route path="fornecedores" element={guarded(Permissions.suppliersView, <SuppliersPage />)} />
+        <Route path="usuarios" element={guarded(Permissions.usersManage, <UsersPage />)} />
+
         <Route path="*" element={<EmptyState title="Página não encontrada" description="O endereço acessado não existe." />} />
       </Route>
     </Routes>
