@@ -1,0 +1,42 @@
+# Ambiente de desenvolvimento: apenas as dependências.
+# A API (dotnet run) e o frontend (npm run dev) rodam fora do Docker para ter hot reload.
+#
+#   docker compose up -d
+#
+# PostgreSQL ........ localhost:5433
+# Aspire Dashboard .. http://localhost:18888  (logs, traces e métricas da API)
+# OTLP (gRPC) ....... localhost:4317
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: oficina-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-oficina}
+      POSTGRES_USER: ${POSTGRES_USER:-oficina}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-oficina_dev}
+      TZ: UTC
+    ports:
+      # 5433 no host para não colidir com um PostgreSQL instalado localmente na 5432.
+      - "5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  observability:
+    # Recebe OpenTelemetry (logs, traces, métricas) e exibe tudo numa UI única.
+    # Em produção, troque por qualquer coletor OTLP (Grafana LGTM, Jaeger, Datadog...).
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:9.5
+    container_name: oficina-observability
+    environment:
+      DOTNET_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: "true"
+    ports:
+      - "18888:18888"
+      - "4317:18889"
+
+volumes:
+  postgres-data:

@@ -1,0 +1,18 @@
+using System.Diagnostics;
+using System.Diagnostics.Metrics;
+
+namespace Oficina.Application.Common.Observability;
+
+/// <summary>
+/// Custom traces and business metrics of the workshop. Exported through OpenTelemetry
+/// (see the API's observability setup). Instruments are created here so every module uses
+/// the same names.
+/// </summary>
+public static class OficinaTelemetry
+{
+    public const string ServiceName = "oficina-api";
+    public const string SourceName = "Oficina";
+
+    public static readonly ActivitySource ActivitySource = new(SourceName);
+    public static readonly Meter Meter = new(SourceName);
+}
