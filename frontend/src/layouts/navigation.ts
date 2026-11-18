@@ -60,6 +60,7 @@ export const navigation: NavGroup[] = [
 
 /** Routes that already have a page. Items are hidden until their module ships, so no menu entry leads nowhere. */
 export const availableRoutes = new Set<string>([
+  '/ordens-servico',
   '/clientes',
   '/veiculos',
   '/servicos',

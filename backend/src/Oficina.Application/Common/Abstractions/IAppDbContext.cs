@@ -5,6 +5,7 @@ using Oficina.Domain.Customers;
 using Oficina.Domain.Inventory;
 using Oficina.Domain.People;
 using Oficina.Domain.Vehicles;
+using Oficina.Domain.WorkOrders;
 
 namespace Oficina.Application.Common.Abstractions;
 
@@ -22,6 +23,10 @@ public interface IAppDbContext
     DbSet<ServiceOffering> ServiceOfferings { get; }
     DbSet<Product> Products { get; }
     DbSet<StockMovement> StockMovements { get; }
+    DbSet<WorkOrder> WorkOrders { get; }
+    DbSet<WorkOrderItem> WorkOrderItems { get; }
+    DbSet<WorkOrderHistory> WorkOrderHistory { get; }
+    DbSet<MaintenanceRecord> MaintenanceRecords { get; }
 
     /// <summary>Explicit transactions for operations that span several writes (stock, finance).</summary>
     DatabaseFacade Database { get; }

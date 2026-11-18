@@ -14,6 +14,9 @@ import { SuppliersPage } from '@/pages/people/SuppliersPage'
 import { UsersPage } from '@/pages/users/UsersPage'
 import { VehicleDetailsPage } from '@/pages/vehicles/VehicleDetailsPage'
 import { VehiclesPage } from '@/pages/vehicles/VehiclesPage'
+import { NewWorkOrderPage } from '@/pages/work-orders/NewWorkOrderPage'
+import { WorkOrderDetailsPage } from '@/pages/work-orders/WorkOrderDetailsPage'
+import { WorkOrdersPage } from '@/pages/work-orders/WorkOrdersPage'
 import { Permissions } from '@/utils/permissions'
 import { HomeRedirect, RedirectIfAuthenticated, RequireAuth, RequirePermission } from './guards'
 
@@ -25,6 +28,10 @@ export function AppRoutes() {
       <Route path="/login" element={<RedirectIfAuthenticated><LoginPage /></RedirectIfAuthenticated>} />
       <Route element={<RequireAuth><AppLayout /></RequireAuth>}>
         <Route index element={<HomeRedirect />} />
+
+        <Route path="ordens-servico" element={guarded(Permissions.workOrdersView, <WorkOrdersPage />)} />
+        <Route path="ordens-servico/nova" element={guarded(Permissions.workOrdersManage, <NewWorkOrderPage />)} />
+        <Route path="ordens-servico/:id" element={guarded(Permissions.workOrdersView, <WorkOrderDetailsPage />)} />
 
         <Route path="clientes" element={guarded(Permissions.customersView, <CustomersPage />)} />
         <Route path="clientes/novo" element={guarded(Permissions.customersManage, <CustomerFormPage />)} />

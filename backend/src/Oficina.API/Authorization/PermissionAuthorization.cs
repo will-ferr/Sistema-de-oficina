@@ -14,6 +14,14 @@ public sealed class HasPermissionAttribute(string permission) : AuthorizeAttribu
     public const string PolicyPrefix = "perm:";
 }
 
+/// <summary>[HasAnyPermission(a, b)] — the endpoint requires at least one of the permissions.</summary>
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
+public sealed class HasAnyPermissionAttribute(params string[] permissions)
+    : AuthorizeAttribute(HasPermissionAttribute.PolicyPrefix + string.Join(Separator, permissions))
+{
+    public const char Separator = '|';
+}
+
 /// <summary>Builds "perm:*" policies on demand, so no policy has to be registered per permission.</summary>
 public sealed class PermissionPolicyProvider(IOptions<AuthorizationOptions> options)
     : DefaultAuthorizationPolicyProvider(options)
@@ -23,10 +31,10 @@ public sealed class PermissionPolicyProvider(IOptions<AuthorizationOptions> opti
         if (!policyName.StartsWith(HasPermissionAttribute.PolicyPrefix, StringComparison.Ordinal))
             return await base.GetPolicyAsync(policyName);
 
-        var permission = policyName[HasPermissionAttribute.PolicyPrefix.Length..];
+        var permissions = policyName[HasPermissionAttribute.PolicyPrefix.Length..].Split(HasAnyPermissionAttribute.Separator);
         return new AuthorizationPolicyBuilder()
             .RequireAuthenticatedUser()
-            .RequireClaim(Permissions.ClaimType, permission)
+            .RequireClaim(Permissions.ClaimType, permissions)
             .Build();
     }
 }

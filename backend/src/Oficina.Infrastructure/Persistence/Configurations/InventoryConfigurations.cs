@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Oficina.Domain.Inventory;
+using Oficina.Domain.WorkOrders;
 
 namespace Oficina.Infrastructure.Persistence.Configurations;
 
@@ -50,6 +51,8 @@ internal sealed class StockMovementConfiguration : IEntityTypeConfiguration<Stoc
         b.Property(x => x.UserName).HasMaxLength(150);
 
         b.HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Restrict);
+        // The movement outlives the item: removing an item from an order keeps the stock history.
+        b.HasOne<WorkOrderItem>().WithMany().HasForeignKey(x => x.WorkOrderItemId).OnDelete(DeleteBehavior.SetNull);
 
         b.HasIndex(x => new { x.ProductId, x.CreatedAt });
         b.HasIndex(x => x.CreatedAt);

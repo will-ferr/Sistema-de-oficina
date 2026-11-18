@@ -9,7 +9,9 @@ using Oficina.Domain.Customers;
 using Oficina.Domain.Inventory;
 using Oficina.Domain.People;
 using Oficina.Domain.Vehicles;
+using Oficina.Domain.WorkOrders;
 using Oficina.Infrastructure.Identity;
+using Oficina.Infrastructure.Persistence.Configurations;
 
 namespace Oficina.Infrastructure.Persistence;
 
@@ -25,11 +27,16 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<ServiceOffering> ServiceOfferings => Set<ServiceOffering>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<StockMovement> StockMovements => Set<StockMovement>();
+    public DbSet<WorkOrder> WorkOrders => Set<WorkOrder>();
+    public DbSet<WorkOrderItem> WorkOrderItems => Set<WorkOrderItem>();
+    public DbSet<WorkOrderHistory> WorkOrderHistory => Set<WorkOrderHistory>();
+    public DbSet<MaintenanceRecord> MaintenanceRecords => Set<MaintenanceRecord>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
         ConfigureIdentityTables(modelBuilder);
+        modelBuilder.HasSequence<int>(WorkOrderConfiguration.NumberSequence);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
         ApplySoftDeleteFilter(modelBuilder);
     }

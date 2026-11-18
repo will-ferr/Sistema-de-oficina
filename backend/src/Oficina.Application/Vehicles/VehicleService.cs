@@ -5,6 +5,7 @@ using Oficina.Application.Common.Abstractions;
 using Oficina.Application.Common.Exceptions;
 using Oficina.Domain.Common;
 using Oficina.Domain.Vehicles;
+using Oficina.Domain.WorkOrders;
 
 namespace Oficina.Application.Vehicles;
 
@@ -130,7 +131,9 @@ public sealed class VehicleService(IAppDbContext db)
     public async Task DeleteAsync(Guid id, CancellationToken ct)
     {
         var vehicle = await db.Vehicles.SingleOrDefaultAsync(v => v.Id == id, ct) ?? throw new NotFoundException("Veículo", id);
-        await VehicleDeletionRules.EnsureCanDeleteAsync(db, id, ct);
+        if (await db.WorkOrders.AnyAsync(o => o.VehicleId == id
+                && o.Status != WorkOrderStatus.Delivered && o.Status != WorkOrderStatus.Canceled, ct))
+            throw new DomainException("Este veículo possui ordens de serviço em aberto.", "vehicle_has_open_work_orders");
         db.Vehicles.Remove(vehicle);
         await db.SaveChangesAsync(ct);
     }
@@ -154,10 +157,4 @@ public sealed class VehicleService(IAppDbContext db)
                 throw new ConflictException("Já existe um veículo cadastrado com este chassi.");
         }
     }
-}
-
-/// <summary>Referential rules checked before hiding a vehicle. Extended by the modules that reference vehicles.</summary>
-public static class VehicleDeletionRules
-{
-    public static Task EnsureCanDeleteAsync(IAppDbContext db, Guid vehicleId, CancellationToken ct) => Task.CompletedTask;
 }

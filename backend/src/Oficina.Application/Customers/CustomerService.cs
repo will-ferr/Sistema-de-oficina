@@ -6,6 +6,7 @@ using Oficina.Application.Common.Exceptions;
 using Oficina.Domain.Common;
 using Oficina.Domain.Customers;
 using Oficina.Domain.Vehicles;
+using Oficina.Domain.WorkOrders;
 
 namespace Oficina.Application.Customers;
 
@@ -144,7 +145,9 @@ public sealed class CustomerService(IAppDbContext db)
         var customer = await db.Customers.Include(c => c.Vehicles).SingleOrDefaultAsync(c => c.Id == id, ct)
                        ?? throw new NotFoundException("Cliente", id);
 
-        await CustomerDeletionRules.EnsureCanDeleteAsync(db, id, ct);
+        if (await db.WorkOrders.AnyAsync(o => o.CustomerId == id
+                && o.Status != WorkOrderStatus.Delivered && o.Status != WorkOrderStatus.Canceled, ct))
+            throw new DomainException("Este cliente possui ordens de serviço em aberto.", "customer_has_open_work_orders");
 
         foreach (var vehicle in customer.Vehicles) db.Vehicles.Remove(vehicle);
         db.Customers.Remove(customer);
@@ -173,10 +176,4 @@ public sealed class CustomerService(IAppDbContext db)
         c.Vehicles.Where(v => !v.IsDeleted)
             .Select(v => new CustomerVehicleDto(v.Id, v.Type, v.Brand, v.Model, v.ModelYear, v.Plate, v.CurrentMileage))
             .ToList());
-}
-
-/// <summary>Referential rules checked before hiding a customer. Extended by the modules that reference customers.</summary>
-public static class CustomerDeletionRules
-{
-    public static Task EnsureCanDeleteAsync(IAppDbContext db, Guid customerId, CancellationToken ct) => Task.CompletedTask;
 }

@@ -100,7 +100,7 @@ public static class Roles
             Permissions.Vehicles.View, Permissions.Vehicles.Manage,
             Permissions.Employees.View, Permissions.Suppliers.View,
             Permissions.Catalog.View, Permissions.Stock.View,
-            Permissions.WorkOrders.View, Permissions.WorkOrders.Manage
+            Permissions.WorkOrders.View, Permissions.WorkOrders.Manage, Permissions.WorkOrders.Approve
         ],
         [Mechanic] =
         [

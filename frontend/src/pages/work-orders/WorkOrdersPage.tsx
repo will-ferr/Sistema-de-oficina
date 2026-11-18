@@ -1,0 +1,58 @@
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { Plus } from 'lucide-react'
+import { Link } from 'react-router'
+import { Pagination, SearchBar } from '@/components/shared/ListControls'
+import { NativeSelect } from '@/components/shared/NativeSelect'
+import { EmptyState, ErrorState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
+import { Button } from '@/components/ui/button'
+import { useAuth } from '@/contexts/AuthContext'
+import { useListState } from '@/hooks/useListState'
+import { workOrdersService } from '@/services/workOrders'
+import { Permissions } from '@/utils/permissions'
+import { statusLabels } from './WorkOrderStatusBadge'
+import { WorkOrdersTable } from './WorkOrdersTable'
+
+export function WorkOrdersPage() {
+  const { can } = useAuth()
+  const list = useListState({ status: '', openOnly: 'true' })
+  const query = useQuery({
+    queryKey: ['work-orders', list.params],
+    queryFn: () => workOrdersService.list(list.params),
+    placeholderData: keepPreviousData,
+  })
+
+  return (
+    <>
+      <PageHeader
+        title="Ordens de serviço"
+        description="Acompanhe cada veículo da entrada à entrega."
+        actions={can(Permissions.workOrdersManage) && <Button render={<Link to="/ordens-servico/nova" />}><Plus aria-hidden /> Nova OS</Button>}
+      />
+      <SearchBar value={list.search} onChange={list.setSearch} placeholder="Buscar por número, placa ou cliente">
+        <NativeSelect
+          aria-label="Status"
+          value={list.filters.status || (list.filters.openOnly ? 'open' : '')}
+          onChange={(e) => {
+            const value = e.target.value
+            list.setFilter('openOnly', value === 'open' ? 'true' : '')
+            list.setFilter('status', value === 'open' ? '' : value)
+          }}
+        >
+          <option value="open">Em aberto</option>
+          <option value="">Todos os status</option>
+          {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </NativeSelect>
+      </SearchBar>
+
+      {query.isPending && <LoadingRows />}
+      {query.isError && <ErrorState error={query.error} onRetry={() => query.refetch()} />}
+      {query.data?.totalCount === 0 && <EmptyState title="Nenhuma ordem de serviço encontrada" />}
+      {query.data && query.data.totalCount > 0 && (
+        <>
+          <WorkOrdersTable orders={query.data.items} />
+          <Pagination page={query.data.page} totalPages={query.data.totalPages} totalCount={query.data.totalCount} onPageChange={list.setPage} />
+        </>
+      )}
+    </>
+  )
+}

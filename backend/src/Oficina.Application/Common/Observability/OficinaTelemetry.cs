@@ -21,4 +21,10 @@ public static class OficinaTelemetry
 
     public static readonly Counter<long> InsufficientStock =
         Meter.CreateCounter<long>("oficina.stock.insufficient", description: "Operações recusadas por falta de estoque");
+
+    public static readonly Counter<long> WorkOrdersOpened =
+        Meter.CreateCounter<long>("oficina.workorders.opened", description: "Ordens de serviço abertas");
+
+    public static readonly Counter<long> WorkOrderTransitions =
+        Meter.CreateCounter<long>("oficina.workorders.transitions", description: "Mudanças de status de ordens de serviço, por status de destino");
 }
