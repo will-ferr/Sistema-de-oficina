@@ -1,31 +1,40 @@
 # Sistema de Gestão para Oficina Mecânica
 
-Sistema web para oficinas de carros e motos: clientes, veículos, ordens de serviço, estoque, financeiro, funcionários e relatórios.
+Sistema web para oficinas de carros e motos: ordens de serviço, clientes, veículos, estoque, financeiro, funcionários, painel e relatórios.
 
-**Stack:** ASP.NET Core (.NET 10) · EF Core · PostgreSQL 17 · React 19 · TypeScript · Vite · Tailwind · shadcn/ui · OpenTelemetry
+**Stack:** ASP.NET Core (.NET 10) · EF Core · PostgreSQL 17 · React 19 · TypeScript · Vite · Tailwind · shadcn/ui · OpenTelemetry · Docker
 
 Arquitetura, decisões, observabilidade e estratégia de testes: [docs/architecture.md](docs/architecture.md).
 
-## Pré-requisitos
+## Módulos
 
-- .NET SDK 10
-- Node.js 22+
-- Docker Desktop (com WSL2 no Windows)
+| Módulo | O que faz |
+|---|---|
+| Ordens de serviço | Abertura, itens, aprovação, execução, entrega, histórico de alterações com autor |
+| Estoque | Produtos, entradas, saídas, ajustes, custo médio e alerta de estoque baixo |
+| Financeiro | Contas a receber e a pagar, parcelamento, pagamentos, fluxo de caixa e lucro estimado |
+| Cadastros | Clientes, veículos, funcionários, fornecedores e catálogo de serviços |
+| Painel e relatórios | Indicadores, gráficos e nove relatórios com exportação em PDF e Excel |
+| Acesso | Login com JWT, cinco perfis e permissões por operação |
 
 ## Executando em desenvolvimento
 
+Pré-requisitos: .NET SDK 10, Node.js 22+ e Docker Desktop.
+
 ```bash
-# 1. Dependências: PostgreSQL (porta 5433) e painel de observabilidade
+# 1. PostgreSQL (porta 5433) e painel de observabilidade
 docker compose up -d
 
-# 2. API — http://localhost:5080/swagger
+# 2. API: http://localhost:5080/swagger
 dotnet run --project backend/src/Oficina.API
 
-# 3. Frontend — http://localhost:5173
+# 3. Frontend: http://localhost:5173
 cd frontend
 npm install
 npm run dev
 ```
+
+Acesso inicial em desenvolvimento: `admin@oficina.local` / `Admin@123456`.
 
 | Serviço | Endereço |
 |---|---|
@@ -37,30 +46,33 @@ npm run dev
 ## Testes
 
 ```bash
-# Backend — unitários
+# Backend: unitários
 dotnet test backend/tests/Oficina.UnitTests
 
-# Backend — integração (sobe um PostgreSQL temporário; precisa do Docker rodando)
+# Backend: integração (sobe um PostgreSQL temporário; precisa do Docker)
 dotnet test backend/tests/Oficina.IntegrationTests
 
 # Frontend
 cd frontend
-npm test               # execução única
-npm run test:coverage  # com cobertura
+npm test
+
+# Ponta a ponta, em navegador real, com a stack de produção no ar
+npx playwright install chromium
+E2E_BASE_URL=http://localhost:8080 E2E_ADMIN_EMAIL=seu@email E2E_ADMIN_PASSWORD=suasenha npm run test:e2e
 ```
 
-## Configuração
+## Produção
 
-Fora do ambiente `Development`, as configurações vêm de variáveis de ambiente. Veja [.env.example](.env.example).
+```bash
+cp .env.example .env   # preencha POSTGRES_PASSWORD, JWT_KEY e o administrador inicial
+docker compose -f docker-compose.prod.yml up -d --build
+```
 
-## Status das entregas
+O sistema fica em `http://localhost:8080` (porta configurável em `WEB_PORT`). Somente o nginx é exposto; a API e o banco ficam em rede interna.
 
-- [x] **E0 — Fundação:** solução .NET em camadas, PostgreSQL, tratamento global de erros, observabilidade (Serilog + OpenTelemetry), health checks, testes unitários e de integração, frontend com identidade visual e testes.
-- [ ] E1 — Autenticação e permissões
-- [ ] E2 — Cadastros base
-- [ ] E3 — Estoque
-- [ ] E4 — Ordem de Serviço
-- [ ] E5 — Financeiro
-- [ ] E6 — Dashboard e relatórios
-- [ ] E7 — Integração e qualidade (inclui testes E2E com Playwright)
-- [ ] E8 — Infraestrutura de produção
+Antes de usar com dados reais:
+
+- Coloque um proxy com **HTTPS** na frente da porta publicada: o cookie de sessão exige HTTPS.
+- Troque a senha do administrador inicial no primeiro acesso.
+- Configure **backup** do volume `postgres-data`.
+- Opcional: aponte `OTEL_EXPORTER_OTLP_ENDPOINT` para um coletor OpenTelemetry.

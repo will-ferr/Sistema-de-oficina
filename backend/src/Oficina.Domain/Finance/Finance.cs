@@ -119,7 +119,7 @@ public sealed class FinancialTransaction : BaseEntity
         if (Status == TransactionStatus.Paid) throw new DomainException("Esta conta já está quitada.", "transaction_paid");
         if (amount <= 0) throw new DomainException("O valor do pagamento deve ser maior que zero.", "invalid_amount");
         if (amount > Remaining)
-            throw new DomainException($"O valor informado é maior que o saldo em aberto ({Remaining:N2}).", "payment_exceeds_balance");
+            throw new DomainException($"O valor informado é maior que o saldo em aberto ({Remaining:C2}).", "payment_exceeds_balance");
 
         var payment = new Payment(Id, amount, method, paidOn, notes, userId, userName);
         _payments.Add(payment);

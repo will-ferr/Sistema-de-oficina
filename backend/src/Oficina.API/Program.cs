@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.OpenApi;
@@ -13,6 +14,11 @@ using Serilog;
 
 // Minimal logger for startup failures; replaced by the configured one once the host is built.
 Log.Logger = new LoggerConfiguration().WriteTo.Console().CreateLogger();
+
+// Texts composed on the server (work order history, messages) always use Brazilian formats,
+// whatever the locale of the machine or container.
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.GetCultureInfo("pt-BR");
+CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.GetCultureInfo("pt-BR");
 
 try
 {

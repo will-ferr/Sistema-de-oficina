@@ -141,7 +141,7 @@ public sealed class WorkOrder : BaseEntity
         EnsureItemsCanBeChanged();
         _items.Add(item);
         Recalculate();
-        Log(WorkOrderEventType.ItemAdded, $"Item adicionado: {item.Description} ({item.Quantity:0.###} x {item.UnitPrice:N2}).", actor);
+        Log(WorkOrderEventType.ItemAdded, $"Item adicionado: {item.Description} ({item.Quantity:0.###} x {item.UnitPrice:C2}).", actor);
         RequireNewApprovalIfTotalIncreased(actor);
         return item;
     }
@@ -152,7 +152,7 @@ public sealed class WorkOrder : BaseEntity
         var item = FindItem(itemId);
         item.Update(description, quantity, unitPrice, discount, mechanicId);
         Recalculate();
-        Log(WorkOrderEventType.ItemUpdated, $"Item alterado: {item.Description} ({item.Quantity:0.###} x {item.UnitPrice:N2}).", actor);
+        Log(WorkOrderEventType.ItemUpdated, $"Item alterado: {item.Description} ({item.Quantity:0.###} x {item.UnitPrice:C2}).", actor);
         RequireNewApprovalIfTotalIncreased(actor);
     }
 
@@ -236,7 +236,7 @@ public sealed class WorkOrder : BaseEntity
             throw new DomainException("Somente ordens de serviço concluídas podem ser faturadas.", "invalid_status");
         if (InvoicedAt is not null) throw new DomainException("Esta ordem de serviço já foi faturada.", "already_invoiced");
         InvoicedAt = actor.Now;
-        Log(WorkOrderEventType.Invoiced, $"Faturada em {installments}x, total de {Total:N2}.", actor);
+        Log(WorkOrderEventType.Invoiced, $"Faturada em {installments}x, total de {Total:C2}.", actor);
     }
 
     public void ClearInvoice(WorkOrderActor actor)

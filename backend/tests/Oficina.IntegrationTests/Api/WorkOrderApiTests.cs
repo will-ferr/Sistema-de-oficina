@@ -77,6 +77,7 @@ public class WorkOrderApiTests(OficinaApiFactory factory)
 
         delivered.Status.ShouldBe(WorkOrderStatus.Delivered);
         delivered.History.ShouldAllBe(h => h.UserName == "Administrador");
+        delivered.History.ShouldContain(h => h.Description.Contains("150,00")); // Brazilian format, on any server locale
         (await StockAsync(s)).ShouldBe(8); // completing does not deduct again
 
         var history = await (await s.Admin.GetAsync($"/api/vehicles/{s.Vehicle.Id}/history")).ReadAsync<List<MaintenanceRecordDto>>();

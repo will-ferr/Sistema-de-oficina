@@ -30,6 +30,10 @@ Frontend separado: React 19 + TypeScript + Vite + Tailwind v4 + shadcn/ui + TanS
 | 011 | Entregas em fatias verticais (backend + tela por módulo) | Feedback mais cedo sobre a modelagem. |
 | 012 | Uma oficina por instalação (não multi-tenant) | Escopo atual; multi-tenant mudaria o modelo inteiro. |
 | 013 | PostgreSQL de desenvolvimento na porta 5433 | Evita conflito com PostgreSQL instalado localmente na 5432. |
+| 014 | A camada Application usa o provider do PostgreSQL | O banco é uma escolha fixa do projeto; permite buscas com `ILIKE` sem criar abstração. |
+| 015 | Custo médio ponderado no estoque | O lucro estimado usa o custo copiado para o item da OS no momento da inclusão. |
+| 016 | Compra para estoque não entra como despesa no lucro | O custo da peça é contado quando ela é usada na OS, evitando contar duas vezes. |
+| 017 | CPF completo só para quem gerencia o cadastro | Minimização de dados pessoais (LGPD); os demais perfis veem o documento mascarado. |
 
 ## Erros
 
@@ -70,6 +74,6 @@ Dados pessoais (CPF, telefone, e-mail) **não** devem ser registrados em logs ne
 | Unitários (backend) | xUnit + Shouldly | Regras de domínio (status da OS, totais, estoque), validadores, mapeamento de erros. Sem banco, sem HTTP. |
 | Integração (backend) | xUnit + `WebApplicationFactory` + **Testcontainers** (PostgreSQL 17 real) | Endpoints de ponta a ponta, restrições do banco, índices únicos, concorrência de estoque/financeiro, permissões por perfil. Sem banco em memória. Requer Docker. |
 | Unitários/componentes (frontend) | Vitest + Testing Library + **MSW** | Serviços HTTP e telas com o cliente axios real; só o servidor é simulado na camada de rede. |
-| Ponta a ponta (E7) | Playwright | Fluxos completos no navegador contra API + banco reais. |
+| Ponta a ponta | Playwright | Fluxos completos em navegador real contra a stack de produção (nginx + API + PostgreSQL). |
 
 Regra: cada entrega só termina com seus testes passando. O núcleo (OS + estoque + financeiro) recebe a maior cobertura, incluindo testes de requisições simultâneas.
