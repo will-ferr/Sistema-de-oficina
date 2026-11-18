@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Ban, Check, CheckCheck, PackageCheck, PackageSearch, Pencil, Play, Plus, RotateCcw, Trash2, Truck } from 'lucide-react'
+import { Ban, Check, CheckCheck, FileText, PackageCheck, PackageSearch, Pencil, Play, Plus, RotateCcw, Trash2, Truck } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { toast } from 'sonner'
@@ -20,6 +20,7 @@ import { formatCurrency, formatDate, formatDateTime, formatNumber, formatPhone, 
 import { notifyError } from '@/utils/form'
 import { Permissions } from '@/utils/permissions'
 import { ItemFormDialog } from './ItemFormDialog'
+import { InvoiceDialog, WorkOrderFinancePanel } from './WorkOrderBilling'
 import { formatOrderNumber, WorkOrderStatusBadge } from './WorkOrderStatusBadge'
 
 const editableStatuses: WorkOrderStatus[] = ['AwaitingApproval', 'Approved', 'InProgress', 'WaitingParts']
@@ -59,6 +60,7 @@ function WorkOrderView({ order }: { order: WorkOrderDetails }) {
   const [itemDialog, setItemDialog] = useState<WorkOrderItem | 'new' | null>(null)
   const [removing, setRemoving] = useState<WorkOrderItem | null>(null)
   const [reasonDialog, setReasonDialog] = useState<'cancel' | 'reopen' | null>(null)
+  const [invoicing, setInvoicing] = useState(false)
 
   const act = useOrderMutation(order, (action: WorkOrderAction) => workOrdersService.act(order.id, action), 'Status atualizado.')
   const apply = useOrderMutation(order, (itemId: string) => workOrdersService.applyPart(order.id, itemId), 'Peça aplicada e baixada do estoque.')
@@ -68,6 +70,8 @@ function WorkOrderView({ order }: { order: WorkOrderDetails }) {
   const canExecute = can(Permissions.workOrdersExecute)
   const itemsEditable = canManage && editableStatuses.includes(order.status)
   const busy = act.isPending
+  const canInvoice = (order.status === 'Completed' || order.status === 'Delivered') && !order.invoicedAt && order.total > 0
+    && (can(Permissions.financeManage) || canManage)
 
   const actionButton = (action: WorkOrderAction, label: string, icon: ReactNode, variant: 'default' | 'outline' = 'default') => (
     <Button variant={variant} disabled={busy} onClick={() => act.mutate(action)}>{icon} {label}</Button>
@@ -92,6 +96,7 @@ function WorkOrderView({ order }: { order: WorkOrderDetails }) {
           {order.status === 'WaitingParts' && canExecute && actionButton('start', 'Retomar execução', <Play aria-hidden />)}
           {order.status === 'InProgress' && canExecute && actionButton('complete', 'Concluir', <CheckCheck aria-hidden />)}
           {order.status === 'InProgress' && canExecute && actionButton('wait-parts', 'Aguardar peças', <PackageSearch aria-hidden />, 'outline')}
+          {canInvoice && <Button onClick={() => setInvoicing(true)}><FileText aria-hidden /> Faturar</Button>}
           {order.status === 'Completed' && canManage && actionButton('deliver', 'Entregar veículo', <Truck aria-hidden />)}
           {order.status === 'Completed' && can(Permissions.workOrdersReopen) && !order.invoicedAt && (
             <Button variant="outline" onClick={() => setReasonDialog('reopen')}><RotateCcw aria-hidden /> Reabrir</Button>
@@ -178,6 +183,7 @@ function WorkOrderView({ order }: { order: WorkOrderDetails }) {
         </div>
 
         <div className="grid content-start gap-4">
+          <WorkOrderFinancePanel order={order} />
           <Card>
             <CardHeader><CardTitle>Cliente e veículo</CardTitle></CardHeader>
             <CardContent className="grid gap-3 text-sm">
@@ -211,6 +217,7 @@ function WorkOrderView({ order }: { order: WorkOrderDetails }) {
       </div>
 
       {itemDialog && <ItemFormDialog order={order} item={itemDialog === 'new' ? null : itemDialog} onClose={() => setItemDialog(null)} />}
+      {invoicing && <InvoiceDialog order={order} onClose={() => setInvoicing(false)} />}
       {reasonDialog && <ReasonDialog order={order} kind={reasonDialog} onClose={() => setReasonDialog(null)} />}
       <ConfirmDialog
         open={!!removing}

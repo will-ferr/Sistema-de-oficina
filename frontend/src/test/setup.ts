@@ -18,6 +18,13 @@ Object.defineProperty(window, 'matchMedia', {
   }),
 })
 
+// jsdom does not implement ResizeObserver (used by the charts).
+globalThis.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
 // MSW intercepts HTTP at the network level: components and services are tested with the real
 // axios client, only the server is simulated. Unhandled requests fail the test.
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))

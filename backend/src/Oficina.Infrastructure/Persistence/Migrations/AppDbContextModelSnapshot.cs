@@ -390,6 +390,214 @@ namespace Oficina.Infrastructure.Persistence.Migrations
                     b.ToTable("customers", (string)null);
                 });
 
+            modelBuilder.Entity("Oficina.Domain.Finance.FinancialTransaction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<string>("CancelReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("cancel_reason");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("category_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid?>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)")
+                        .HasColumnName("description");
+
+                    b.Property<DateOnly>("DueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("due_date");
+
+                    b.Property<int>("InstallmentCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("installment_count");
+
+                    b.Property<Guid>("InstallmentGroupId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("installment_group_id");
+
+                    b.Property<int>("InstallmentNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("installment_number");
+
+                    b.Property<bool>("IsInventoryPurchase")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_inventory_purchase");
+
+                    b.Property<decimal>("PaidAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("paid_amount");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid?>("SupplierId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("supplier_id");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("type");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<Guid?>("WorkOrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("work_order_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_financial_transactions");
+
+                    b.HasIndex("CategoryId")
+                        .HasDatabaseName("ix_financial_transactions_category_id");
+
+                    b.HasIndex("CustomerId")
+                        .HasDatabaseName("ix_financial_transactions_customer_id");
+
+                    b.HasIndex("InstallmentGroupId")
+                        .HasDatabaseName("ix_financial_transactions_installment_group_id");
+
+                    b.HasIndex("SupplierId")
+                        .HasDatabaseName("ix_financial_transactions_supplier_id");
+
+                    b.HasIndex("WorkOrderId")
+                        .HasDatabaseName("ix_financial_transactions_work_order_id");
+
+                    b.HasIndex("Type", "Status", "DueDate")
+                        .HasDatabaseName("ix_financial_transactions_type_status_due_date");
+
+                    b.ToTable("financial_transactions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_financial_transactions_amount", "amount > 0");
+
+                            t.HasCheckConstraint("ck_financial_transactions_installment", "installment_number BETWEEN 1 AND installment_count");
+
+                            t.HasCheckConstraint("ck_financial_transactions_paid", "paid_amount >= 0 AND paid_amount <= amount");
+                        });
+                });
+
+            modelBuilder.Entity("Oficina.Domain.Finance.Payment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid>("FinancialTransactionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("financial_transaction_id");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("method");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)")
+                        .HasColumnName("notes");
+
+                    b.Property<DateOnly>("PaidOn")
+                        .HasColumnType("date")
+                        .HasColumnName("paid_on");
+
+                    b.Property<string>("ReversalReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reversal_reason");
+
+                    b.Property<DateTimeOffset?>("ReversedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reversed_at");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("UserName")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("user_name");
+
+                    b.HasKey("Id")
+                        .HasName("pk_payments");
+
+                    b.HasIndex("FinancialTransactionId")
+                        .HasDatabaseName("ix_payments_financial_transaction_id");
+
+                    b.HasIndex("PaidOn")
+                        .HasDatabaseName("ix_payments_paid_on");
+
+                    b.ToTable("payments", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_payments_amount", "amount > 0");
+                        });
+                });
+
             modelBuilder.Entity("Oficina.Domain.Inventory.Product", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1605,6 +1813,52 @@ namespace Oficina.Infrastructure.Persistence.Migrations
                     b.Navigation("Address");
                 });
 
+            modelBuilder.Entity("Oficina.Domain.Finance.FinancialTransaction", b =>
+                {
+                    b.HasOne("Oficina.Domain.Catalog.Category", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_financial_transactions_categories_category_id");
+
+                    b.HasOne("Oficina.Domain.Customers.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_financial_transactions_customers_customer_id");
+
+                    b.HasOne("Oficina.Domain.People.Supplier", "Supplier")
+                        .WithMany()
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_financial_transactions_suppliers_supplier_id");
+
+                    b.HasOne("Oficina.Domain.WorkOrders.WorkOrder", "WorkOrder")
+                        .WithMany()
+                        .HasForeignKey("WorkOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_financial_transactions_work_orders_work_order_id");
+
+                    b.Navigation("Category");
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("Supplier");
+
+                    b.Navigation("WorkOrder");
+                });
+
+            modelBuilder.Entity("Oficina.Domain.Finance.Payment", b =>
+                {
+                    b.HasOne("Oficina.Domain.Finance.FinancialTransaction", null)
+                        .WithMany("Payments")
+                        .HasForeignKey("FinancialTransactionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payments_financial_transactions_financial_transaction_id");
+                });
+
             modelBuilder.Entity("Oficina.Domain.Inventory.Product", b =>
                 {
                     b.HasOne("Oficina.Domain.Catalog.Category", "Category")
@@ -1745,6 +1999,11 @@ namespace Oficina.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Oficina.Domain.Customers.Customer", b =>
                 {
                     b.Navigation("Vehicles");
+                });
+
+            modelBuilder.Entity("Oficina.Domain.Finance.FinancialTransaction", b =>
+                {
+                    b.Navigation("Payments");
                 });
 
             modelBuilder.Entity("Oficina.Domain.WorkOrders.WorkOrder", b =>

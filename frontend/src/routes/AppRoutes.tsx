@@ -6,6 +6,7 @@ import { ServicesPage } from '@/pages/catalog/ServicesPage'
 import { CustomerDetailsPage } from '@/pages/customers/CustomerDetailsPage'
 import { CustomerFormPage } from '@/pages/customers/CustomerFormPage'
 import { CustomersPage } from '@/pages/customers/CustomersPage'
+import { FinancePage } from '@/pages/finance/FinancePage'
 import { ProductDetailsPage } from '@/pages/inventory/ProductDetailsPage'
 import { StockPage } from '@/pages/inventory/StockPage'
 import { LoginPage } from '@/pages/LoginPage'
@@ -46,6 +47,7 @@ export function AppRoutes() {
         <Route path="fornecedores" element={guarded(Permissions.suppliersView, <SuppliersPage />)} />
         <Route path="estoque" element={guarded(Permissions.stockView, <StockPage />)} />
         <Route path="estoque/:id" element={guarded(Permissions.stockView, <ProductDetailsPage />)} />
+        <Route path="financeiro" element={guarded(Permissions.financeView, <FinancePage />)} />
         <Route path="usuarios" element={guarded(Permissions.usersManage, <UsersPage />)} />
 
         <Route path="*" element={<EmptyState title="Página não encontrada" description="O endereço acessado não existe." />} />

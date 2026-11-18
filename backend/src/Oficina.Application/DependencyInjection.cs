@@ -2,6 +2,7 @@ using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using Oficina.Application.Catalog;
 using Oficina.Application.Customers;
+using Oficina.Application.Finance;
 using Oficina.Application.Inventory;
 using Oficina.Application.People;
 using Oficina.Application.Vehicles;
@@ -25,6 +26,7 @@ public static class DependencyInjection
         services.AddScoped<ProductService>();
         services.AddScoped<WorkOrderService>();
         services.AddScoped<MaintenanceService>();
+        services.AddScoped<FinanceService>();
 
         return services;
     }

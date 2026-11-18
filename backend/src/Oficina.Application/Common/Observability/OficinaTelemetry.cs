@@ -27,4 +27,7 @@ public static class OficinaTelemetry
 
     public static readonly Counter<long> WorkOrderTransitions =
         Meter.CreateCounter<long>("oficina.workorders.transitions", description: "Mudanças de status de ordens de serviço, por status de destino");
+
+    public static readonly Counter<long> PaymentsRegistered =
+        Meter.CreateCounter<long>("oficina.finance.payments", description: "Pagamentos registrados, por tipo de conta");
 }

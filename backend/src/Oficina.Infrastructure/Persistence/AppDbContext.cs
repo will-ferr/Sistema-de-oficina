@@ -6,6 +6,7 @@ using Oficina.Application.Common.Abstractions;
 using Oficina.Domain.Catalog;
 using Oficina.Domain.Common;
 using Oficina.Domain.Customers;
+using Oficina.Domain.Finance;
 using Oficina.Domain.Inventory;
 using Oficina.Domain.People;
 using Oficina.Domain.Vehicles;
@@ -31,6 +32,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<WorkOrderItem> WorkOrderItems => Set<WorkOrderItem>();
     public DbSet<WorkOrderHistory> WorkOrderHistory => Set<WorkOrderHistory>();
     public DbSet<MaintenanceRecord> MaintenanceRecords => Set<MaintenanceRecord>();
+    public DbSet<FinancialTransaction> FinancialTransactions => Set<FinancialTransaction>();
+    public DbSet<Payment> Payments => Set<Payment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
