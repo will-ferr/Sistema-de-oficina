@@ -58,21 +58,8 @@ export const navigation: NavGroup[] = [
   },
 ]
 
-/** Routes that already have a page. Items are hidden until their module ships, so no menu entry leads nowhere. */
-export const availableRoutes = new Set<string>([
-  '/ordens-servico',
-  '/clientes',
-  '/veiculos',
-  '/servicos',
-  '/funcionarios',
-  '/fornecedores',
-  '/estoque',
-  '/financeiro',
-  '/usuarios',
-])
-
 export function visibleNavigation(can: (permission: string) => boolean): NavGroup[] {
   return navigation
-    .map((group) => ({ ...group, items: group.items.filter((i) => availableRoutes.has(i.to) && can(i.permission)) }))
+    .map((group) => ({ ...group, items: group.items.filter((i) => can(i.permission)) }))
     .filter((group) => group.items.length > 0)
 }

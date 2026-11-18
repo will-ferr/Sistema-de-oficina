@@ -6,12 +6,14 @@ import { ServicesPage } from '@/pages/catalog/ServicesPage'
 import { CustomerDetailsPage } from '@/pages/customers/CustomerDetailsPage'
 import { CustomerFormPage } from '@/pages/customers/CustomerFormPage'
 import { CustomersPage } from '@/pages/customers/CustomersPage'
+import { DashboardPage } from '@/pages/dashboard/DashboardPage'
 import { FinancePage } from '@/pages/finance/FinancePage'
 import { ProductDetailsPage } from '@/pages/inventory/ProductDetailsPage'
 import { StockPage } from '@/pages/inventory/StockPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { EmployeesPage } from '@/pages/people/EmployeesPage'
 import { SuppliersPage } from '@/pages/people/SuppliersPage'
+import { ReportsPage } from '@/pages/reports/ReportsPage'
 import { UsersPage } from '@/pages/users/UsersPage'
 import { VehicleDetailsPage } from '@/pages/vehicles/VehicleDetailsPage'
 import { VehiclesPage } from '@/pages/vehicles/VehiclesPage'
@@ -30,6 +32,7 @@ export function AppRoutes() {
       <Route element={<RequireAuth><AppLayout /></RequireAuth>}>
         <Route index element={<HomeRedirect />} />
 
+        <Route path="painel" element={guarded(Permissions.dashboardView, <DashboardPage />)} />
         <Route path="ordens-servico" element={guarded(Permissions.workOrdersView, <WorkOrdersPage />)} />
         <Route path="ordens-servico/nova" element={guarded(Permissions.workOrdersManage, <NewWorkOrderPage />)} />
         <Route path="ordens-servico/:id" element={guarded(Permissions.workOrdersView, <WorkOrderDetailsPage />)} />
@@ -48,6 +51,7 @@ export function AppRoutes() {
         <Route path="estoque" element={guarded(Permissions.stockView, <StockPage />)} />
         <Route path="estoque/:id" element={guarded(Permissions.stockView, <ProductDetailsPage />)} />
         <Route path="financeiro" element={guarded(Permissions.financeView, <FinancePage />)} />
+        <Route path="relatorios" element={guarded(Permissions.reportsView, <ReportsPage />)} />
         <Route path="usuarios" element={guarded(Permissions.usersManage, <UsersPage />)} />
 
         <Route path="*" element={<EmptyState title="Página não encontrada" description="O endereço acessado não existe." />} />

@@ -4,9 +4,11 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Oficina.Application.Auth;
 using Oficina.Application.Common.Abstractions;
+using Oficina.Application.Reports;
 using Oficina.Infrastructure.Identity;
 using Oficina.Infrastructure.Persistence;
 using Oficina.Infrastructure.Persistence.Interceptors;
+using Oficina.Infrastructure.Reports;
 
 namespace Oficina.Infrastructure;
 
@@ -29,6 +31,8 @@ public static class DependencyInjection
 
         services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
         services.AddScoped<DatabaseInitializer>();
+
+        services.AddSingleton<IReportExporter, ReportExporter>();
 
         AddIdentity(services);
 

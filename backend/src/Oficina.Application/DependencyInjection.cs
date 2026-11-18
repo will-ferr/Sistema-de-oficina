@@ -5,6 +5,7 @@ using Oficina.Application.Customers;
 using Oficina.Application.Finance;
 using Oficina.Application.Inventory;
 using Oficina.Application.People;
+using Oficina.Application.Reports;
 using Oficina.Application.Vehicles;
 using Oficina.Application.WorkOrders;
 
@@ -27,6 +28,8 @@ public static class DependencyInjection
         services.AddScoped<WorkOrderService>();
         services.AddScoped<MaintenanceService>();
         services.AddScoped<FinanceService>();
+        services.AddScoped<DashboardService>();
+        services.AddScoped<ReportService>();
 
         return services;
     }
