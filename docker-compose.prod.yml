@@ -1,0 +1,63 @@
+# Produção: banco + API + frontend (nginx). Somente o nginx fica exposto.
+#
+#   cp .env.example .env   # e preencha os valores obrigatórios
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# Coloque um proxy com HTTPS na frente da porta publicada: o cookie de sessão exige HTTPS.
+
+name: oficina-prod
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-oficina}
+      POSTGRES_USER: ${POSTGRES_USER:-oficina}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Database: Host=postgres;Port=5432;Database=${POSTGRES_DB:-oficina};Username=${POSTGRES_USER:-oficina};Password=${POSTGRES_PASSWORD}
+      Database__ApplyMigrations: "true"
+      Proxy__TrustForwardedHeaders: "true"
+      Auth__SecureCookies: ${AUTH_SECURE_COOKIES:-true}
+      Jwt__Key: ${JWT_KEY:?Defina JWT_KEY no .env (mínimo de 32 caracteres)}
+      Seed__AdminEmail: ${SEED_ADMIN_EMAIL:?Defina SEED_ADMIN_EMAIL no .env}
+      Seed__AdminPassword: ${SEED_ADMIN_PASSWORD:?Defina SEED_ADMIN_PASSWORD no .env}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+    networks: [internal]
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    networks: [internal]
+
+networks:
+  internal:
+
+volumes:
+  postgres-data:

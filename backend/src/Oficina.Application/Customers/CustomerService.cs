@@ -1,5 +1,6 @@
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using Oficina.Application.Auth;
 using Oficina.Application.Common;
 using Oficina.Application.Common.Abstractions;
 using Oficina.Application.Common.Exceptions;
@@ -76,7 +77,7 @@ public sealed class CustomerInputValidator : AbstractValidator<CustomerInput>
     }
 }
 
-public sealed class CustomerService(IAppDbContext db)
+public sealed class CustomerService(IAppDbContext db, ICurrentUser currentUser)
 {
     public async Task<PagedResult<CustomerListItem>> ListAsync(CustomerQuery query, CancellationToken ct)
     {
@@ -113,7 +114,12 @@ public sealed class CustomerService(IAppDbContext db)
                            .Include(c => c.Vehicles.OrderBy(v => v.Plate))
                            .SingleOrDefaultAsync(c => c.Id == id, ct)
                        ?? throw new NotFoundException("Cliente", id);
-        return ToDetails(customer);
+
+        // LGPD: the full document is shown only to those who maintain customer data.
+        var details = ToDetails(customer);
+        return currentUser.HasPermission(Permissions.Customers.Manage)
+            ? details
+            : details with { Document = BrazilianDocument.Mask(details.Document) };
     }
 
     public async Task<CustomerDetails> CreateAsync(CustomerInput input, CancellationToken ct)

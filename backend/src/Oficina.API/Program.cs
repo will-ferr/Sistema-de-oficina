@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.OpenApi;
 using Oficina.API.Extensions;
 using Oficina.API.Infrastructure;
@@ -60,15 +61,30 @@ try
         .AllowCredentials()
         .WithExposedHeaders(TraceIdHeaderMiddleware.HeaderName, "Content-Disposition")));
 
+    // Behind the nginx of the production stack: the real client IP is needed by the login rate limit.
+    var behindProxy = builder.Configuration.GetValue<bool>("Proxy:TrustForwardedHeaders");
+    if (behindProxy)
+    {
+        builder.Services.Configure<ForwardedHeadersOptions>(options =>
+        {
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            options.ForwardLimit = 1;
+            options.KnownIPNetworks.Clear(); // the API is reachable only from the private compose network
+            options.KnownProxies.Clear();
+        });
+    }
+
     var app = builder.Build();
 
     await using (var scope = app.Services.CreateAsyncScope())
         await scope.ServiceProvider.GetRequiredService<DatabaseInitializer>().InitializeAsync();
 
+    if (behindProxy) app.UseForwardedHeaders();
     app.UseMiddleware<TraceIdHeaderMiddleware>();
+    // Outside the exception handler, so the log shows the final status (422, 409...) and not a false 500.
+    app.UseSerilogRequestLogging();
     app.UseExceptionHandler();
     app.UseStatusCodeProblems();
-    app.UseSerilogRequestLogging();
 
     if (app.Environment.IsDevelopment())
     {

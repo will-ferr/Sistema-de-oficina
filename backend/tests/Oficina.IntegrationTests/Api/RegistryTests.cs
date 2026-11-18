@@ -87,6 +87,21 @@ public class CustomerTests(OficinaApiFactory factory)
     }
 
     [Fact]
+    public async Task Full_document_is_shown_only_to_those_who_manage_customers()
+    {
+        var admin = await factory.CreateAdminClientAsync();
+        var input = TestData.Customer();
+        var customer = await (await admin.PostJsonAsync("/api/customers", input)).ReadAsync<CustomerDetails>();
+        var mechanic = await factory.CreateClientWithRoleAsync(Roles.Mechanic);
+
+        var seen = await (await mechanic.GetAsync($"/api/customers/{customer.Id}")).ReadAsync<CustomerDetails>();
+
+        seen.Document.ShouldContain("***");
+        seen.Document.ShouldNotBe(input.Document);
+        (await (await admin.GetAsync($"/api/customers/{customer.Id}")).ReadAsync<CustomerDetails>()).Document.ShouldBe(input.Document);
+    }
+
+    [Fact]
     public async Task Mechanics_can_view_but_not_change_customers()
     {
         var mechanic = await factory.CreateClientWithRoleAsync(Roles.Mechanic);

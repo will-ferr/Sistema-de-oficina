@@ -1,5 +1,6 @@
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using Oficina.Application.Auth;
 using Oficina.Application.Common;
 using Oficina.Application.Common.Abstractions;
 using Oficina.Application.Common.Exceptions;
@@ -40,23 +41,29 @@ public sealed class EmployeeInputValidator : AbstractValidator<EmployeeInput>
     }
 }
 
-public sealed class EmployeeService(IAppDbContext db)
+public sealed class EmployeeService(IAppDbContext db, ICurrentUser currentUser)
 {
-    public Task<PagedResult<EmployeeDto>> ListAsync(EmployeeQuery query, CancellationToken ct)
+    public async Task<PagedResult<EmployeeDto>> ListAsync(EmployeeQuery query, CancellationToken ct)
     {
         var employees = db.Employees.AsNoTracking();
         if (query.Status is { } status) employees = employees.Where(e => e.Status == status);
         if (query.Like is { } like)
             employees = employees.Where(e => EF.Functions.ILike(e.Name, like) || EF.Functions.ILike(e.Position, like)
                                              || (e.Specialty != null && EF.Functions.ILike(e.Specialty, like)));
-        return employees.OrderBy(e => e.Name)
+        var page = await employees.OrderBy(e => e.Name)
             .Select(e => new EmployeeDto(e.Id, e.Name, e.Cpf, e.Phone, e.Email, e.Position, e.Specialty, e.HireDate, e.Status))
             .ToPagedAsync(query, ct);
+        return page with { Items = page.Items.Select(Protect).ToList() };
     }
 
     public async Task<EmployeeDto> GetAsync(Guid id, CancellationToken ct) =>
-        ToDto(await db.Employees.AsNoTracking().SingleOrDefaultAsync(e => e.Id == id, ct)
-              ?? throw new NotFoundException("Funcionário", id));
+        Protect(ToDto(await db.Employees.AsNoTracking().SingleOrDefaultAsync(e => e.Id == id, ct)
+                      ?? throw new NotFoundException("Funcionário", id)));
+
+    /// <summary>LGPD: the full CPF is shown only to those who maintain employee data.</summary>
+    private EmployeeDto Protect(EmployeeDto employee) => currentUser.HasPermission(Permissions.Employees.Manage)
+        ? employee
+        : employee with { Cpf = BrazilianDocument.Mask(employee.Cpf) };
 
     public async Task<EmployeeDto> CreateAsync(EmployeeInput input, CancellationToken ct)
     {
