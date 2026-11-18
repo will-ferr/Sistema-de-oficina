@@ -15,4 +15,10 @@ public static class OficinaTelemetry
 
     public static readonly ActivitySource ActivitySource = new(SourceName);
     public static readonly Meter Meter = new(SourceName);
+
+    public static readonly Counter<long> StockMovements =
+        Meter.CreateCounter<long>("oficina.stock.movements", description: "Movimentações de estoque registradas, por tipo");
+
+    public static readonly Counter<long> InsufficientStock =
+        Meter.CreateCounter<long>("oficina.stock.insufficient", description: "Operações recusadas por falta de estoque");
 }

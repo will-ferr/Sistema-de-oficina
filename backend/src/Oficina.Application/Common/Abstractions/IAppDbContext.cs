@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Oficina.Domain.Catalog;
 using Oficina.Domain.Customers;
+using Oficina.Domain.Inventory;
 using Oficina.Domain.People;
 using Oficina.Domain.Vehicles;
 
@@ -19,6 +20,8 @@ public interface IAppDbContext
     DbSet<Supplier> Suppliers { get; }
     DbSet<Category> Categories { get; }
     DbSet<ServiceOffering> ServiceOfferings { get; }
+    DbSet<Product> Products { get; }
+    DbSet<StockMovement> StockMovements { get; }
 
     /// <summary>Explicit transactions for operations that span several writes (stock, finance).</summary>
     DatabaseFacade Database { get; }

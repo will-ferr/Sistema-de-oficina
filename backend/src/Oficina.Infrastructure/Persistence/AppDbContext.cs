@@ -6,6 +6,7 @@ using Oficina.Application.Common.Abstractions;
 using Oficina.Domain.Catalog;
 using Oficina.Domain.Common;
 using Oficina.Domain.Customers;
+using Oficina.Domain.Inventory;
 using Oficina.Domain.People;
 using Oficina.Domain.Vehicles;
 using Oficina.Infrastructure.Identity;
@@ -22,6 +23,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Supplier> Suppliers => Set<Supplier>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<ServiceOffering> ServiceOfferings => Set<ServiceOffering>();
+    public DbSet<Product> Products => Set<Product>();
+    public DbSet<StockMovement> StockMovements => Set<StockMovement>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

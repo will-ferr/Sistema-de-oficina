@@ -65,6 +65,7 @@ export const availableRoutes = new Set<string>([
   '/servicos',
   '/funcionarios',
   '/fornecedores',
+  '/estoque',
   '/usuarios',
 ])
 
