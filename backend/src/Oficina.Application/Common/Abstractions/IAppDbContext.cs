@@ -24,6 +24,8 @@ public interface IAppDbContext
     DbSet<ServiceOffering> ServiceOfferings { get; }
     DbSet<Product> Products { get; }
     DbSet<StockMovement> StockMovements { get; }
+    DbSet<PurchaseOrder> PurchaseOrders { get; }
+    DbSet<PurchaseOrderItem> PurchaseOrderItems { get; }
     DbSet<WorkOrder> WorkOrders { get; }
     DbSet<WorkOrderItem> WorkOrderItems { get; }
     DbSet<WorkOrderHistory> WorkOrderHistory { get; }

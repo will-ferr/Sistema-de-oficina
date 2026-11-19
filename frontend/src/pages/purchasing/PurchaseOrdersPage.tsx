@@ -1,0 +1,83 @@
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { Plus } from 'lucide-react'
+import { Link, useNavigate } from 'react-router'
+import { Pagination, SearchBar } from '@/components/shared/ListControls'
+import { NativeSelect } from '@/components/shared/NativeSelect'
+import { EmptyState, ErrorState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { useAuth } from '@/contexts/AuthContext'
+import { useListState } from '@/hooks/useListState'
+import { formatPurchaseNumber, purchaseOrdersService, purchaseStatusLabels } from '@/services/purchaseOrders'
+import { formatCurrency, formatDate } from '@/utils/format'
+import { Permissions } from '@/utils/permissions'
+
+export function PurchaseOrdersPage() {
+  const { can } = useAuth()
+  const navigate = useNavigate()
+  const list = useListState({ status: '' })
+  const query = useQuery({
+    queryKey: ['purchase-orders', list.params],
+    queryFn: () => purchaseOrdersService.list(list.params),
+    placeholderData: keepPreviousData,
+  })
+
+  return (
+    <>
+      <PageHeader
+        title="Pedidos de compra"
+        description="Pedidos aos fornecedores. O recebimento dá entrada no estoque e pode gerar a conta a pagar."
+        actions={can(Permissions.stockManage) && <Button render={<Link to="/compras/novo" />}><Plus aria-hidden /> Novo pedido</Button>}
+      />
+      <SearchBar value={list.search} onChange={list.setSearch} placeholder="Buscar por número ou fornecedor">
+        <NativeSelect aria-label="Situação" value={list.filters.status} onChange={(e) => list.setFilter('status', e.target.value)}>
+          <option value="">Todas as situações</option>
+          {Object.entries(purchaseStatusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </NativeSelect>
+      </SearchBar>
+
+      {query.isPending && <LoadingRows />}
+      {query.isError && <ErrorState error={query.error} onRetry={() => query.refetch()} />}
+      {query.data?.totalCount === 0 && (
+        <EmptyState title="Nenhum pedido de compra" description="Crie um pedido a partir dos produtos com estoque baixo." />
+      )}
+      {query.data && query.data.totalCount > 0 && (
+        <>
+          <div className="rounded-lg border bg-card">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Número</TableHead>
+                  <TableHead>Fornecedor</TableHead>
+                  <TableHead>Situação</TableHead>
+                  <TableHead className="hidden md:table-cell">Previsão</TableHead>
+                  <TableHead className="text-right">Total</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {query.data.items.map((o) => (
+                  <TableRow key={o.id} className="cursor-pointer" onClick={() => navigate(`/compras/${o.id}`)}>
+                    <TableCell>
+                      <Link to={`/compras/${o.id}`} className="font-mono text-sm font-semibold hover:underline" onClick={(e) => e.stopPropagation()}>
+                        {formatPurchaseNumber(o.number)}
+                      </Link>
+                    </TableCell>
+                    <TableCell>
+                      {o.supplierName}
+                      <span className="block text-xs text-muted-foreground">{o.itemCount} {o.itemCount === 1 ? 'produto' : 'produtos'}</span>
+                    </TableCell>
+                    <TableCell><Badge variant={o.status === 'Canceled' ? 'outline' : 'secondary'}>{purchaseStatusLabels[o.status]}</Badge></TableCell>
+                    <TableCell className="hidden md:table-cell">{o.expectedAt ? formatDate(o.expectedAt) : '—'}</TableCell>
+                    <TableCell className="text-right tabular-nums">{formatCurrency(o.total)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+          <Pagination page={query.data.page} totalPages={query.data.totalPages} totalCount={query.data.totalCount} onPageChange={list.setPage} />
+        </>
+      )}
+    </>
+  )
+}

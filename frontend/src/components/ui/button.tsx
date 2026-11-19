@@ -1,4 +1,6 @@
 ﻿import { Button as ButtonPrimitive } from "@base-ui/react/button"
+import { mergeProps } from "@base-ui/react/merge-props"
+import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
@@ -43,15 +45,19 @@ function Button({
   className,
   variant = "default",
   size = "default",
+  render,
   ...props
 }: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
-  return (
-    <ButtonPrimitive
-      data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
-      {...props}
-    />
-  )
+  const classes = cn(buttonVariants({ variant, size, className }))
+  // Rendered as a link (render={<Link />} or <a>): plain link with the button look, so it keeps link
+  // semantics for screen readers instead of being announced as a button.
+  if (render)
+    return <ButtonLink render={render as useRender.RenderProp} className={classes} {...(props as useRender.ElementProps<"a">)} />
+  return <ButtonPrimitive data-slot="button" className={classes} {...props} />
+}
+
+function ButtonLink({ render, ...props }: useRender.ComponentProps<"a">) {
+  return useRender({ defaultTagName: "a", render, props: mergeProps<"a">({ "data-slot": "button" } as useRender.ElementProps<"a">, props) })
 }
 
 export { Button, buttonVariants }

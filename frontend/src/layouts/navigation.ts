@@ -3,6 +3,7 @@ import {
   Boxes,
   CalendarClock,
   Car,
+  ShoppingCart,
   ClipboardList,
   HardHat,
   LayoutDashboard,
@@ -50,6 +51,7 @@ export const navigation: NavGroup[] = [
     label: 'Gestão',
     items: [
       { label: 'Estoque', to: '/estoque', icon: Boxes, permission: Permissions.stockView },
+      { label: 'Compras', to: '/compras', icon: ShoppingCart, permission: Permissions.stockView },
       { label: 'Financeiro', to: '/financeiro', icon: Wallet, permission: Permissions.financeView },
       { label: 'Relatórios', to: '/relatorios', icon: BarChart3, permission: Permissions.reportsView },
     ],

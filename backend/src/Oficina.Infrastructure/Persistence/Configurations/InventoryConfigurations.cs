@@ -35,6 +35,44 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
     }
 }
 
+internal sealed class PurchaseOrderConfiguration : IEntityTypeConfiguration<PurchaseOrder>
+{
+    public const string NumberSequence = "purchase_order_numbers";
+
+    public void Configure(EntityTypeBuilder<PurchaseOrder> b)
+    {
+        b.ToTable("purchase_orders");
+        b.Property(x => x.Number).HasDefaultValueSql($"nextval('{NumberSequence}')").ValueGeneratedOnAdd();
+        b.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+        b.Property(x => x.Notes).HasMaxLength(1000);
+        b.Property(x => x.Version).IsRowVersion();
+        b.Ignore(x => x.Total);
+        b.HasOne(x => x.Supplier).WithMany().HasForeignKey(x => x.SupplierId).OnDelete(DeleteBehavior.Restrict);
+        b.HasMany(x => x.Items).WithOne().HasForeignKey(i => i.PurchaseOrderId).OnDelete(DeleteBehavior.Cascade);
+        b.HasIndex(x => x.Number).IsUnique();
+        b.HasIndex(x => new { x.Status, x.CreatedAt });
+    }
+}
+
+internal sealed class PurchaseOrderItemConfiguration : IEntityTypeConfiguration<PurchaseOrderItem>
+{
+    public void Configure(EntityTypeBuilder<PurchaseOrderItem> b)
+    {
+        b.ToTable("purchase_order_items", t =>
+        {
+            t.HasCheckConstraint("ck_purchase_order_items_quantity", "quantity > 0 AND unit_cost >= 0");
+            t.HasCheckConstraint("ck_purchase_order_items_received", "received_quantity IS NULL OR received_quantity >= 0");
+        });
+        b.Property(x => x.Id).ValueGeneratedNever();
+        b.Property(x => x.Description).HasMaxLength(200).IsRequired();
+        b.Property(x => x.Quantity).HasPrecision(18, 3);
+        b.Property(x => x.ReceivedQuantity).HasPrecision(18, 3);
+        b.Ignore(x => x.Total);
+        b.HasOne<Product>().WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Restrict);
+        b.HasIndex(x => new { x.PurchaseOrderId, x.ProductId }).IsUnique();
+    }
+}
+
 internal sealed class StockMovementConfiguration : IEntityTypeConfiguration<StockMovement>
 {
     public void Configure(EntityTypeBuilder<StockMovement> b)

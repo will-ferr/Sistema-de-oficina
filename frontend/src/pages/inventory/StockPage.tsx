@@ -60,6 +60,11 @@ export function StockPage() {
           {lowCount} {lowCount === 1 ? 'produto está' : 'produtos estão'} no estoque mínimo ou abaixo dele. Ver lista
         </button>
       )}
+      {lowCount > 0 && can(Permissions.stockManage) && (
+        <p className="-mt-2 mb-4 text-sm">
+          <Link to="/compras/novo" className="font-medium text-primary hover:underline">Gerar pedido de compra com os itens em falta</Link>
+        </p>
+      )}
 
       <Tabs defaultValue="products">
         <TabsList className="mb-4">

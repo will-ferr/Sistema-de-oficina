@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Oficina.Application.Auth;
 using Oficina.Application.Common;
+using Oficina.Application.Inventory;
 using Oficina.Application.Common.Abstractions;
 using Oficina.Application.Reports;
 using Oficina.Application.WorkOrders;
@@ -36,6 +37,7 @@ public static class DependencyInjection
 
         services.AddSingleton<IReportExporter, ReportExporter>();
         services.AddSingleton<IQuotePdfGenerator, QuotePdfGenerator>();
+        services.AddSingleton<IPurchaseOrderPdfGenerator, PurchaseOrderPdfGenerator>();
         services.AddOptions<WorkshopOptions>().BindConfiguration(WorkshopOptions.Section);
 
         AddIdentity(services);

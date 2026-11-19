@@ -13,6 +13,9 @@ import { StockPage } from '@/pages/inventory/StockPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { PublicQuotePage } from '@/pages/PublicQuotePage'
 import { RemindersPage } from '@/pages/maintenance/RemindersPage'
+import { NewPurchaseOrderPage } from '@/pages/purchasing/NewPurchaseOrderPage'
+import { PurchaseOrderDetailsPage } from '@/pages/purchasing/PurchaseOrderDetailsPage'
+import { PurchaseOrdersPage } from '@/pages/purchasing/PurchaseOrdersPage'
 import { EmployeesPage } from '@/pages/people/EmployeesPage'
 import { SuppliersPage } from '@/pages/people/SuppliersPage'
 import { ReportsPage } from '@/pages/reports/ReportsPage'
@@ -56,6 +59,9 @@ export function AppRoutes() {
         <Route path="fornecedores" element={guarded(Permissions.suppliersView, <SuppliersPage />)} />
         <Route path="estoque" element={guarded(Permissions.stockView, <StockPage />)} />
         <Route path="estoque/:id" element={guarded(Permissions.stockView, <ProductDetailsPage />)} />
+        <Route path="compras" element={guarded(Permissions.stockView, <PurchaseOrdersPage />)} />
+        <Route path="compras/novo" element={guarded(Permissions.stockManage, <NewPurchaseOrderPage />)} />
+        <Route path="compras/:id" element={guarded(Permissions.stockView, <PurchaseOrderDetailsPage />)} />
         <Route path="financeiro" element={guarded(Permissions.financeView, <FinancePage />)} />
         <Route path="relatorios" element={guarded(Permissions.reportsView, <ReportsPage />)} />
         <Route path="usuarios" element={guarded(Permissions.usersManage, <UsersPage />)} />
