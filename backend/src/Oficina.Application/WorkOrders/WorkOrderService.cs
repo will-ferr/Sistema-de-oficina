@@ -74,7 +74,8 @@ public sealed class WorkOrderService(IAppDbContext db, StockService stock, ICurr
         return new WorkOrderDetails(o.Id, o.Number, o.Status, o.CustomerId, o.Customer!.Name, o.Customer.Phone, o.Customer.WhatsApp, o.VehicleId,
             o.Vehicle!.Plate, o.Vehicle.Brand, o.Vehicle.Model, o.Vehicle.ModelYear, o.Vehicle.Type, o.EntryMileage, o.ReportedProblem,
             o.Diagnosis, o.ExpectedDeliveryAt, o.InternalNotes, o.Subtotal, o.Discount, o.Total, o.ApprovedTotal, o.CreatedAt,
-            o.ApprovedAt, o.StartedAt, o.CompletedAt, o.DeliveredAt, o.CanceledAt, o.CancelReason, o.InvoicedAt, items, history);
+            o.ApprovedAt, o.StartedAt, o.CompletedAt, o.DeliveredAt, o.CanceledAt, o.CancelReason, o.InvoicedAt,
+            o.QuoteExpiresAt, o.CustomerRespondedAt, o.CustomerRejectionReason, items, history);
     }
 
     public async Task<WorkOrderDetails> CreateAsync(CreateWorkOrderRequest request, CancellationToken ct)

@@ -10,6 +10,7 @@ namespace Oficina.API.Extensions;
 public static class SecurityExtensions
 {
     public const string LoginRateLimitPolicy = "login";
+    public const string PublicRateLimitPolicy = "public";
 
     public static IServiceCollection AddApiSecurity(this IServiceCollection services, IConfiguration configuration)
     {
@@ -39,12 +40,17 @@ public static class SecurityExtensions
 
         // Brute-force protection on top of the account lockout: N login attempts per minute per IP.
         var loginsPerMinute = configuration.GetValue("Auth:LoginAttemptsPerMinute", 10);
+        // Anonymous pages (customer quote link): enough for a person, too little for guessing tokens.
+        var publicPerMinute = configuration.GetValue("Auth:PublicRequestsPerMinute", 30);
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             options.AddPolicy(LoginRateLimitPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
                 context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = loginsPerMinute, Window = TimeSpan.FromMinutes(1) }));
+            options.AddPolicy(PublicRateLimitPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
+                context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = publicPerMinute, Window = TimeSpan.FromMinutes(1) }));
         });
 
         return services;

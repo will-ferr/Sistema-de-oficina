@@ -17,7 +17,8 @@ const order: WorkOrderDetails = {
   vehicleId: 'v1', vehiclePlate: 'ABC1D23', vehicleBrand: 'Fiat', vehicleModel: 'Uno', vehicleModelYear: 2020, vehicleType: 'Car',
   entryMileage: 51000, reportedProblem: 'Barulho ao frear', diagnosis: null, expectedDeliveryAt: null, internalNotes: null,
   subtotal: 300, discount: 0, total: 300, approvedTotal: 0, createdAt: '2026-11-17T12:00:00Z', approvedAt: null, startedAt: null,
-  completedAt: null, deliveredAt: null, canceledAt: null, cancelReason: null, invoicedAt: null, items: [part],
+  completedAt: null, deliveredAt: null, canceledAt: null, cancelReason: null, invoicedAt: null,
+  quoteExpiresAt: null, customerRespondedAt: null, customerRejectionReason: null, items: [part],
   history: [{ id: 'h1', type: 'Created', description: 'Ordem de serviço aberta.', fromStatus: null, toStatus: null, userName: 'Ana Admin', createdAt: '2026-11-17T12:00:00Z' }],
 }
 

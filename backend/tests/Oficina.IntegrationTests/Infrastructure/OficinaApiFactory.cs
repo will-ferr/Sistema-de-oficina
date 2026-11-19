@@ -30,6 +30,7 @@ public sealed class OficinaApiFactory : WebApplicationFactory<Program>, IAsyncLi
         builder.UseSetting("Database:ApplyMigrations", "true");
         builder.UseSetting("Auth:SecureCookies", "false");
         builder.UseSetting("Auth:LoginAttemptsPerMinute", "100000");
+        builder.UseSetting("Auth:PublicRequestsPerMinute", "100000");
         builder.UseSetting("Jwt:Key", "integration-tests-signing-key-0123456789abcdef");
         builder.UseSetting("Jwt:RefreshReuseGraceSeconds", "0");
         builder.UseSetting("Seed:AdminEmail", AdminEmail);

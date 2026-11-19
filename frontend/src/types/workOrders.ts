@@ -77,6 +77,9 @@ export interface WorkOrderDetails {
   canceledAt: string | null
   cancelReason: string | null
   invoicedAt: string | null
+  quoteExpiresAt: string | null
+  customerRespondedAt: string | null
+  customerRejectionReason: string | null
   items: WorkOrderItem[]
   history: WorkOrderHistoryEntry[]
 }

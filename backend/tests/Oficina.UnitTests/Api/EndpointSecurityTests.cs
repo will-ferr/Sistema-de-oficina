@@ -20,7 +20,12 @@ public class EndpointSecurityTests
         $"{nameof(AuthController)}.{nameof(AuthController.Me)}",
         $"{nameof(AuthController)}.{nameof(AuthController.ChangePassword)}",
         $"{nameof(CategoriesController)}.{nameof(CategoriesController.List)}",
-        $"{nameof(WorkshopController)}.{nameof(WorkshopController.Get)}"
+        $"{nameof(WorkshopController)}.{nameof(WorkshopController.Get)}",
+        // Customer quote link: protected by the secret token in the URL and by rate limiting.
+        $"{nameof(PublicQuotesController)}.{nameof(PublicQuotesController.Get)}",
+        $"{nameof(PublicQuotesController)}.{nameof(PublicQuotesController.Pdf)}",
+        $"{nameof(PublicQuotesController)}.{nameof(PublicQuotesController.Approve)}",
+        $"{nameof(PublicQuotesController)}.{nameof(PublicQuotesController.Reject)}"
     ];
 
     private static IEnumerable<MethodInfo> Actions => typeof(AuthController).Assembly.GetTypes()

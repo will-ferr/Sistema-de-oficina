@@ -26,6 +26,9 @@ internal sealed class WorkOrderConfiguration : IEntityTypeConfiguration<WorkOrde
         b.Property(x => x.CancelReason).HasMaxLength(500);
         b.Property(x => x.Version).IsRowVersion();
         b.Ignore(x => x.IsOpen);
+        b.Property(x => x.QuoteTokenHash).HasMaxLength(64);
+        b.Property(x => x.CustomerRejectionReason).HasMaxLength(500);
+        b.HasIndex(x => x.QuoteTokenHash).IsUnique().HasFilter("quote_token_hash IS NOT NULL");
 
         b.HasOne(x => x.Customer).WithMany().HasForeignKey(x => x.CustomerId).OnDelete(DeleteBehavior.Restrict);
         b.HasOne(x => x.Vehicle).WithMany().HasForeignKey(x => x.VehicleId).OnDelete(DeleteBehavior.Restrict);

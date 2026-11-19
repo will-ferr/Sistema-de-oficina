@@ -6,6 +6,7 @@ using Oficina.Application.Auth;
 using Oficina.Application.Common;
 using Oficina.Application.Common.Abstractions;
 using Oficina.Application.Reports;
+using Oficina.Application.WorkOrders;
 using Oficina.Infrastructure.Identity;
 using Oficina.Infrastructure.Persistence;
 using Oficina.Infrastructure.Persistence.Interceptors;
@@ -34,6 +35,7 @@ public static class DependencyInjection
         services.AddScoped<DatabaseInitializer>();
 
         services.AddSingleton<IReportExporter, ReportExporter>();
+        services.AddSingleton<IQuotePdfGenerator, QuotePdfGenerator>();
         services.AddOptions<WorkshopOptions>().BindConfiguration(WorkshopOptions.Section);
 
         AddIdentity(services);

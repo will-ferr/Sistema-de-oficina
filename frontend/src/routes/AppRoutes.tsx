@@ -11,6 +11,7 @@ import { FinancePage } from '@/pages/finance/FinancePage'
 import { ProductDetailsPage } from '@/pages/inventory/ProductDetailsPage'
 import { StockPage } from '@/pages/inventory/StockPage'
 import { LoginPage } from '@/pages/LoginPage'
+import { PublicQuotePage } from '@/pages/PublicQuotePage'
 import { RemindersPage } from '@/pages/maintenance/RemindersPage'
 import { EmployeesPage } from '@/pages/people/EmployeesPage'
 import { SuppliersPage } from '@/pages/people/SuppliersPage'
@@ -30,6 +31,8 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={<RedirectIfAuthenticated><LoginPage /></RedirectIfAuthenticated>} />
+      {/* Opened by the customer from the WhatsApp link: no login. */}
+      <Route path="/orcamento/:token" element={<PublicQuotePage />} />
       <Route element={<RequireAuth><AppLayout /></RequireAuth>}>
         <Route index element={<HomeRedirect />} />
 

@@ -28,6 +28,7 @@ public static class DependencyInjection
         services.AddScoped<WorkOrderService>();
         services.AddScoped<MaintenanceService>();
         services.AddScoped<MaintenanceReminderService>();
+        services.AddScoped<QuoteService>();
         services.AddScoped<FinanceService>();
         services.AddScoped<DashboardService>();
         services.AddScoped<ReportService>();

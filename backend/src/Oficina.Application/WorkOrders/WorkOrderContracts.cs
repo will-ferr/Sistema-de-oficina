@@ -52,6 +52,7 @@ public sealed record WorkOrderDetails(
     decimal Subtotal, decimal Discount, decimal Total, decimal ApprovedTotal,
     DateTimeOffset CreatedAt, DateTimeOffset? ApprovedAt, DateTimeOffset? StartedAt, DateTimeOffset? CompletedAt,
     DateTimeOffset? DeliveredAt, DateTimeOffset? CanceledAt, string? CancelReason, DateTimeOffset? InvoicedAt,
+    DateTimeOffset? QuoteExpiresAt, DateTimeOffset? CustomerRespondedAt, string? CustomerRejectionReason,
     IReadOnlyList<WorkOrderItemDto> Items, IReadOnlyList<WorkOrderHistoryDto> History);
 
 public sealed record MaintenanceRecordDto(

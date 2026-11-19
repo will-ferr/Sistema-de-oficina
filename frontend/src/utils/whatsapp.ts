@@ -22,6 +22,10 @@ export const messages = {
     `Olá, ${firstName(p.customer)}! Aqui é da ${p.workshop}. Consta em aberto "${p.description}", vencida em ${formatDate(p.dueDate)}, ` +
     `no valor de ${formatCurrency(p.amount)}. Se já pagou, por favor desconsidere esta mensagem.`,
 
+  quoteLink: (p: { workshop: string; customer: string; brand: string; model: string; order: string; total: number; url: string }) =>
+    `Olá, ${firstName(p.customer)}! Aqui é da ${p.workshop}. O orçamento do seu ${p.brand} ${p.model} (${p.order}) ficou em ${formatCurrency(p.total)}. ` +
+    `Veja os detalhes e aprove por este link: ${p.url}`,
+
   maintenanceReminder: (p: { workshop: string; customer: string; brand: string; model: string; plate: string; service: string }) =>
     `Olá, ${firstName(p.customer)}! Aqui é da ${p.workshop}. Pelo histórico do seu ${p.brand} ${p.model} (placa ${formatPlate(p.plate)}), ` +
     `está na hora de: ${p.service}. Quer agendar um horário?`,

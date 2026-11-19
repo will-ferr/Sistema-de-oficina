@@ -1227,6 +1227,15 @@ namespace Oficina.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("customer_id");
 
+                    b.Property<string>("CustomerRejectionReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("customer_rejection_reason");
+
+                    b.Property<DateTimeOffset?>("CustomerRespondedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("customer_responded_at");
+
                     b.Property<DateTimeOffset?>("DeliveredAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("delivered_at");
@@ -1263,6 +1272,20 @@ namespace Oficina.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("number")
                         .HasDefaultValueSql("nextval('work_order_numbers')");
+
+                    b.Property<DateTimeOffset?>("QuoteExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("quote_expires_at");
+
+                    b.Property<string>("QuoteTokenHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("quote_token_hash");
+
+                    b.Property<decimal?>("QuoteTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("quote_total");
 
                     b.Property<string>("ReportedProblem")
                         .IsRequired()
@@ -1317,6 +1340,11 @@ namespace Oficina.Infrastructure.Persistence.Migrations
                     b.HasIndex("Number")
                         .IsUnique()
                         .HasDatabaseName("ix_work_orders_number");
+
+                    b.HasIndex("QuoteTokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_work_orders_quote_token_hash")
+                        .HasFilter("quote_token_hash IS NOT NULL");
 
                     b.HasIndex("VehicleId")
                         .HasDatabaseName("ix_work_orders_vehicle_id");

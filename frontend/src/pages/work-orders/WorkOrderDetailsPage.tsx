@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Ban, Check, CheckCheck, FileText, PackageCheck, PackageSearch, Pencil, Play, Plus, RotateCcw, Trash2, Truck } from 'lucide-react'
+import { Ban, Check, CheckCheck, FileText, PackageCheck, PackageSearch, Pencil, Play, Plus, RotateCcw, Send, Trash2, Truck } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { toast } from 'sonner'
@@ -22,6 +22,7 @@ import { notifyError } from '@/utils/form'
 import { messages } from '@/utils/whatsapp'
 import { Permissions } from '@/utils/permissions'
 import { ItemFormDialog } from './ItemFormDialog'
+import { QuotePdfButton, SendQuoteDialog } from './QuoteActions'
 import { InvoiceDialog, WorkOrderFinancePanel } from './WorkOrderBilling'
 import { formatOrderNumber, WorkOrderStatusBadge } from './WorkOrderStatusBadge'
 
@@ -64,6 +65,7 @@ function WorkOrderView({ order }: { order: WorkOrderDetails }) {
   const [removing, setRemoving] = useState<WorkOrderItem | null>(null)
   const [reasonDialog, setReasonDialog] = useState<'cancel' | 'reopen' | null>(null)
   const [invoicing, setInvoicing] = useState(false)
+  const [sendingQuote, setSendingQuote] = useState(false)
 
   const act = useOrderMutation(order, (action: WorkOrderAction) => workOrdersService.act(order.id, action), 'Status atualizado.')
   const apply = useOrderMutation(order, (itemId: string) => workOrdersService.applyPart(order.id, itemId), 'Peça aplicada e baixada do estoque.')
@@ -94,6 +96,10 @@ function WorkOrderView({ order }: { order: WorkOrderDetails }) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          {order.items.length > 0 && <QuotePdfButton order={order} />}
+          {order.status === 'AwaitingApproval' && canManage && order.items.length > 0 && (
+            <Button variant="outline" onClick={() => setSendingQuote(true)}><Send aria-hidden /> Enviar para aprovação</Button>
+          )}
           {order.status === 'AwaitingApproval' && can(Permissions.workOrdersApprove) && actionButton('approve', 'Aprovar', <Check aria-hidden />)}
           {order.status === 'Approved' && canExecute && actionButton('start', 'Iniciar execução', <Play aria-hidden />)}
           {order.status === 'WaitingParts' && canExecute && actionButton('start', 'Retomar execução', <Play aria-hidden />)}
@@ -120,6 +126,16 @@ function WorkOrderView({ order }: { order: WorkOrderDetails }) {
         </div>
       </header>
 
+      {order.status === 'AwaitingApproval' && order.customerRejectionReason && (
+        <p role="status" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100">
+          O cliente recusou o orçamento pelo link. Motivo: {order.customerRejectionReason}
+        </p>
+      )}
+      {order.status === 'AwaitingApproval' && order.quoteExpiresAt && !order.customerRespondedAt && (
+        <p role="status" className="mb-4 rounded-lg border bg-muted/50 px-3 py-2 text-sm">
+          Orçamento enviado ao cliente. O link vale até {formatDateTime(order.quoteExpiresAt)}.
+        </p>
+      )}
       {order.status === 'Canceled' && order.cancelReason && (
         <p role="status" className="mb-4 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
           Cancelada em {formatDateTime(order.canceledAt!)}. Motivo: {order.cancelReason}
@@ -231,6 +247,7 @@ function WorkOrderView({ order }: { order: WorkOrderDetails }) {
 
       {itemDialog && <ItemFormDialog order={order} item={itemDialog === 'new' ? null : itemDialog} onClose={() => setItemDialog(null)} />}
       {invoicing && <InvoiceDialog order={order} onClose={() => setInvoicing(false)} />}
+      {sendingQuote && <SendQuoteDialog order={order} onClose={() => setSendingQuote(false)} />}
       {reasonDialog && <ReasonDialog order={order} kind={reasonDialog} onClose={() => setReasonDialog(null)} />}
       <ConfirmDialog
         open={!!removing}

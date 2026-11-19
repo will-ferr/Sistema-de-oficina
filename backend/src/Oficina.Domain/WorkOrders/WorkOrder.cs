@@ -25,7 +25,9 @@ public enum WorkOrderEventType
     ItemUpdated,
     ItemRemoved,
     PartApplied,
-    Invoiced
+    Invoiced,
+    QuoteSent,
+    QuoteRejected
 }
 
 /// <summary>Who is doing the operation and when; recorded in the work order history.</summary>
@@ -98,6 +100,14 @@ public sealed class WorkOrder : BaseEntity
     public DateTimeOffset? CanceledAt { get; private set; }
     public string? CancelReason { get; private set; }
     public DateTimeOffset? InvoicedAt { get; private set; }
+
+    /// <summary>SHA-256 of the secret token in the approval link sent to the customer (the token itself is never stored).</summary>
+    public string? QuoteTokenHash { get; private set; }
+    public DateTimeOffset? QuoteExpiresAt { get; private set; }
+    /// <summary>Total the customer saw. If the order changes afterwards, the link no longer accepts a decision.</summary>
+    public decimal? QuoteTotal { get; private set; }
+    public DateTimeOffset? CustomerRespondedAt { get; private set; }
+    public string? CustomerRejectionReason { get; private set; }
 
     /// <summary>PostgreSQL xmin: two people changing the same order at once get a conflict instead of overwriting.</summary>
     public uint Version { get; private set; }
@@ -189,6 +199,50 @@ public sealed class WorkOrder : BaseEntity
         ApprovedTotal = Total;
         ApprovedAt = actor.Now;
     }
+
+    /// <summary>Registers the approval link sent to the customer; a new link replaces the previous one.</summary>
+    public void IssueQuoteLink(string tokenHash, DateTimeOffset expiresAt, WorkOrderActor actor)
+    {
+        if (Status != WorkOrderStatus.AwaitingApproval)
+            throw new DomainException("Somente ordens de serviço aguardando aprovação podem ser enviadas ao cliente.", "invalid_status");
+        if (_items.Count == 0)
+            throw new DomainException("Adicione ao menos um serviço ou produto antes de enviar o orçamento.", "items_required");
+
+        QuoteTokenHash = tokenHash;
+        QuoteExpiresAt = expiresAt;
+        QuoteTotal = Total;
+        CustomerRespondedAt = null;
+        CustomerRejectionReason = null;
+        Log(WorkOrderEventType.QuoteSent, $"Orçamento de {Total:C2} enviado para aprovação do cliente.", actor);
+    }
+
+    public void ApproveByCustomer(DateTimeOffset now)
+    {
+        EnsureQuoteOpen(now);
+        CustomerRespondedAt = now;
+        Approve(CustomerActor(now));
+    }
+
+    public void RejectByCustomer(string reason, DateTimeOffset now)
+    {
+        if (string.IsNullOrWhiteSpace(reason)) throw new DomainException("Conte o motivo da recusa.", "reason_required");
+        EnsureQuoteOpen(now);
+        CustomerRespondedAt = now;
+        CustomerRejectionReason = reason.Trim();
+        Log(WorkOrderEventType.QuoteRejected, $"O cliente recusou o orçamento. Motivo: {CustomerRejectionReason}", CustomerActor(now));
+    }
+
+    private void EnsureQuoteOpen(DateTimeOffset now)
+    {
+        if (QuoteTokenHash is null || Status != WorkOrderStatus.AwaitingApproval || CustomerRespondedAt is not null)
+            throw new DomainException("Este orçamento não está mais disponível para resposta.", "quote_unavailable");
+        if (now > QuoteExpiresAt)
+            throw new DomainException("O prazo deste link terminou. Peça um novo orçamento à oficina.", "quote_expired");
+        if (Total != QuoteTotal)
+            throw new DomainException("O orçamento foi alterado depois do envio. Peça o link atualizado à oficina.", "quote_changed");
+    }
+
+    private static WorkOrderActor CustomerActor(DateTimeOffset now) => new(null, "Cliente (link de aprovação)", now);
 
     public void Start(WorkOrderActor actor)
     {
