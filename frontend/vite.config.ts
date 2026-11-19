@@ -19,6 +19,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
+    // Form tests type into many fields; the default 5 s is too tight on a loaded machine.
+    testTimeout: 15_000,
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
     css: false,

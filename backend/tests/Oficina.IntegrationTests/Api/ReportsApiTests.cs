@@ -24,14 +24,14 @@ public class ReportsApiTests(OficinaApiFactory factory)
     private sealed record Row(string Title, List<JsonElement[]> Rows);
 
     /// <summary>Delivers and invoices a real order, so the reports have data of their own to find.</summary>
-    private async Task<(HttpClient Admin, string MechanicName, string ServiceName, string CustomerName)> DeliveredOrderAsync()
+    private async Task<(HttpClient Admin, string MechanicName, string ServiceName, string CustomerName)> DeliveredOrderAsync(decimal commission = 0)
     {
         var admin = await factory.CreateAdminClientAsync();
         var customer = await (await admin.PostJsonAsync("/api/customers", TestData.Customer())).ReadAsync<CustomerDetails>();
         var vehicle = await (await admin.PostJsonAsync("/api/vehicles", TestData.Vehicle(customer.Id))).ReadAsync<VehicleDetails>();
         var mechanicName = $"Mecânico {Guid.NewGuid():N}"[..24];
         var mechanic = await (await admin.PostJsonAsync("/api/employees", new EmployeeInput(mechanicName, TestData.Cpf(), "11988887777", null, "Mecânico", null,
-            new DateOnly(2024, 1, 1), EmployeeStatus.Active))).ReadAsync<EmployeeDto>();
+            new DateOnly(2024, 1, 1), EmployeeStatus.Active, commission))).ReadAsync<EmployeeDto>();
         var order = await (await admin.PostJsonAsync("/api/work-orders", new CreateWorkOrderRequest(customer.Id, vehicle.Id, 60_000, "Revisão", null, null)))
             .ReadAsync<WorkOrderDetails>();
         var url = $"/api/work-orders/{order.Id}";
@@ -55,6 +55,7 @@ public class ReportsApiTests(OficinaApiFactory factory)
     [InlineData("orders-by-status")]
     [InlineData("income-expense")]
     [InlineData("mechanics")]
+    [InlineData("commissions")]
     [InlineData("maintenance")]
     public async Task Every_report_runs_and_exports_to_pdf_and_excel(string kind)
     {
@@ -83,6 +84,18 @@ public class ReportsApiTests(OficinaApiFactory factory)
 
         var customer = (await RowsAsync(admin, "top-customers")).Single(r => r[0].GetString() == customerName);
         customer[2].GetDecimal().ShouldBe(400m);
+    }
+
+    [Fact]
+    public async Task Commission_is_calculated_on_services_and_labor()
+    {
+        var (admin, mechanicName, _, _) = await DeliveredOrderAsync(commission: 12.5m);
+
+        var row = (await RowsAsync(admin, "commissions")).Single(r => r[0].GetString() == mechanicName);
+
+        row[2].GetDecimal().ShouldBe(400m);
+        row[3].GetDecimal().ShouldBe(12.5m);
+        row[4].GetDecimal().ShouldBe(50m);
     }
 
     [Fact]

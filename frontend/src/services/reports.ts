@@ -32,6 +32,7 @@ export const reportCatalog = [
   { kind: 'orders-by-status', label: 'Ordens de serviço por status' },
   { kind: 'income-expense', label: 'Despesas e receitas' },
   { kind: 'mechanics', label: 'Desempenho dos mecânicos' },
+  { kind: 'commissions', label: 'Comissão dos mecânicos' },
   { kind: 'maintenance', label: 'Histórico de manutenção' },
 ] as const
 

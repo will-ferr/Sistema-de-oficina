@@ -134,6 +134,7 @@ const schema = z.object({
   specialty: z.string().max(120),
   hireDate: z.string().min(1, 'Informe a data de contratação.'),
   status: z.enum(['Active', 'OnLeave', 'Terminated']),
+  commissionPercent: z.coerce.number<number>().min(0, 'A comissão deve estar entre 0% e 100%.').max(100, 'A comissão deve estar entre 0% e 100%.'),
 })
 type FormValues = z.infer<typeof schema>
 
@@ -143,7 +144,7 @@ function EmployeeFormDialog({ employee, onClose }: { employee: Employee | null; 
     resolver: zodResolver(schema),
     defaultValues: employee
       ? { ...employee, cpf: formatDocument(employee.cpf), phone: formatPhone(employee.phone), email: employee.email ?? '', specialty: employee.specialty ?? '' }
-      : { name: '', cpf: '', phone: '', email: '', position: 'Mecânico', specialty: '', hireDate: todayIso(), status: 'Active' },
+      : { name: '', cpf: '', phone: '', email: '', position: 'Mecânico', specialty: '', hireDate: todayIso(), status: 'Active', commissionPercent: 0 },
   })
   const { errors } = form.formState
 
@@ -181,6 +182,9 @@ function EmployeeFormDialog({ employee, onClose }: { employee: Employee | null; 
             <NativeSelect {...field('status')}>
               {optionsOf(employeeStatusLabels).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </NativeSelect>
+          </FormField>
+          <FormField label="Comissão (%)" htmlFor="commissionPercent" error={errors.commissionPercent?.message} hint="Sobre serviços e mão de obra executados. Use 0 se não houver.">
+            <Input type="number" step="0.01" min={0} max={100} inputMode="decimal" {...field('commissionPercent')} />
           </FormField>
         </form>
         <DialogFooter>

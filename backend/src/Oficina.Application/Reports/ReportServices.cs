@@ -121,6 +121,7 @@ public sealed class ReportService(IAppDbContext db)
         ["orders-by-status"] = "Ordens de serviço por status",
         ["income-expense"] = "Despesas e receitas",
         ["mechanics"] = "Desempenho dos mecânicos",
+        ["commissions"] = "Comissão dos mecânicos",
         ["maintenance"] = "Histórico de manutenção"
     };
 
@@ -139,6 +140,7 @@ public sealed class ReportService(IAppDbContext db)
             "orders-by-status" => await OrdersByStatusAsync(from, to, ct),
             "income-expense" => await IncomeExpenseAsync(from, to, ct),
             "mechanics" => await MechanicsAsync(from, to, ct),
+            "commissions" => await CommissionsAsync(from, to, ct),
             _ => await MaintenanceAsync(from, to, vehicleId, ct)
         };
         return new ReportTable(title, from, to, columns, rows);
@@ -268,6 +270,29 @@ public sealed class ReportService(IAppDbContext db)
             .ToListAsync(ct);
         return ([T("Mecânico"), N("Ordens de serviço"), N("Serviços executados"), M("Valor produzido")],
             rows.Select(r => new object?[] { r.Name, r.Orders, r.Items, r.Total }).ToList());
+    }
+
+    /// <summary>
+    /// Commission on services and labor (not parts) of orders concluded in the period,
+    /// using each employee's current commission percentage.
+    /// </summary>
+    private async Task<(ReportColumn[], List<object?[]>)> CommissionsAsync(DateOnly from, DateOnly to, CancellationToken ct)
+    {
+        var rows = await db.WorkOrderItems.AsNoTracking()
+            .Where(i => i.MechanicId != null && i.Type != WorkOrderItemType.Product)
+            .Join(Concluded(from, to), i => i.WorkOrderId, o => o.Id, (i, o) => new { i.MechanicId, i.Total, OrderId = o.Id })
+            .Join(db.Employees.AsNoTracking().IgnoreQueryFilters(), x => x.MechanicId, e => e.Id,
+                (x, e) => new { e.Name, e.CommissionPercent, x.Total, x.OrderId })
+            .GroupBy(x => new { x.Name, x.CommissionPercent })
+            .Select(g => new { g.Key.Name, g.Key.CommissionPercent, Orders = g.Select(x => x.OrderId).Distinct().Count(), Base = g.Sum(x => x.Total) })
+            .OrderBy(x => x.Name)
+            .ToListAsync(ct);
+        return ([T("Mecânico"), N("Ordens de serviço"), M("Base (serviços e mão de obra)"), N("Comissão (%)"), M("Comissão")],
+            rows.Select(r => new object?[]
+            {
+                r.Name, r.Orders, r.Base, r.CommissionPercent,
+                decimal.Round(r.Base * r.CommissionPercent / 100, 2, MidpointRounding.AwayFromZero)
+            }).ToList());
     }
 
     private async Task<(ReportColumn[], List<object?[]>)> MaintenanceAsync(DateOnly from, DateOnly to, Guid? vehicleId, CancellationToken ct)

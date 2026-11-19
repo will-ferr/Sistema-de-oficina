@@ -108,6 +108,7 @@ export interface EmployeeInput {
   specialty: string | null
   hireDate: string
   status: EmployeeStatus
+  commissionPercent: number
 }
 
 export interface Employee extends EmployeeInput {

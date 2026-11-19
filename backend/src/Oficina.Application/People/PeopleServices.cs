@@ -13,11 +13,11 @@ namespace Oficina.Application.People;
 
 public sealed record EmployeeInput(
     string Name, string Cpf, string Phone, string? Email, string Position, string? Specialty,
-    DateOnly HireDate, EmployeeStatus Status);
+    DateOnly HireDate, EmployeeStatus Status, decimal CommissionPercent = 0);
 
 public sealed record EmployeeDto(
     Guid Id, string Name, string Cpf, string Phone, string? Email, string Position, string? Specialty,
-    DateOnly HireDate, EmployeeStatus Status);
+    DateOnly HireDate, EmployeeStatus Status, decimal CommissionPercent = 0);
 
 public sealed record EmployeeQuery : PageQuery
 {
@@ -38,6 +38,7 @@ public sealed class EmployeeInputValidator : AbstractValidator<EmployeeInput>
             .LessThanOrEqualTo(_ => DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime.AddDays(60)))
             .WithMessage("Data de contratação inválida.");
         RuleFor(x => x.Status).IsInEnum();
+        RuleFor(x => x.CommissionPercent).InclusiveBetween(0, 100).WithMessage("A comissão deve estar entre 0% e 100%.");
     }
 }
 
@@ -51,7 +52,7 @@ public sealed class EmployeeService(IAppDbContext db, ICurrentUser currentUser)
             employees = employees.Where(e => EF.Functions.ILike(e.Name, like) || EF.Functions.ILike(e.Position, like)
                                              || (e.Specialty != null && EF.Functions.ILike(e.Specialty, like)));
         var page = await employees.OrderBy(e => e.Name)
-            .Select(e => new EmployeeDto(e.Id, e.Name, e.Cpf, e.Phone, e.Email, e.Position, e.Specialty, e.HireDate, e.Status))
+            .Select(e => new EmployeeDto(e.Id, e.Name, e.Cpf, e.Phone, e.Email, e.Position, e.Specialty, e.HireDate, e.Status, e.CommissionPercent))
             .ToPagedAsync(query, ct);
         return page with { Items = page.Items.Select(Protect).ToList() };
     }
@@ -99,10 +100,10 @@ public sealed class EmployeeService(IAppDbContext db, ICurrentUser currentUser)
     }
 
     private static void Apply(Employee e, EmployeeInput i) =>
-        e.Update(i.Name, i.Cpf, i.Phone, i.Email, i.Position, i.Specialty, i.HireDate, i.Status);
+        e.Update(i.Name, i.Cpf, i.Phone, i.Email, i.Position, i.Specialty, i.HireDate, i.Status, i.CommissionPercent);
 
     private static EmployeeDto ToDto(Employee e) =>
-        new(e.Id, e.Name, e.Cpf, e.Phone, e.Email, e.Position, e.Specialty, e.HireDate, e.Status);
+        new(e.Id, e.Name, e.Cpf, e.Phone, e.Email, e.Position, e.Specialty, e.HireDate, e.Status, e.CommissionPercent);
 }
 
 // ---------------- Suppliers ----------------

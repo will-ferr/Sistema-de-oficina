@@ -71,7 +71,8 @@ internal sealed class EmployeeConfiguration : IEntityTypeConfiguration<Employee>
 {
     public void Configure(EntityTypeBuilder<Employee> b)
     {
-        b.ToTable("employees");
+        b.ToTable("employees", t => t.HasCheckConstraint("ck_employees_commission", "commission_percent BETWEEN 0 AND 100"));
+        b.Property(x => x.CommissionPercent).HasPrecision(5, 2);
         b.Property(x => x.Name).HasMaxLength(150).IsRequired();
         b.Property(x => x.Cpf).HasMaxLength(11).IsRequired();
         b.Property(x => x.Phone).HasMaxLength(11).IsRequired();

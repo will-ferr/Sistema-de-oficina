@@ -826,6 +826,11 @@ namespace Oficina.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<decimal>("CommissionPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("commission_percent");
+
                     b.Property<string>("Cpf")
                         .IsRequired()
                         .HasMaxLength(11)
@@ -906,7 +911,10 @@ namespace Oficina.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_employees_cpf")
                         .HasFilter("is_deleted = false");
 
-                    b.ToTable("employees", (string)null);
+                    b.ToTable("employees", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_employees_commission", "commission_percent BETWEEN 0 AND 100");
+                        });
                 });
 
             modelBuilder.Entity("Oficina.Domain.People.Supplier", b =>

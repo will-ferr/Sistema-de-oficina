@@ -25,6 +25,8 @@ public sealed class Employee : BaseEntity, ISoftDeletable
     public string? Specialty { get; private set; }
     public DateOnly HireDate { get; private set; }
     public EmployeeStatus Status { get; private set; }
+    /// <summary>Percentage paid on the services and labor this employee performs (0 to 100).</summary>
+    public decimal CommissionPercent { get; private set; }
 
     public bool IsDeleted { get; set; }
     public DateTimeOffset? DeletedAt { get; set; }
@@ -33,9 +35,11 @@ public sealed class Employee : BaseEntity, ISoftDeletable
     public bool CanBeAssigned => Status == EmployeeStatus.Active;
 
     public void Update(string name, string cpf, string phone, string? email, string position, string? specialty,
-        DateOnly hireDate, EmployeeStatus status)
+        DateOnly hireDate, EmployeeStatus status, decimal commissionPercent = 0)
     {
         if (!BrazilianDocument.IsValidCpf(cpf)) throw new DomainException("CPF inválido.", "invalid_document");
+        if (commissionPercent is < 0 or > 100)
+            throw new DomainException("A comissão deve estar entre 0% e 100%.", "invalid_commission");
 
         Name = name.Trim();
         Cpf = BrazilianDocument.Digits(cpf);
@@ -45,6 +49,7 @@ public sealed class Employee : BaseEntity, ISoftDeletable
         Specialty = string.IsNullOrWhiteSpace(specialty) ? null : specialty.Trim();
         HireDate = hireDate;
         Status = status;
+        CommissionPercent = decimal.Round(commissionPercent, 2);
     }
 }
 
