@@ -42,6 +42,10 @@ services:
       Seed__AdminEmail: ${SEED_ADMIN_EMAIL:?Defina SEED_ADMIN_EMAIL no .env}
       Seed__AdminPassword: ${SEED_ADMIN_PASSWORD:?Defina SEED_ADMIN_PASSWORD no .env}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      Workshop__Name: ${WORKSHOP_NAME:-Oficina}
+      Workshop__Document: ${WORKSHOP_DOCUMENT:-}
+      Workshop__Phone: ${WORKSHOP_PHONE:-}
+      Workshop__Address: ${WORKSHOP_ADDRESS:-}
     networks: [internal]
 
   web:

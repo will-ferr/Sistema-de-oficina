@@ -39,6 +39,17 @@ internal static class ReferenceDataSeeder
         ("Manutenção de transmissão", "Transmissão", 350m, 240, ServiceApplicability.Both)
     ];
 
+    /// <summary>Usual preventive intervals (km, months) of the example services.</summary>
+    private static readonly Dictionary<string, (int? Km, int? Months)> Intervals = new()
+    {
+        ["Troca de óleo"] = (10_000, 6),
+        ["Revisão preventiva"] = (10_000, 12),
+        ["Alinhamento"] = (10_000, 6),
+        ["Balanceamento"] = (10_000, 6),
+        ["Troca de pastilhas de freio"] = (30_000, null),
+        ["Revisão de suspensão"] = (40_000, 24)
+    };
+
     public static async Task SeedAsync(AppDbContext db, CancellationToken ct)
     {
         if (await db.Categories.AnyAsync(ct)) return; // already initialized; respect the user's edits
@@ -51,7 +62,10 @@ internal static class ReferenceDataSeeder
         foreach (var s in Services)
         {
             var category = created.Single(c => c.Kind == CategoryKind.Service && c.Name == s.Category);
-            db.ServiceOfferings.Add(new ServiceOffering(s.Name, category.Id, s.Price, s.Minutes, s.Applies));
+            var offering = new ServiceOffering(s.Name, category.Id, s.Price, s.Minutes, s.Applies);
+            if (Intervals.TryGetValue(s.Name, out var interval))
+                offering.Update(s.Name, null, category.Id, s.Price, s.Minutes, s.Applies, true, interval.Km, interval.Months);
+            db.ServiceOfferings.Add(offering);
         }
 
         await db.SaveChangesAsync(ct);

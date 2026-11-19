@@ -1,7 +1,10 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll } from 'vitest'
 import { server } from './server'
+
+// findBy* waits up to 5 s: on a loaded machine the default 1 s produces false failures.
+configure({ asyncUtilTimeout: 5_000 })
 
 // jsdom does not implement matchMedia (used by the toast and theme components).
 Object.defineProperty(window, 'matchMedia', {

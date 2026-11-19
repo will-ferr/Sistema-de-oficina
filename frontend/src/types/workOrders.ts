@@ -53,6 +53,7 @@ export interface WorkOrderDetails {
   customerId: string
   customerName: string
   customerPhone: string
+  customerWhatsApp: string | null
   vehicleId: string
   vehiclePlate: string
   vehicleBrand: string
@@ -97,6 +98,24 @@ export interface UpdateItemInput {
   unitPrice: number
   discount: number
   mechanicId: string | null
+}
+
+export interface MaintenanceReminder {
+  vehicleId: string
+  plate: string
+  brand: string
+  model: string
+  currentMileage: number
+  customerId: string
+  customerName: string
+  contactPhone: string
+  serviceOfferingId: string
+  serviceName: string
+  lastDate: string
+  lastMileage: number
+  dueMileage: number | null
+  dueDate: string | null
+  status: 'Due' | 'Soon'
 }
 
 export interface MaintenanceRecord {

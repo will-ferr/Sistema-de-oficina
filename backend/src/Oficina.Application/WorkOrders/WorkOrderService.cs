@@ -71,7 +71,7 @@ public sealed class WorkOrderService(IAppDbContext db, StockService stock, ICurr
         var history = o.History.OrderByDescending(h => h.Sequence).Select(h => new WorkOrderHistoryDto(
             h.Id, h.Type, h.Description, h.FromStatus, h.ToStatus, h.UserName, h.CreatedAt)).ToList();
 
-        return new WorkOrderDetails(o.Id, o.Number, o.Status, o.CustomerId, o.Customer!.Name, o.Customer.Phone, o.VehicleId,
+        return new WorkOrderDetails(o.Id, o.Number, o.Status, o.CustomerId, o.Customer!.Name, o.Customer.Phone, o.Customer.WhatsApp, o.VehicleId,
             o.Vehicle!.Plate, o.Vehicle.Brand, o.Vehicle.Model, o.Vehicle.ModelYear, o.Vehicle.Type, o.EntryMileage, o.ReportedProblem,
             o.Diagnosis, o.ExpectedDeliveryAt, o.InternalNotes, o.Subtotal, o.Discount, o.Total, o.ApprovedTotal, o.CreatedAt,
             o.ApprovedAt, o.StartedAt, o.CompletedAt, o.DeliveredAt, o.CanceledAt, o.CancelReason, o.InvoicedAt, items, history);

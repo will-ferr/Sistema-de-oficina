@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Oficina.Application.Auth;
+using Oficina.Application.Common;
 using Oficina.Application.Common.Abstractions;
 using Oficina.Application.Reports;
 using Oficina.Infrastructure.Identity;
@@ -33,6 +34,7 @@ public static class DependencyInjection
         services.AddScoped<DatabaseInitializer>();
 
         services.AddSingleton<IReportExporter, ReportExporter>();
+        services.AddOptions<WorkshopOptions>().BindConfiguration(WorkshopOptions.Section);
 
         AddIdentity(services);
 

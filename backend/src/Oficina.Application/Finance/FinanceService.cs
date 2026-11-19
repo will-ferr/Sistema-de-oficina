@@ -138,10 +138,11 @@ public sealed class FinanceService(
             .Select(t => new
             {
                 t.CancelReason,
+                ContactPhone = t.Customer != null ? t.Customer.WhatsApp ?? t.Customer.Phone : t.Supplier != null ? t.Supplier.Phone : null,
                 Payments = t.Payments.OrderByDescending(p => p.PaidOn).ThenByDescending(p => p.CreatedAt)
                     .Select(p => new PaymentDto(p.Id, p.Amount, p.Method, p.PaidOn, p.Notes, p.UserName, p.ReversedAt, p.ReversalReason)).ToList()
             }).SingleAsync(ct);
-        return new TransactionDetails(item, extra.CancelReason, extra.Payments);
+        return new TransactionDetails(item, extra.CancelReason, extra.Payments, extra.ContactPhone);
     }
 
     public async Task<TransactionDetails> RegisterPaymentAsync(Guid id, RegisterPaymentRequest r, CancellationToken ct)

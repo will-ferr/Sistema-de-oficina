@@ -39,6 +39,7 @@ export interface TransactionDetails {
   transaction: Transaction
   cancelReason: string | null
   payments: Payment[]
+  contactPhone: string | null
 }
 
 export interface FinancialSummary {

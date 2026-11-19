@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
+import { useWorkshop, WhatsAppButton } from '@/components/shared/WhatsAppButton'
 import { FormField } from '@/components/shared/FormField'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/shared/PageStates'
 import { Badge } from '@/components/ui/badge'
@@ -18,6 +19,7 @@ import { workOrdersService, type WorkOrderAction } from '@/services/workOrders'
 import type { WorkOrderDetails, WorkOrderItem, WorkOrderStatus } from '@/types/workOrders'
 import { formatCurrency, formatDate, formatDateTime, formatNumber, formatPhone, formatPlate } from '@/utils/format'
 import { notifyError } from '@/utils/form'
+import { messages } from '@/utils/whatsapp'
 import { Permissions } from '@/utils/permissions'
 import { ItemFormDialog } from './ItemFormDialog'
 import { InvoiceDialog, WorkOrderFinancePanel } from './WorkOrderBilling'
@@ -57,6 +59,7 @@ function useOrderMutation<T>(order: WorkOrderDetails, fn: (input: T) => Promise<
 
 function WorkOrderView({ order }: { order: WorkOrderDetails }) {
   const { can } = useAuth()
+  const workshop = useWorkshop()
   const [itemDialog, setItemDialog] = useState<WorkOrderItem | 'new' | null>(null)
   const [removing, setRemoving] = useState<WorkOrderItem | null>(null)
   const [reasonDialog, setReasonDialog] = useState<'cancel' | 'reopen' | null>(null)
@@ -97,6 +100,16 @@ function WorkOrderView({ order }: { order: WorkOrderDetails }) {
           {order.status === 'InProgress' && canExecute && actionButton('complete', 'Concluir', <CheckCheck aria-hidden />)}
           {order.status === 'InProgress' && canExecute && actionButton('wait-parts', 'Aguardar peças', <PackageSearch aria-hidden />, 'outline')}
           {canInvoice && <Button onClick={() => setInvoicing(true)}><FileText aria-hidden /> Faturar</Button>}
+          {order.status === 'Completed' && (
+            <WhatsAppButton
+              phone={order.customerWhatsApp ?? order.customerPhone}
+              label="Avisar cliente"
+              message={messages.vehicleReady({
+                workshop: workshop.name, customer: order.customerName, brand: order.vehicleBrand, model: order.vehicleModel,
+                plate: order.vehiclePlate, order: formatOrderNumber(order.number), total: order.total,
+              })}
+            />
+          )}
           {order.status === 'Completed' && canManage && actionButton('deliver', 'Entregar veículo', <Truck aria-hidden />)}
           {order.status === 'Completed' && can(Permissions.workOrdersReopen) && !order.invoicedAt && (
             <Button variant="outline" onClick={() => setReasonDialog('reopen')}><RotateCcw aria-hidden /> Reabrir</Button>

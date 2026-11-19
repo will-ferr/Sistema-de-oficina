@@ -118,6 +118,8 @@ internal sealed class ServiceOfferingConfiguration : IEntityTypeConfiguration<Se
         {
             t.HasCheckConstraint("ck_service_offerings_price", "default_price >= 0");
             t.HasCheckConstraint("ck_service_offerings_minutes", "estimated_minutes > 0");
+            t.HasCheckConstraint("ck_service_offerings_interval",
+                "(recommended_interval_km IS NULL OR recommended_interval_km > 0) AND (recommended_interval_months IS NULL OR recommended_interval_months > 0)");
         });
         b.Property(x => x.Name).HasMaxLength(120).IsRequired();
         b.Property(x => x.Description).HasMaxLength(1000);

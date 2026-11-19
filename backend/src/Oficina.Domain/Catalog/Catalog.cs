@@ -51,14 +51,20 @@ public sealed class ServiceOffering : BaseEntity, ISoftDeletable
     public int EstimatedMinutes { get; private set; }
     public ServiceApplicability Applicability { get; private set; }
     public bool IsActive { get; private set; }
+    /// <summary>Preventive interval: repeat this service every N km (optional).</summary>
+    public int? RecommendedIntervalKm { get; private set; }
+    /// <summary>Preventive interval: repeat this service every N months (optional).</summary>
+    public int? RecommendedIntervalMonths { get; private set; }
 
     public bool IsDeleted { get; set; }
     public DateTimeOffset? DeletedAt { get; set; }
     public Guid? DeletedBy { get; set; }
 
     public void Update(string name, string? description, Guid categoryId, decimal defaultPrice, int estimatedMinutes,
-        ServiceApplicability applicability, bool isActive)
+        ServiceApplicability applicability, bool isActive, int? recommendedIntervalKm = null, int? recommendedIntervalMonths = null)
     {
+        if (recommendedIntervalKm <= 0 || recommendedIntervalMonths <= 0)
+            throw new DomainException("O intervalo recomendado deve ser maior que zero.", "invalid_interval");
         if (defaultPrice < 0) throw new DomainException("O valor padrão não pode ser negativo.", "invalid_price");
         if (estimatedMinutes <= 0) throw new DomainException("Informe o tempo estimado.", "invalid_duration");
 
@@ -69,6 +75,8 @@ public sealed class ServiceOffering : BaseEntity, ISoftDeletable
         EstimatedMinutes = estimatedMinutes;
         Applicability = applicability;
         IsActive = isActive;
+        RecommendedIntervalKm = recommendedIntervalKm;
+        RecommendedIntervalMonths = recommendedIntervalMonths;
     }
 
     public bool AppliesTo(VehicleType type) => Applicability switch

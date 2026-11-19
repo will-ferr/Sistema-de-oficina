@@ -11,6 +11,7 @@ import { FinancePage } from '@/pages/finance/FinancePage'
 import { ProductDetailsPage } from '@/pages/inventory/ProductDetailsPage'
 import { StockPage } from '@/pages/inventory/StockPage'
 import { LoginPage } from '@/pages/LoginPage'
+import { RemindersPage } from '@/pages/maintenance/RemindersPage'
 import { EmployeesPage } from '@/pages/people/EmployeesPage'
 import { SuppliersPage } from '@/pages/people/SuppliersPage'
 import { ReportsPage } from '@/pages/reports/ReportsPage'
@@ -36,6 +37,8 @@ export function AppRoutes() {
         <Route path="ordens-servico" element={guarded(Permissions.workOrdersView, <WorkOrdersPage />)} />
         <Route path="ordens-servico/nova" element={guarded(Permissions.workOrdersManage, <NewWorkOrderPage />)} />
         <Route path="ordens-servico/:id" element={guarded(Permissions.workOrdersView, <WorkOrderDetailsPage />)} />
+
+        <Route path="revisoes" element={guarded(Permissions.vehiclesView, <RemindersPage />)} />
 
         <Route path="clientes" element={guarded(Permissions.customersView, <CustomersPage />)} />
         <Route path="clientes/novo" element={guarded(Permissions.customersManage, <CustomerFormPage />)} />

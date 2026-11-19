@@ -13,7 +13,7 @@ const part: WorkOrderItem = {
 }
 
 const order: WorkOrderDetails = {
-  id: 'o1', number: 42, status: 'AwaitingApproval', customerId: 'c1', customerName: 'Maria Oliveira', customerPhone: '11987654321',
+  id: 'o1', number: 42, status: 'AwaitingApproval', customerId: 'c1', customerName: 'Maria Oliveira', customerPhone: '11987654321', customerWhatsApp: null,
   vehicleId: 'v1', vehiclePlate: 'ABC1D23', vehicleBrand: 'Fiat', vehicleModel: 'Uno', vehicleModelYear: 2020, vehicleType: 'Car',
   entryMileage: 51000, reportedProblem: 'Barulho ao frear', diagnosis: null, expectedDeliveryAt: null, internalNotes: null,
   subtotal: 300, discount: 0, total: 300, approvedTotal: 0, createdAt: '2026-11-17T12:00:00Z', approvedAt: null, startedAt: null,

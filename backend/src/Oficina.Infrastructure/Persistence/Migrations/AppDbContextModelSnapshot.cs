@@ -270,6 +270,14 @@ namespace Oficina.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(120)")
                         .HasColumnName("name");
 
+                    b.Property<int?>("RecommendedIntervalKm")
+                        .HasColumnType("integer")
+                        .HasColumnName("recommended_interval_km");
+
+                    b.Property<int?>("RecommendedIntervalMonths")
+                        .HasColumnType("integer")
+                        .HasColumnName("recommended_interval_months");
+
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
@@ -291,6 +299,8 @@ namespace Oficina.Infrastructure.Persistence.Migrations
 
                     b.ToTable("service_offerings", null, t =>
                         {
+                            t.HasCheckConstraint("ck_service_offerings_interval", "(recommended_interval_km IS NULL OR recommended_interval_km > 0) AND (recommended_interval_months IS NULL OR recommended_interval_months > 0)");
+
                             t.HasCheckConstraint("ck_service_offerings_minutes", "estimated_minutes > 0");
 
                             t.HasCheckConstraint("ck_service_offerings_price", "default_price >= 0");

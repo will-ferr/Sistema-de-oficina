@@ -39,7 +39,8 @@ public sealed record PaymentDto(
     Guid Id, decimal Amount, PaymentMethod Method, DateOnly PaidOn, string? Notes, string? UserName,
     DateTimeOffset? ReversedAt, string? ReversalReason);
 
-public sealed record TransactionDetails(TransactionListItem Transaction, string? CancelReason, IReadOnlyList<PaymentDto> Payments);
+/// <param name="ContactPhone">Customer WhatsApp (or phone) for receivables, supplier phone for payables.</param>
+public sealed record TransactionDetails(TransactionListItem Transaction, string? CancelReason, IReadOnlyList<PaymentDto> Payments, string? ContactPhone);
 
 /// <summary>Forecast, approved and received values are kept apart, as the business requires.</summary>
 public sealed record FinancialSummary(

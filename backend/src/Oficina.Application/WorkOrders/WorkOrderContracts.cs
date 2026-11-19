@@ -46,7 +46,7 @@ public sealed record WorkOrderHistoryDto(
     string? UserName, DateTimeOffset CreatedAt);
 
 public sealed record WorkOrderDetails(
-    Guid Id, int Number, WorkOrderStatus Status, Guid CustomerId, string CustomerName, string CustomerPhone,
+    Guid Id, int Number, WorkOrderStatus Status, Guid CustomerId, string CustomerName, string CustomerPhone, string? CustomerWhatsApp,
     Guid VehicleId, string VehiclePlate, string VehicleBrand, string VehicleModel, int VehicleModelYear, VehicleType VehicleType,
     int EntryMileage, string ReportedProblem, string? Diagnosis, DateOnly? ExpectedDeliveryAt, string? InternalNotes,
     decimal Subtotal, decimal Discount, decimal Total, decimal ApprovedTotal,

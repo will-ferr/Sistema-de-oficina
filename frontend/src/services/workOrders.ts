@@ -1,6 +1,7 @@
 import type { Paged } from '@/types/registry'
 import type {
   AddItemInput,
+  MaintenanceReminder,
   MaintenanceRecord,
   UpdateItemInput,
   WorkOrderDetails,
@@ -29,6 +30,8 @@ export const workOrdersService = {
   act: (id: string, action: WorkOrderAction) => api.post<WorkOrderDetails>(`${base}/${id}/${action}`).then(data),
   cancel: (id: string, reason: string) => api.post<WorkOrderDetails>(`${base}/${id}/cancel`, { reason }).then(data),
   reopen: (id: string, reason: string) => api.post<WorkOrderDetails>(`${base}/${id}/reopen`, { reason }).then(data),
+  reminders: (vehicleId?: string) =>
+    api.get<MaintenanceReminder[]>('/api/maintenance/reminders', { params: cleanParams({ vehicleId }) }).then(data),
   vehicleHistory: (vehicleId: string) => api.get<MaintenanceRecord[]>(`/api/vehicles/${vehicleId}/history`).then(data),
   addVehicleHistory: (vehicleId: string, input: { date: string; mileage: number; summary: string }) =>
     api.post<MaintenanceRecord>(`/api/vehicles/${vehicleId}/history`, input).then(data),

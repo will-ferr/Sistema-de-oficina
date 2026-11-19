@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { FormField } from '@/components/shared/FormField'
+import { useWorkshop, WhatsAppButton } from '@/components/shared/WhatsAppButton'
 import { NativeSelect } from '@/components/shared/NativeSelect'
 import { ErrorState, LoadingRows } from '@/components/shared/PageStates'
 import { Button } from '@/components/ui/button'
@@ -16,6 +17,7 @@ import { paymentMethodLabels, type PaymentMethod, type Transaction, type Transac
 import { formatCurrency, formatDate, todayIso } from '@/utils/format'
 import { notifyError } from '@/utils/form'
 import { Permissions } from '@/utils/permissions'
+import { messages } from '@/utils/whatsapp'
 import { formatOrderNumber } from '../work-orders/WorkOrderStatusBadge'
 import { TransactionStatusBadge } from './TransactionStatusBadge'
 
@@ -116,6 +118,7 @@ export function TransactionDetailsDialog({ transactionId, onClose }: { transacti
   const queryClient = useQueryClient()
   const queryKey = ['finance', 'transaction', transactionId]
   const query = useQuery({ queryKey, queryFn: () => financeService.get(transactionId) })
+  const workshop = useWorkshop()
   const [reasonFor, setReasonFor] = useState<{ kind: 'cancel' } | { kind: 'reverse'; paymentId: string } | null>(null)
   const [reason, setReason] = useState('')
 
@@ -161,6 +164,18 @@ export function TransactionDetailsDialog({ transactionId, onClose }: { transacti
             {query.data.cancelReason && <p className="text-muted-foreground">Motivo do cancelamento: {query.data.cancelReason}</p>}
 
             {canManage && t.remaining > 0 && t.status !== 'Canceled' && <PaymentForm transaction={t} onSaved={() => onSaved('Pagamento registrado.')} />}
+            {t.isOverdue && t.type === 'Receivable' && t.customerName && (
+              <div>
+                <WhatsAppButton
+                  size="sm"
+                  phone={query.data.contactPhone}
+                  label="Cobrar pelo WhatsApp"
+                  message={messages.overdueInstallment({
+                    workshop: workshop.name, customer: t.customerName, description: t.description, dueDate: t.dueDate, amount: t.remaining,
+                  })}
+                />
+              </div>
+            )}
 
             <section>
               <h3 className="mb-2 font-medium">Pagamentos</h3>

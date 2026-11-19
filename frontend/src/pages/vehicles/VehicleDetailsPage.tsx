@@ -15,6 +15,7 @@ import { fuelLabels, vehicleTypeLabels } from '@/utils/labels'
 import { Permissions } from '@/utils/permissions'
 import { Info } from '../customers/CustomerDetailsPage'
 import { VehicleFormDialog } from './VehicleFormDialog'
+import { RemindersTable } from '../maintenance/RemindersTable'
 import { VehicleHistory } from './VehicleHistory'
 
 export function VehicleDetailsPage() {
@@ -81,6 +82,11 @@ export function VehicleDetailsPage() {
           </dl>
         </CardContent>
       </Card>
+
+      <section className="mt-6">
+        <h2 className="mb-3 text-base font-semibold">Revisões previstas</h2>
+        <RemindersTable vehicleId={v.id} />
+      </section>
 
       <VehicleHistory vehicleId={v.id} />
 

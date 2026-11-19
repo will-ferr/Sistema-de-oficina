@@ -68,11 +68,11 @@ public sealed class CategoryService(IAppDbContext db)
 
 public sealed record ServiceOfferingInput(
     string Name, string? Description, Guid CategoryId, decimal DefaultPrice, int EstimatedMinutes,
-    ServiceApplicability Applicability, bool IsActive);
+    ServiceApplicability Applicability, bool IsActive, int? RecommendedIntervalKm = null, int? RecommendedIntervalMonths = null);
 
 public sealed record ServiceOfferingDto(
     Guid Id, string Name, string? Description, Guid CategoryId, string CategoryName, decimal DefaultPrice,
-    int EstimatedMinutes, ServiceApplicability Applicability, bool IsActive);
+    int EstimatedMinutes, ServiceApplicability Applicability, bool IsActive, int? RecommendedIntervalKm, int? RecommendedIntervalMonths);
 
 public sealed record ServiceOfferingQuery : PageQuery
 {
@@ -91,6 +91,10 @@ public sealed class ServiceOfferingInputValidator : AbstractValidator<ServiceOff
         RuleFor(x => x.DefaultPrice).Money("O valor padrão");
         RuleFor(x => x.EstimatedMinutes).InclusiveBetween(1, 60 * 24 * 30).WithMessage("Informe o tempo estimado em minutos.");
         RuleFor(x => x.Applicability).IsInEnum();
+        RuleFor(x => x.RecommendedIntervalKm).InclusiveBetween(100, 500_000).WithMessage("Informe o intervalo em km (100 a 500.000).")
+            .When(x => x.RecommendedIntervalKm.HasValue);
+        RuleFor(x => x.RecommendedIntervalMonths).InclusiveBetween(1, 120).WithMessage("Informe o intervalo em meses (1 a 120).")
+            .When(x => x.RecommendedIntervalMonths.HasValue);
     }
 }
 
@@ -107,14 +111,14 @@ public sealed class ServiceOfferingService(IAppDbContext db)
             services = services.Where(s => EF.Functions.ILike(s.Name, like) || EF.Functions.ILike(s.Category!.Name, like));
 
         return services.OrderBy(s => s.Name).Select(s => new ServiceOfferingDto(s.Id, s.Name, s.Description, s.CategoryId,
-                s.Category!.Name, s.DefaultPrice, s.EstimatedMinutes, s.Applicability, s.IsActive))
+                s.Category!.Name, s.DefaultPrice, s.EstimatedMinutes, s.Applicability, s.IsActive, s.RecommendedIntervalKm, s.RecommendedIntervalMonths))
             .ToPagedAsync(query, ct);
     }
 
     public async Task<ServiceOfferingDto> GetAsync(Guid id, CancellationToken ct) =>
         await db.ServiceOfferings.AsNoTracking().Where(s => s.Id == id)
             .Select(s => new ServiceOfferingDto(s.Id, s.Name, s.Description, s.CategoryId, s.Category!.Name,
-                s.DefaultPrice, s.EstimatedMinutes, s.Applicability, s.IsActive))
+                s.DefaultPrice, s.EstimatedMinutes, s.Applicability, s.IsActive, s.RecommendedIntervalKm, s.RecommendedIntervalMonths))
             .SingleOrDefaultAsync(ct)
         ?? throw new NotFoundException("Serviço", id);
 
@@ -123,7 +127,7 @@ public sealed class ServiceOfferingService(IAppDbContext db)
         await ValidateAsync(input, null, ct);
         var service = new ServiceOffering(input.Name, input.CategoryId, input.DefaultPrice, input.EstimatedMinutes, input.Applicability);
         service.Update(input.Name, input.Description, input.CategoryId, input.DefaultPrice, input.EstimatedMinutes,
-            input.Applicability, input.IsActive);
+            input.Applicability, input.IsActive, input.RecommendedIntervalKm, input.RecommendedIntervalMonths);
         db.ServiceOfferings.Add(service);
         await db.SaveChangesAsync(ct);
         return await GetAsync(service.Id, ct);
@@ -134,7 +138,7 @@ public sealed class ServiceOfferingService(IAppDbContext db)
         var service = await db.ServiceOfferings.SingleOrDefaultAsync(s => s.Id == id, ct) ?? throw new NotFoundException("Serviço", id);
         await ValidateAsync(input, id, ct);
         service.Update(input.Name, input.Description, input.CategoryId, input.DefaultPrice, input.EstimatedMinutes,
-            input.Applicability, input.IsActive);
+            input.Applicability, input.IsActive, input.RecommendedIntervalKm, input.RecommendedIntervalMonths);
         await db.SaveChangesAsync(ct);
         return await GetAsync(id, ct);
     }

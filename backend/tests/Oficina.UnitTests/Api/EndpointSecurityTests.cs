@@ -19,7 +19,8 @@ public class EndpointSecurityTests
         $"{nameof(AuthController)}.{nameof(AuthController.Logout)}",
         $"{nameof(AuthController)}.{nameof(AuthController.Me)}",
         $"{nameof(AuthController)}.{nameof(AuthController.ChangePassword)}",
-        $"{nameof(CategoriesController)}.{nameof(CategoriesController.List)}"
+        $"{nameof(CategoriesController)}.{nameof(CategoriesController.List)}",
+        $"{nameof(WorkshopController)}.{nameof(WorkshopController.Get)}"
     ];
 
     private static IEnumerable<MethodInfo> Actions => typeof(AuthController).Assembly.GetTypes()

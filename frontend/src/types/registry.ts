@@ -142,6 +142,8 @@ export interface ServiceOfferingInput {
   estimatedMinutes: number
   applicability: ServiceApplicability
   isActive: boolean
+  recommendedIntervalKm: number | null
+  recommendedIntervalMonths: number | null
 }
 
 export interface ServiceOffering extends ServiceOfferingInput {

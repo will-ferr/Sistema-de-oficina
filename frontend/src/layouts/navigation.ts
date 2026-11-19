@@ -1,6 +1,7 @@
 import {
   BarChart3,
   Boxes,
+  CalendarClock,
   Car,
   ClipboardList,
   HardHat,
@@ -32,6 +33,7 @@ export const navigation: NavGroup[] = [
     items: [
       { label: 'Painel', to: '/painel', icon: LayoutDashboard, permission: Permissions.dashboardView },
       { label: 'Ordens de serviço', to: '/ordens-servico', icon: ClipboardList, permission: Permissions.workOrdersView },
+      { label: 'Revisões', to: '/revisoes', icon: CalendarClock, permission: Permissions.vehiclesView },
     ],
   },
   {

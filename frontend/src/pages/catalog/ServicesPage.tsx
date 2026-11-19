@@ -154,6 +154,8 @@ const schema = z.object({
   estimatedMinutes: z.coerce.number<number>().int().min(1, 'Informe o tempo em minutos.'),
   applicability: z.enum(['Car', 'Motorcycle', 'Both']),
   isActive: z.boolean(),
+  recommendedIntervalKm: z.string().refine((v) => v === '' || (Number.isInteger(Number(v)) && Number(v) >= 100), 'Informe ao menos 100 km.'),
+  recommendedIntervalMonths: z.string().refine((v) => v === '' || (Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= 120), 'De 1 a 120 meses.'),
 })
 type FormValues = z.infer<typeof schema>
 
@@ -163,14 +165,24 @@ function ServiceFormDialog({ service, onClose }: { service: ServiceOffering | nu
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: service
-      ? { ...service, description: service.description ?? '' }
-      : { name: '', description: '', categoryId: '', defaultPrice: 0, estimatedMinutes: 60, applicability: 'Both', isActive: true },
+      ? {
+          ...service,
+          description: service.description ?? '',
+          recommendedIntervalKm: service.recommendedIntervalKm?.toString() ?? '',
+          recommendedIntervalMonths: service.recommendedIntervalMonths?.toString() ?? '',
+        }
+      : { name: '', description: '', categoryId: '', defaultPrice: 0, estimatedMinutes: 60, applicability: 'Both', isActive: true, recommendedIntervalKm: '', recommendedIntervalMonths: '' },
   })
   const { errors } = form.formState
 
   const mutation = useMutation({
     mutationFn: (v: FormValues) => {
-      const input = { ...v, description: v.description.trim() || null }
+      const input = {
+        ...v,
+        description: v.description.trim() || null,
+        recommendedIntervalKm: v.recommendedIntervalKm ? Number(v.recommendedIntervalKm) : null,
+        recommendedIntervalMonths: v.recommendedIntervalMonths ? Number(v.recommendedIntervalMonths) : null,
+      }
       return service ? serviceOfferingsService.update(service.id, input) : serviceOfferingsService.create(input)
     },
     onSuccess: () => {
@@ -208,6 +220,12 @@ function ServiceFormDialog({ service, onClose }: { service: ServiceOffering | nu
           </FormField>
           <FormField label="Descrição" htmlFor="description" error={errors.description?.message} className="sm:col-span-2">
             <Textarea id="description" rows={2} {...form.register('description')} />
+          </FormField>
+          <FormField label="Repetir a cada (km)" htmlFor="recommendedIntervalKm" error={errors.recommendedIntervalKm?.message} hint="Opcional. Gera lembrete de revisão.">
+            <Input id="recommendedIntervalKm" type="number" min={100} step={500} inputMode="numeric" {...form.register('recommendedIntervalKm')} />
+          </FormField>
+          <FormField label="Repetir a cada (meses)" htmlFor="recommendedIntervalMonths" error={errors.recommendedIntervalMonths?.message} hint="Opcional. O que vencer primeiro vale.">
+            <Input id="recommendedIntervalMonths" type="number" min={1} max={120} inputMode="numeric" {...form.register('recommendedIntervalMonths')} />
           </FormField>
           <label className="flex items-center gap-2 text-sm sm:col-span-2">
             <input type="checkbox" className="accent-primary" {...form.register('isActive')} /> Serviço ativo (aparece ao montar ordens de serviço)
