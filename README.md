@@ -11,10 +11,15 @@ Arquitetura, decisões, observabilidade e estratégia de testes: [docs/architect
 | Módulo | O que faz |
 |---|---|
 | Ordens de serviço | Abertura, itens, aprovação, execução, entrega, histórico de alterações com autor |
-| Estoque | Produtos, entradas, saídas, ajustes, custo médio e alerta de estoque baixo |
+| Orçamento | PDF da OS e link de aprovação pelo cliente no celular, sem login |
+| Entrada do veículo | Checklist (combustível, itens, avarias, pertences) e fotos |
+| Agenda | Horários de entrada, ocupação dos mecânicos e check-in que abre a OS |
+| Revisões | Lembrete de manutenção preventiva pelo intervalo de cada serviço |
+| WhatsApp | Mensagens prontas (link wa.me): orçamento, veículo pronto, cobrança, revisão, pedido ao fornecedor |
+| Estoque e compras | Produtos, movimentações, custo médio, alerta de estoque baixo e pedido de compra ao fornecedor |
 | Financeiro | Contas a receber e a pagar, parcelamento, pagamentos, fluxo de caixa e lucro estimado |
-| Cadastros | Clientes, veículos, funcionários, fornecedores e catálogo de serviços |
-| Painel e relatórios | Indicadores, gráficos e nove relatórios com exportação em PDF e Excel |
+| Cadastros | Clientes, veículos, funcionários (com comissão), fornecedores e catálogo de serviços |
+| Painel e relatórios | Indicadores, gráficos e dez relatórios com exportação em PDF e Excel |
 | Acesso | Login com JWT, cinco perfis e permissões por operação |
 
 ## Executando em desenvolvimento
@@ -74,5 +79,6 @@ Antes de usar com dados reais:
 
 - Coloque um proxy com **HTTPS** na frente da porta publicada: o cookie de sessão exige HTTPS.
 - Troque a senha do administrador inicial no primeiro acesso.
-- Configure **backup** do volume `postgres-data`.
+- Configure **backup** dos volumes `postgres-data` (banco) e `api-storage` (fotos dos veículos).
+- Preencha `WORKSHOP_NAME`, `WORKSHOP_PHONE` e demais dados da oficina: eles aparecem nos orçamentos e mensagens.
 - Opcional: aponte `OTEL_EXPORTER_OTLP_ENDPOINT` para um coletor OpenTelemetry.

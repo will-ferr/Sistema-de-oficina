@@ -34,6 +34,11 @@ Frontend separado: React 19 + TypeScript + Vite + Tailwind v4 + shadcn/ui + TanS
 | 015 | Custo médio ponderado no estoque | O lucro estimado usa o custo copiado para o item da OS no momento da inclusão. |
 | 016 | Compra para estoque não entra como despesa no lucro | O custo da peça é contado quando ela é usada na OS, evitando contar duas vezes. |
 | 017 | CPF completo só para quem gerencia o cadastro | Minimização de dados pessoais (LGPD); os demais perfis veem o documento mascarado. |
+| 018 | WhatsApp por link `wa.me`, não pela API da Meta | Gratuito e sem cadastro; o atendente confirma o envio. As mensagens ficam em um só módulo para trocar por API depois. |
+| 019 | Link de aprovação do orçamento com token aleatório, guardado só como hash | O link é a credencial do cliente: expira em 7 dias, um novo invalida o anterior e não aceita aprovação se o valor mudou após o envio. |
+| 020 | Exclusion constraint do PostgreSQL na agenda | Garante no banco que o mesmo mecânico não tenha horários sobrepostos, mesmo com agendamentos simultâneos. |
+| 021 | Fotos em disco (volume Docker) atrás de uma interface `IFileStorage` | Simples para uma oficina; dá para trocar por armazenamento de objetos sem mexer nas regras. O tipo é detectado pelo conteúdo do arquivo. |
+| 022 | Nota fiscal fora do escopo atual | Exige contrato com emissor, certificado digital A1 e cadastro na prefeitura. |
 
 ## Erros
 

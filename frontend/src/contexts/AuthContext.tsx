@@ -24,16 +24,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>('loading')
   const [user, setUser] = useState<CurrentUser | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const hadSession = useRef(false)
 
   const clearSession = useCallback(() => {
     clearTimeout(timer.current)
     tokenStore.set(null)
     setUser(null)
     setStatus('anonymous')
-    queryClient.clear()
+    // Only drop cached data that belonged to a session that ended (logout, expiry). A visitor who never
+    // logged in (e.g. a customer opening the quote link) has public queries in flight that must survive.
+    if (hadSession.current) queryClient.clear()
+    hadSession.current = false
   }, [queryClient])
 
   const applySession = useCallback((session: AuthResponse) => {
+    hadSession.current = true
     tokenStore.set(session.accessToken)
     setUser(session.user)
     setStatus('authenticated')
