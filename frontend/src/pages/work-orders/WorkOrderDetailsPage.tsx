@@ -21,6 +21,7 @@ import { formatCurrency, formatDate, formatDateTime, formatNumber, formatPhone, 
 import { notifyError } from '@/utils/form'
 import { messages } from '@/utils/whatsapp'
 import { Permissions } from '@/utils/permissions'
+import { IntakeCard } from './IntakeCard'
 import { ItemFormDialog } from './ItemFormDialog'
 import { QuotePdfButton, SendQuoteDialog } from './QuoteActions'
 import { InvoiceDialog, WorkOrderFinancePanel } from './WorkOrderBilling'
@@ -209,6 +210,7 @@ function WorkOrderView({ order }: { order: WorkOrderDetails }) {
           </Card>
 
           <AttendanceCard order={order} />
+          <IntakeCard order={order} />
         </div>
 
         <div className="grid content-start gap-4">

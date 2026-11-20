@@ -46,6 +46,9 @@ services:
       Workshop__Document: ${WORKSHOP_DOCUMENT:-}
       Workshop__Phone: ${WORKSHOP_PHONE:-}
       Workshop__Address: ${WORKSHOP_ADDRESS:-}
+      Storage__Path: /app/storage
+    volumes:
+      - api-storage:/app/storage
     networks: [internal]
 
   web:
@@ -65,3 +68,4 @@ networks:
 
 volumes:
   postgres-data:
+  api-storage:

@@ -16,6 +16,8 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends curl tzdata fontconfig && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /app .
+# Uploaded photos (mounted as a volume in production), writable by the non-root user.
+RUN mkdir -p /app/storage && chown $APP_UID /app/storage
 ENV ASPNETCORE_URLS=http://+:8080
 EXPOSE 8080
 USER $APP_UID

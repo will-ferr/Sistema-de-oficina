@@ -491,6 +491,9 @@ coverage/
 .env
 !.env.example
 
+# Uploaded files in development
+backend/src/Oficina.API/storage/
+
 # Playwright
 playwright-report/
 test-results/

@@ -1,4 +1,4 @@
-﻿using System.Net.Http.Headers;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -31,6 +31,7 @@ public sealed class OficinaApiFactory : WebApplicationFactory<Program>, IAsyncLi
         builder.UseSetting("Auth:SecureCookies", "false");
         builder.UseSetting("Auth:LoginAttemptsPerMinute", "100000");
         builder.UseSetting("Auth:PublicRequestsPerMinute", "100000");
+        builder.UseSetting("Storage:Path", Path.Combine(Path.GetTempPath(), $"oficina-tests-{Guid.NewGuid():N}"));
         builder.UseSetting("Jwt:Key", "integration-tests-signing-key-0123456789abcdef");
         builder.UseSetting("Jwt:RefreshReuseGraceSeconds", "0");
         builder.UseSetting("Seed:AdminEmail", AdminEmail);

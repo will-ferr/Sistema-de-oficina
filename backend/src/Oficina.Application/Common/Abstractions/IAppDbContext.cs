@@ -31,6 +31,8 @@ public interface IAppDbContext
     DbSet<WorkOrderItem> WorkOrderItems { get; }
     DbSet<WorkOrderHistory> WorkOrderHistory { get; }
     DbSet<MaintenanceRecord> MaintenanceRecords { get; }
+    DbSet<VehicleInspection> VehicleInspections { get; }
+    DbSet<WorkOrderPhoto> WorkOrderPhotos { get; }
     DbSet<FinancialTransaction> FinancialTransactions { get; }
     DbSet<Payment> Payments { get; }
     DbSet<Appointment> Appointments { get; }

@@ -87,6 +87,36 @@ internal sealed class WorkOrderHistoryConfiguration : IEntityTypeConfiguration<W
     }
 }
 
+internal sealed class VehicleInspectionConfiguration : IEntityTypeConfiguration<VehicleInspection>
+{
+    public void Configure(EntityTypeBuilder<VehicleInspection> b)
+    {
+        b.ToTable("vehicle_inspections");
+        b.Property(x => x.FuelLevel).HasConversion<string>().HasMaxLength(20);
+        b.Property(x => x.PresentItems).HasColumnType("text[]");
+        b.Property(x => x.Damages).HasMaxLength(2000);
+        b.Property(x => x.Belongings).HasMaxLength(1000);
+        b.Property(x => x.InspectedBy).HasMaxLength(150);
+        b.HasOne<WorkOrder>().WithOne().HasForeignKey<VehicleInspection>(x => x.WorkOrderId).OnDelete(DeleteBehavior.Cascade);
+        b.HasIndex(x => x.WorkOrderId).IsUnique();
+    }
+}
+
+internal sealed class WorkOrderPhotoConfiguration : IEntityTypeConfiguration<WorkOrderPhoto>
+{
+    public void Configure(EntityTypeBuilder<WorkOrderPhoto> b)
+    {
+        b.ToTable("work_order_photos", t => t.HasCheckConstraint("ck_work_order_photos_size", "size_bytes > 0"));
+        b.Property(x => x.StorageKey).HasMaxLength(200).IsRequired();
+        b.Property(x => x.ContentType).HasMaxLength(30).IsRequired();
+        b.Property(x => x.Caption).HasMaxLength(200);
+        b.Property(x => x.UploadedBy).HasMaxLength(150);
+        b.HasOne<WorkOrder>().WithMany().HasForeignKey(x => x.WorkOrderId).OnDelete(DeleteBehavior.Restrict);
+        b.HasIndex(x => x.WorkOrderId);
+        b.HasIndex(x => x.StorageKey).IsUnique();
+    }
+}
+
 internal sealed class MaintenanceRecordConfiguration : IEntityTypeConfiguration<MaintenanceRecord>
 {
     public void Configure(EntityTypeBuilder<MaintenanceRecord> b)

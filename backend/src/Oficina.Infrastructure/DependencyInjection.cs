@@ -12,6 +12,7 @@ using Oficina.Infrastructure.Identity;
 using Oficina.Infrastructure.Persistence;
 using Oficina.Infrastructure.Persistence.Interceptors;
 using Oficina.Infrastructure.Reports;
+using Oficina.Infrastructure.Storage;
 
 namespace Oficina.Infrastructure;
 
@@ -38,6 +39,7 @@ public static class DependencyInjection
         services.AddSingleton<IReportExporter, ReportExporter>();
         services.AddSingleton<IQuotePdfGenerator, QuotePdfGenerator>();
         services.AddSingleton<IPurchaseOrderPdfGenerator, PurchaseOrderPdfGenerator>();
+        services.AddSingleton<IFileStorage, LocalFileStorage>();
         services.AddOptions<WorkshopOptions>().BindConfiguration(WorkshopOptions.Section);
 
         AddIdentity(services);
