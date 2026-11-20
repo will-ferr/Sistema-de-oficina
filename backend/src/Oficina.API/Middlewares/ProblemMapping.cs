@@ -51,6 +51,10 @@ public sealed record ProblemMapping(
             StatusCodes.Status409Conflict, "Registro duplicado",
             "Já existe um registro com estes dados.", "duplicate"),
 
+        DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.ExclusionViolation } } => new(
+            StatusCodes.Status409Conflict, "Conflito de agenda",
+            "O mecânico já tem um agendamento nesse horário.", "schedule_conflict"),
+
         DbUpdateException { InnerException: PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation } } => new(
             StatusCodes.Status409Conflict, "Registro em uso",
             "Este registro está vinculado a outros dados e não pode ser removido.", "in_use"),

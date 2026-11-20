@@ -5,6 +5,7 @@ using Oficina.Domain.Customers;
 using Oficina.Domain.Finance;
 using Oficina.Domain.Inventory;
 using Oficina.Domain.People;
+using Oficina.Domain.Scheduling;
 using Oficina.Domain.Vehicles;
 using Oficina.Domain.WorkOrders;
 
@@ -32,6 +33,7 @@ public interface IAppDbContext
     DbSet<MaintenanceRecord> MaintenanceRecords { get; }
     DbSet<FinancialTransaction> FinancialTransactions { get; }
     DbSet<Payment> Payments { get; }
+    DbSet<Appointment> Appointments { get; }
 
     /// <summary>Explicit transactions for operations that span several writes (stock, finance).</summary>
     DatabaseFacade Database { get; }

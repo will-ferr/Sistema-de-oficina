@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Route, Routes } from 'react-router'
 import { EmptyState } from '@/components/shared/PageStates'
 import { AppLayout } from '@/layouts/AppLayout'
+import { AgendaPage } from '@/pages/agenda/AgendaPage'
 import { ServicesPage } from '@/pages/catalog/ServicesPage'
 import { CustomerDetailsPage } from '@/pages/customers/CustomerDetailsPage'
 import { CustomerFormPage } from '@/pages/customers/CustomerFormPage'
@@ -40,6 +41,7 @@ export function AppRoutes() {
         <Route index element={<HomeRedirect />} />
 
         <Route path="painel" element={guarded(Permissions.dashboardView, <DashboardPage />)} />
+        <Route path="agenda" element={guarded(Permissions.workOrdersView, <AgendaPage />)} />
         <Route path="ordens-servico" element={guarded(Permissions.workOrdersView, <WorkOrdersPage />)} />
         <Route path="ordens-servico/nova" element={guarded(Permissions.workOrdersManage, <NewWorkOrderPage />)} />
         <Route path="ordens-servico/:id" element={guarded(Permissions.workOrdersView, <WorkOrderDetailsPage />)} />

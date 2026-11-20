@@ -1,6 +1,7 @@
 import {
   BarChart3,
   Boxes,
+  CalendarDays,
   CalendarClock,
   Car,
   ShoppingCart,
@@ -33,6 +34,7 @@ export const navigation: NavGroup[] = [
     label: 'Operação',
     items: [
       { label: 'Painel', to: '/painel', icon: LayoutDashboard, permission: Permissions.dashboardView },
+      { label: 'Agenda', to: '/agenda', icon: CalendarDays, permission: Permissions.workOrdersView },
       { label: 'Ordens de serviço', to: '/ordens-servico', icon: ClipboardList, permission: Permissions.workOrdersView },
       { label: 'Revisões', to: '/revisoes', icon: CalendarClock, permission: Permissions.vehiclesView },
     ],

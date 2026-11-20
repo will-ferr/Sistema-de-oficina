@@ -9,6 +9,7 @@ using Oficina.Domain.Customers;
 using Oficina.Domain.Finance;
 using Oficina.Domain.Inventory;
 using Oficina.Domain.People;
+using Oficina.Domain.Scheduling;
 using Oficina.Domain.Vehicles;
 using Oficina.Domain.WorkOrders;
 using Oficina.Infrastructure.Identity;
@@ -36,10 +37,13 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<MaintenanceRecord> MaintenanceRecords => Set<MaintenanceRecord>();
     public DbSet<FinancialTransaction> FinancialTransactions => Set<FinancialTransaction>();
     public DbSet<Payment> Payments => Set<Payment>();
+    public DbSet<Appointment> Appointments => Set<Appointment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        // Needed by the exclusion constraint that forbids overlapping appointments of the same mechanic.
+        modelBuilder.HasPostgresExtension("btree_gist");
         ConfigureIdentityTables(modelBuilder);
         modelBuilder.HasSequence<int>(WorkOrderConfiguration.NumberSequence);
         modelBuilder.HasSequence<int>(PurchaseOrderConfiguration.NumberSequence);
