@@ -16,6 +16,7 @@ import { formatPlate } from '@/utils/format'
 import { handleFormError } from '@/utils/form'
 import { fuelLabels, optionsOf, vehicleTypeLabels } from '@/utils/labels'
 import { isValidPlate } from '@/utils/validation'
+import { maskPlate, withMask } from '@/utils/masks'
 
 const currentYear = new Date().getFullYear()
 
@@ -140,7 +141,7 @@ export function VehicleFormDialog({ open, onOpenChange, vehicle, customer, onSav
             </NativeSelect>
           </FormField>
           <FormField label="Placa" htmlFor="plate" error={errors.plate?.message} required className="sm:col-span-2">
-            <Input className="font-mono uppercase" {...field('plate')} onBlur={(e) => form.setValue('plate', formatPlate(e.target.value))} />
+            <Input className="font-mono uppercase" {...withMask(field('plate'), maskPlate)} onBlur={(e) => form.setValue('plate', formatPlate(e.target.value))} />
           </FormField>
           <FormField label="Combustível" htmlFor="fuel" required className="sm:col-span-2">
             <NativeSelect {...field('fuel')}>

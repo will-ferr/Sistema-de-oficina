@@ -24,6 +24,7 @@ import { handleFormError, notifyError } from '@/utils/form'
 import { employeeStatusLabels, optionsOf } from '@/utils/labels'
 import { Permissions } from '@/utils/permissions'
 import { isValidCpf, onlyDigits, optionalEmailSchema } from '@/utils/validation'
+import { maskDocument, maskPhone, withMask } from '@/utils/masks'
 
 export function EmployeesPage() {
   const { can } = useAuth()
@@ -169,10 +170,10 @@ function EmployeeFormDialog({ employee, onClose }: { employee: Employee | null; 
         <form id="employee-form" className="grid gap-4 sm:grid-cols-2" onSubmit={form.handleSubmit((v) => mutation.mutate(v))} noValidate>
           <FormField label="Nome" htmlFor="name" error={errors.name?.message} required className="sm:col-span-2"><Input {...field('name')} /></FormField>
           <FormField label="CPF" htmlFor="cpf" error={errors.cpf?.message} required>
-            <Input inputMode="numeric" {...field('cpf')} onBlur={(e) => form.setValue('cpf', formatDocument(e.target.value))} />
+            <Input inputMode="numeric" {...withMask(field('cpf'), maskDocument)} onBlur={(e) => form.setValue('cpf', formatDocument(e.target.value))} />
           </FormField>
           <FormField label="Telefone" htmlFor="phone" error={errors.phone?.message} required>
-            <Input inputMode="tel" {...field('phone')} onBlur={(e) => form.setValue('phone', formatPhone(e.target.value))} />
+            <Input inputMode="tel" {...withMask(field('phone'), maskPhone)} onBlur={(e) => form.setValue('phone', formatPhone(e.target.value))} />
           </FormField>
           <FormField label="E-mail" htmlFor="email" error={errors.email?.message} className="sm:col-span-2"><Input type="email" {...field('email')} /></FormField>
           <FormField label="Cargo" htmlFor="position" error={errors.position?.message} required><Input {...field('position')} /></FormField>

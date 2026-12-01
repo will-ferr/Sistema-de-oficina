@@ -26,6 +26,7 @@ import { ItemFormDialog } from './ItemFormDialog'
 import { QuotePdfButton, SendQuoteDialog } from './QuoteActions'
 import { InvoiceDialog, WorkOrderFinancePanel } from './WorkOrderBilling'
 import { formatOrderNumber, WorkOrderStatusBadge } from './WorkOrderStatusBadge'
+import { MoneyInput } from '@/components/shared/MoneyInput'
 
 const editableStatuses: WorkOrderStatus[] = ['AwaitingApproval', 'Approved', 'InProgress', 'WaitingParts']
 const cancelableStatuses: WorkOrderStatus[] = editableStatuses
@@ -347,8 +348,8 @@ function DetailsDialog({ order, onClose }: { order: WorkOrderDetails; onClose: (
             <FormField label="Previsão de entrega" htmlFor="expected">
               <Input id="expected" type="date" value={expected} onChange={(e) => setExpected(e.target.value)} />
             </FormField>
-            <FormField label="Desconto na OS (R$)" htmlFor="orderDiscount" hint={`Subtotal: ${formatCurrency(order.subtotal)}`}>
-              <Input id="orderDiscount" type="number" step="0.01" min={0} value={discount} onChange={(e) => setDiscount(e.target.value)} />
+            <FormField label="Desconto na OS" htmlFor="orderDiscount" hint={`Subtotal: ${formatCurrency(order.subtotal)}`}>
+              <MoneyInput id="orderDiscount" value={discount} onChange={(e) => setDiscount(e.target.value)} />
             </FormField>
           </div>
           <FormField label="Observações internas" htmlFor="notes">

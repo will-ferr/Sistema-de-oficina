@@ -16,6 +16,7 @@ import { formatCep, formatDocument, formatPhone } from '@/utils/format'
 import { handleFormError } from '@/utils/form'
 import { optionsOf, personTypeLabels } from '@/utils/labels'
 import { isValidCnpj, isValidCpf, onlyDigits, optionalEmailSchema } from '@/utils/validation'
+import { maskCep, maskDocument, maskPhone, withMask } from '@/utils/masks'
 
 const UFS = 'AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO'.split(' ')
 
@@ -141,7 +142,7 @@ function CustomerForm({ customer }: { customer?: CustomerDetails }) {
               </NativeSelect>
             </FormField>
             <FormField label={type === 'Individual' ? 'CPF' : 'CNPJ'} htmlFor="document" error={errors.document?.message} required className="sm:col-span-2">
-              <Input inputMode="numeric" placeholder={type === 'Individual' ? '000.000.000-00' : '00.000.000/0000-00'} {...field('document')}
+              <Input inputMode="numeric" placeholder={type === 'Individual' ? '000.000.000-00' : '00.000.000/0000-00'} {...withMask(field('document'), maskDocument)}
                 onBlur={(e) => form.setValue('document', formatDocument(e.target.value))} />
             </FormField>
           </div>
@@ -160,10 +161,10 @@ function CustomerForm({ customer }: { customer?: CustomerDetails }) {
         <FormSection title="Contato">
           <div className="grid gap-4 sm:grid-cols-3">
             <FormField label="Telefone" htmlFor="phone" error={errors.phone?.message} required>
-              <Input inputMode="tel" placeholder="(11) 98765-4321" {...field('phone')} onBlur={(e) => form.setValue('phone', formatPhone(e.target.value))} />
+              <Input inputMode="tel" placeholder="(11) 98765-4321" {...withMask(field('phone'), maskPhone)} onBlur={(e) => form.setValue('phone', formatPhone(e.target.value))} />
             </FormField>
             <FormField label="WhatsApp" htmlFor="whatsApp" error={errors.whatsApp?.message}>
-              <Input inputMode="tel" {...field('whatsApp')} onBlur={(e) => form.setValue('whatsApp', formatPhone(e.target.value))} />
+              <Input inputMode="tel" {...withMask(field('whatsApp'), maskPhone)} onBlur={(e) => form.setValue('whatsApp', formatPhone(e.target.value))} />
             </FormField>
             <FormField label="E-mail" htmlFor="email" error={errors.email?.message}>
               <Input type="email" {...field('email')} />
@@ -174,7 +175,7 @@ function CustomerForm({ customer }: { customer?: CustomerDetails }) {
         <FormSection title="Endereço" description="Opcional. Se preenchido, deve estar completo.">
           <div className="grid gap-4 sm:grid-cols-6">
             <FormField label="CEP" htmlFor="zipCode" error={errors.zipCode?.message} className="sm:col-span-2">
-              <Input inputMode="numeric" {...field('zipCode')} onBlur={(e) => form.setValue('zipCode', formatCep(e.target.value))} />
+              <Input inputMode="numeric" {...withMask(field('zipCode'), maskCep)} onBlur={(e) => form.setValue('zipCode', formatCep(e.target.value))} />
             </FormField>
             <FormField label="Rua" htmlFor="street" error={errors.street?.message} className="sm:col-span-4">
               <Input {...field('street')} />

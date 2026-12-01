@@ -15,6 +15,7 @@ import { categoriesService, suppliersService } from '@/services/registry'
 import { productUnits, type Product } from '@/types/inventory'
 import { handleFormError } from '@/utils/form'
 import { Permissions } from '@/utils/permissions'
+import { MoneyInput } from '@/components/shared/MoneyInput'
 
 const money = (label: string) => z.coerce.number<number>().min(0, `${label} não pode ser negativo.`)
 
@@ -100,11 +101,11 @@ export function ProductFormDialog({ product, onClose }: { product: Product | nul
           <FormField label="Unidade" htmlFor="unit" required className="sm:col-span-2">
             <NativeSelect {...field('unit')}>{productUnits.map((u) => <option key={u} value={u}>{u}</option>)}</NativeSelect>
           </FormField>
-          <FormField label="Preço de custo (R$)" htmlFor="costPrice" error={errors.costPrice?.message} required className="sm:col-span-2">
-            <Input type="number" step="0.01" min={0} inputMode="decimal" {...field('costPrice')} />
+          <FormField label="Preço de custo" htmlFor="costPrice" error={errors.costPrice?.message} required className="sm:col-span-2">
+            <MoneyInput {...field('costPrice')} />
           </FormField>
-          <FormField label="Preço de venda (R$)" htmlFor="salePrice" error={errors.salePrice?.message} required className="sm:col-span-2">
-            <Input type="number" step="0.01" min={0} inputMode="decimal" {...field('salePrice')} />
+          <FormField label="Preço de venda" htmlFor="salePrice" error={errors.salePrice?.message} required className="sm:col-span-2">
+            <MoneyInput {...field('salePrice')} />
           </FormField>
           <FormField label="Estoque mínimo" htmlFor="minimumStock" error={errors.minimumStock?.message} required className="sm:col-span-3">
             <Input type="number" step="0.001" min={0} inputMode="decimal" {...field('minimumStock')} />

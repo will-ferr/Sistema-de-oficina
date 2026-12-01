@@ -15,6 +15,7 @@ import { purchaseOrdersService } from '@/services/purchaseOrders'
 import { suppliersService } from '@/services/registry'
 import { formatCurrency, formatNumber } from '@/utils/format'
 import { notifyError } from '@/utils/form'
+import { MoneyInput } from '@/components/shared/MoneyInput'
 
 interface Line {
   productId: string
@@ -120,7 +121,7 @@ export function NewPurchaseOrderPage() {
                 <TableRow>
                   <TableHead>Produto</TableHead>
                   <TableHead className="w-32">Quantidade</TableHead>
-                  <TableHead className="w-36">Custo unit. (R$)</TableHead>
+                  <TableHead className="w-36">Custo unitário</TableHead>
                   <TableHead className="text-right">Total</TableHead>
                   <TableHead className="w-10"><span className="sr-only">Remover</span></TableHead>
                 </TableRow>
@@ -133,7 +134,7 @@ export function NewPurchaseOrderPage() {
                       <Input aria-label={`Quantidade de ${l.name}`} type="number" min={0} step="0.001" value={l.quantity} onChange={(e) => update(l.productId, { quantity: e.target.value })} />
                     </TableCell>
                     <TableCell>
-                      <Input aria-label={`Custo de ${l.name}`} type="number" min={0} step="0.01" value={l.unitCost} onChange={(e) => update(l.productId, { unitCost: e.target.value })} />
+                      <MoneyInput aria-label={`Custo de ${l.name}`} value={l.unitCost} onChange={(e) => update(l.productId, { unitCost: e.target.value })} />
                     </TableCell>
                     <TableCell className="text-right tabular-nums">{formatCurrency((Number(l.quantity) || 0) * (Number(l.unitCost) || 0))}</TableCell>
                     <TableCell>

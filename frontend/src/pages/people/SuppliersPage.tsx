@@ -22,6 +22,7 @@ import { formatDocument, formatPhone } from '@/utils/format'
 import { handleFormError, notifyError } from '@/utils/form'
 import { Permissions } from '@/utils/permissions'
 import { isValidCnpj, isValidCpf, onlyDigits, optionalEmailSchema } from '@/utils/validation'
+import { maskDocument, maskPhone, withMask } from '@/utils/masks'
 
 export function SuppliersPage() {
   const { can } = useAuth()
@@ -161,11 +162,11 @@ function SupplierFormDialog({ supplier, onClose }: { supplier: Supplier | null; 
         <form id="supplier-form" className="grid gap-4 sm:grid-cols-2" onSubmit={form.handleSubmit((v) => mutation.mutate(v))} noValidate>
           <FormField label="Nome / razão social" htmlFor="name" error={errors.name?.message} required className="sm:col-span-2"><Input {...field('name')} /></FormField>
           <FormField label="CNPJ/CPF" htmlFor="document" error={errors.document?.message}>
-            <Input inputMode="numeric" {...field('document')} onBlur={(e) => form.setValue('document', formatDocument(e.target.value))} />
+            <Input inputMode="numeric" {...withMask(field('document'), maskDocument)} onBlur={(e) => form.setValue('document', formatDocument(e.target.value))} />
           </FormField>
           <FormField label="Contato" htmlFor="contactName" error={errors.contactName?.message}><Input {...field('contactName')} /></FormField>
           <FormField label="Telefone" htmlFor="phone" error={errors.phone?.message}>
-            <Input inputMode="tel" {...field('phone')} onBlur={(e) => form.setValue('phone', formatPhone(e.target.value))} />
+            <Input inputMode="tel" {...withMask(field('phone'), maskPhone)} onBlur={(e) => form.setValue('phone', formatPhone(e.target.value))} />
           </FormField>
           <FormField label="E-mail" htmlFor="email" error={errors.email?.message}><Input type="email" {...field('email')} /></FormField>
           <FormField label="Observações" htmlFor="notes" error={errors.notes?.message} className="sm:col-span-2"><Textarea rows={2} {...field('notes')} /></FormField>

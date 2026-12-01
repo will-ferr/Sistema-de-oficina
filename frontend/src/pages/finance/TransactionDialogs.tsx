@@ -20,6 +20,7 @@ import { Permissions } from '@/utils/permissions'
 import { messages } from '@/utils/whatsapp'
 import { formatOrderNumber } from '../work-orders/WorkOrderStatusBadge'
 import { TransactionStatusBadge } from './TransactionStatusBadge'
+import { MoneyInput } from '@/components/shared/MoneyInput'
 
 function useInvalidateFinance() {
   const queryClient = useQueryClient()
@@ -79,8 +80,8 @@ export function NewTransactionDialog({ type, onClose }: { type: TransactionType;
               {categories.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </NativeSelect>
           </FormField>
-          <FormField label="Valor total (R$)" htmlFor="txAmount" required>
-            <Input id="txAmount" type="number" step="0.01" min={0} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <FormField label="Valor total" htmlFor="txAmount" required>
+            <MoneyInput id="txAmount" value={amount} onChange={(e) => setAmount(e.target.value)} />
           </FormField>
           <FormField label="Parcelas" htmlFor="txInstallments" required>
             <Input id="txInstallments" type="number" min={1} max={48} value={installments} onChange={(e) => setInstallments(e.target.value)} />
@@ -242,7 +243,7 @@ function PaymentForm({ transaction, onSaved }: { transaction: Transaction; onSav
 
   return (
     <section className="grid gap-3 rounded-lg border bg-muted/30 p-3 sm:grid-cols-4 sm:items-end">
-      <FormField label="Valor (R$)" htmlFor="payAmount"><Input id="payAmount" type="number" step="0.01" min={0} max={transaction.remaining} value={amount} onChange={(e) => setAmount(e.target.value)} /></FormField>
+      <FormField label="Valor" htmlFor="payAmount"><MoneyInput id="payAmount" max={transaction.remaining} value={amount} onChange={(e) => setAmount(e.target.value)} /></FormField>
       <FormField label="Forma" htmlFor="payMethod">
         <NativeSelect id="payMethod" value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)}>
           {Object.entries(paymentMethodLabels).map(([v, l]) => <option key={v} value={v}>{l}</option>)}

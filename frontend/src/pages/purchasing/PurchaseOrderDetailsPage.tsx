@@ -19,6 +19,7 @@ import { categoriesService } from '@/services/registry'
 import { formatCurrency, formatDate, formatDateTime, formatNumber, todayIso } from '@/utils/format'
 import { notifyError } from '@/utils/form'
 import { Permissions } from '@/utils/permissions'
+import { MoneyInput } from '@/components/shared/MoneyInput'
 
 function supplierMessage(workshop: string, order: PurchaseOrderDetails) {
   const lines = order.items.map((i) => `- ${formatNumber(i.quantity)} ${i.unit} ${i.description}`).join('\n')
@@ -164,7 +165,7 @@ function ReceiveDialog({ order, onClose, onReceived }: { order: PurchaseOrderDet
             <TableRow>
               <TableHead>Produto</TableHead>
               <TableHead className="w-32">Recebido</TableHead>
-              <TableHead className="w-36">Custo unit. (R$)</TableHead>
+              <TableHead className="w-36">Custo unitário</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -176,7 +177,7 @@ function ReceiveDialog({ order, onClose, onReceived }: { order: PurchaseOrderDet
                     onChange={(e) => setQuantities({ ...quantities, [i.productId]: e.target.value })} />
                 </TableCell>
                 <TableCell>
-                  <Input aria-label={`Custo de ${i.description}`} type="number" min={0} step="0.01" value={costs[i.productId]}
+                  <MoneyInput aria-label={`Custo de ${i.description}`} value={costs[i.productId]}
                     onChange={(e) => setCosts({ ...costs, [i.productId]: e.target.value })} />
                 </TableCell>
               </TableRow>

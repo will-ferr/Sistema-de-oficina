@@ -14,6 +14,7 @@ import { productsService } from '@/services/inventory'
 import type { Product } from '@/types/inventory'
 import { formatNumber, todayIso } from '@/utils/format'
 import { handleFormError } from '@/utils/form'
+import { MoneyInput } from '@/components/shared/MoneyInput'
 
 export type StockAction = 'entry' | 'exit' | 'adjust'
 
@@ -80,8 +81,8 @@ export function StockActionDialog({ product, action, onClose }: { product: Produ
             <Input id="quantity" type="number" step="0.001" min={0} inputMode="decimal" aria-invalid={!!errors.quantity} {...form.register('quantity')} />
           </FormField>
           {action === 'entry' && (
-            <FormField label="Custo unitário (R$)" htmlFor="unitCost" error={errors.unitCost?.message} required hint="O custo do produto é recalculado pela média ponderada.">
-              <Input id="unitCost" type="number" step="0.01" min={0} inputMode="decimal" {...form.register('unitCost')} />
+            <FormField label="Custo unitário" htmlFor="unitCost" error={errors.unitCost?.message} required hint="O custo do produto é recalculado pela média ponderada.">
+              <MoneyInput id="unitCost" {...form.register('unitCost')} />
             </FormField>
           )}
           <FormField label="Motivo" htmlFor="reason" error={errors.reason?.message} required={action !== 'entry'}>

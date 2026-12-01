@@ -17,6 +17,7 @@ import type { WorkOrderDetails, WorkOrderItem } from '@/types/workOrders'
 import { formatCurrency, formatNumber } from '@/utils/format'
 import { handleFormError } from '@/utils/form'
 import { Permissions } from '@/utils/permissions'
+import { MoneyInput } from '@/components/shared/MoneyInput'
 
 const schema = z
   .object({
@@ -169,11 +170,11 @@ export function ItemFormDialog({ order, item, onClose }: { order: WorkOrderDetai
           <FormField label="Quantidade" htmlFor="quantity" error={errors.quantity?.message} required className="sm:col-span-2">
             <Input id="quantity" type="number" step="0.001" min={0} inputMode="decimal" aria-invalid={!!errors.quantity} {...form.register('quantity')} />
           </FormField>
-          <FormField label="Valor unitário (R$)" htmlFor="unitPrice" error={errors.unitPrice?.message} required className="sm:col-span-2">
-            <Input id="unitPrice" type="number" step="0.01" min={0} inputMode="decimal" aria-invalid={!!errors.unitPrice} {...form.register('unitPrice')} />
+          <FormField label="Valor unitário" htmlFor="unitPrice" error={errors.unitPrice?.message} required className="sm:col-span-2">
+            <MoneyInput id="unitPrice" aria-invalid={!!errors.unitPrice} {...form.register('unitPrice')} />
           </FormField>
-          <FormField label="Desconto (R$)" htmlFor="discount" error={errors.discount?.message} className="sm:col-span-2">
-            <Input id="discount" type="number" step="0.01" min={0} inputMode="decimal" aria-invalid={!!errors.discount} {...form.register('discount')} />
+          <FormField label="Desconto" htmlFor="discount" error={errors.discount?.message} className="sm:col-span-2">
+            <MoneyInput id="discount" aria-invalid={!!errors.discount} {...form.register('discount')} />
           </FormField>
 
           {type !== 'Product' && can(Permissions.employeesView) && (

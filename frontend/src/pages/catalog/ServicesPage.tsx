@@ -25,6 +25,7 @@ import { handleFormError, notifyError } from '@/utils/form'
 import { applicabilityLabels, formatMinutes, optionsOf } from '@/utils/labels'
 import { Permissions } from '@/utils/permissions'
 import { CategoriesDialog } from './CategoriesDialog'
+import { MoneyInput } from '@/components/shared/MoneyInput'
 
 export function ServicesPage() {
   const { can } = useAuth()
@@ -212,8 +213,8 @@ function ServiceFormDialog({ service, onClose }: { service: ServiceOffering | nu
               {optionsOf(applicabilityLabels).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </NativeSelect>
           </FormField>
-          <FormField label="Valor padrão (R$)" htmlFor="defaultPrice" error={errors.defaultPrice?.message} required>
-            <Input id="defaultPrice" type="number" step="0.01" min={0} inputMode="decimal" {...form.register('defaultPrice')} />
+          <FormField label="Valor padrão" htmlFor="defaultPrice" error={errors.defaultPrice?.message} required>
+            <MoneyInput id="defaultPrice" {...form.register('defaultPrice')} />
           </FormField>
           <FormField label="Tempo estimado (min)" htmlFor="estimatedMinutes" error={errors.estimatedMinutes?.message} required>
             <Input id="estimatedMinutes" type="number" min={1} inputMode="numeric" {...form.register('estimatedMinutes')} />
