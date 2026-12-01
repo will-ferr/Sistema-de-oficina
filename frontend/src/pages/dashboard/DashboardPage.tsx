@@ -25,7 +25,7 @@ function Tile({ label, value, icon: Icon, to }: { label: string; value: string; 
       <CardContent className="flex items-start justify-between gap-2">
         <div>
           <p className="text-xs text-muted-foreground">{label}</p>
-          <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
+          <p className="mt-1 font-heading text-[1.65rem] leading-none font-semibold tabular-nums">{value}</p>
         </div>
         <Icon className="size-4 text-muted-foreground" aria-hidden />
       </CardContent>

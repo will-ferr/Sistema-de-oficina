@@ -43,7 +43,7 @@ function Stat({ label, value, hint }: { label: string; value: number; hint?: str
     <Card size="sm">
       <CardContent>
         <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="mt-1 text-xl font-semibold tabular-nums">{formatCurrency(value)}</p>
+        <p className="mt-1 font-heading text-2xl leading-none font-semibold tabular-nums">{formatCurrency(value)}</p>
         {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
       </CardContent>
     </Card>

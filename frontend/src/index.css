@@ -1,12 +1,16 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
+/* Titles: semi-condensed, the look of instrument panels and workshop signage. Self-hosted (CSP: font-src self). */
+@import "@fontsource/saira-semi-condensed/latin-500.css";
+@import "@fontsource/saira-semi-condensed/latin-600.css";
+@import "@fontsource/saira-semi-condensed/latin-700.css";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-heading: var(--font-sans);
+    --font-heading: 'Saira Semi Condensed', var(--font-sans);
     --font-sans: 'Geist Variable', sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
@@ -112,7 +116,7 @@
     --destructive: oklch(0.704 0.191 22.216);
     --border: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
+    --ring: oklch(0.72 0.18 50);
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
@@ -120,15 +124,23 @@
     --chart-5: oklch(0.269 0 0);
     --sidebar: oklch(0.205 0 0);
     --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
+    /* Brand orange in both themes (the shadcn default here was blue). */
+    --sidebar-primary: oklch(0.72 0.18 50);
+    --sidebar-primary-foreground: oklch(0.18 0.01 260);
     --sidebar-accent: oklch(0.269 0 0);
     --sidebar-accent-foreground: oklch(0.985 0 0);
     --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+    --sidebar-ring: oklch(0.72 0.18 50);
 }
 
 @layer base {
+  h1, h2, [data-slot=card-title], [data-slot=dialog-title], [data-slot=alert-dialog-title], [data-slot=sheet-title] {
+    font-family: var(--font-heading);
+    letter-spacing: 0.005em;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
   * {
     @apply border-border outline-ring/50;
     }

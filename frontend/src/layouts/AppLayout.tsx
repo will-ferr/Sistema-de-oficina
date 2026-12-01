@@ -1,7 +1,8 @@
-import { KeyRound, LogOut, Menu, Wrench } from 'lucide-react'
+import { KeyRound, LogOut, Menu, Monitor, Moon, Search, Sun, Wrench } from 'lucide-react'
 import { Suspense, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { ChangePasswordDialog } from '@/components/shared/ChangePasswordDialog'
+import { CommandPalette, useCommandPalette } from '@/components/shared/CommandPalette'
 import { PageSkeleton } from '@/components/shared/PageStates'
 import { RouteErrorBoundary } from '@/components/shared/RouteErrorBoundary'
 import { Button } from '@/components/ui/button'
@@ -16,6 +17,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { useAuth } from '@/contexts/AuthContext'
+import { useTheme, type ThemePreference } from '@/hooks/useTheme'
 import { cn } from '@/lib/utils'
 import { RoleLabels } from '@/utils/permissions'
 import { visibleNavigation } from './navigation'
@@ -119,9 +121,13 @@ function UserMenu() {
 export function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
+  const palette = useCommandPalette()
 
   return (
     <div className="flex min-h-svh bg-background">
+      <a href="#conteudo" className="sr-only z-50 rounded-md bg-primary px-3 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
+        Pular para o conteúdo
+      </a>
       <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col bg-sidebar lg:flex">
         <Brand />
         <SidebarNav />
@@ -140,10 +146,20 @@ export function AppLayout() {
           <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Abrir menu" onClick={() => setMobileOpen(true)}>
             <Menu />
           </Button>
+          <button
+            type="button"
+            onClick={() => palette.setOpen(true)}
+            className="flex h-9 flex-1 items-center gap-2 rounded-lg border bg-muted/40 px-3 text-sm text-muted-foreground transition-colors hover:bg-muted sm:max-w-sm"
+          >
+            <Search className="size-4" aria-hidden />
+            <span className="flex-1 truncate text-left">Buscar placa, OS, cliente…</span>
+            <kbd className="hidden rounded border bg-background px-1.5 font-sans text-[11px] sm:inline">Ctrl K</kbd>
+          </button>
           <div className="flex-1" />
+          <ThemeToggle />
           <UserMenu />
         </header>
-        <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
+        <main id="conteudo" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 p-4 outline-none sm:p-6">
           <RouteErrorBoundary resetKey={location.pathname}>
             <Suspense fallback={<PageSkeleton />}>
               <Outlet />
@@ -151,6 +167,32 @@ export function AppLayout() {
           </RouteErrorBoundary>
         </main>
       </div>
+      <CommandPalette open={palette.open} onOpenChange={palette.setOpen} />
     </div>
+  )
+}
+
+const themes: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
+  { value: 'light', label: 'Tema claro', icon: Sun },
+  { value: 'dark', label: 'Tema escuro', icon: Moon },
+  { value: 'system', label: 'Tema do sistema', icon: Monitor },
+]
+
+function ThemeToggle() {
+  const { preference, setPreference } = useTheme()
+  const current = themes.find((t) => t.value === preference)!
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={`${current.label} (alterar tema)`} />}>
+        <current.icon />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {themes.map((t) => (
+          <DropdownMenuItem key={t.value} onClick={() => setPreference(t.value)} aria-checked={t.value === preference}>
+            <t.icon aria-hidden /> {t.label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }

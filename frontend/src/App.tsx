@@ -25,7 +25,7 @@ export default function App() {
         <AuthProvider>
           <TooltipProvider>
             <AppRoutes />
-            <Toaster richColors position="top-right" />
+            <Toaster richColors position="bottom-right" />
           </TooltipProvider>
         </AuthProvider>
       </BrowserRouter>
