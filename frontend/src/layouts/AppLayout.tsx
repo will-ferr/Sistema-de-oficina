@@ -1,7 +1,9 @@
 import { KeyRound, LogOut, Menu, Wrench } from 'lucide-react'
-import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router'
+import { Suspense, useState } from 'react'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import { ChangePasswordDialog } from '@/components/shared/ChangePasswordDialog'
+import { PageSkeleton } from '@/components/shared/PageStates'
+import { RouteErrorBoundary } from '@/components/shared/RouteErrorBoundary'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -116,6 +118,7 @@ function UserMenu() {
 
 export function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const location = useLocation()
 
   return (
     <div className="flex min-h-svh bg-background">
@@ -141,7 +144,11 @@ export function AppLayout() {
           <UserMenu />
         </header>
         <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
-          <Outlet />
+          <RouteErrorBoundary resetKey={location.pathname}>
+            <Suspense fallback={<PageSkeleton />}>
+              <Outlet />
+            </Suspense>
+          </RouteErrorBoundary>
         </main>
       </div>
     </div>

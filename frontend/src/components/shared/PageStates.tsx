@@ -46,6 +46,22 @@ export function LoadingRows({ rows = 5 }: { rows?: number }) {
   )
 }
 
+/** Placeholder with the shape of a page (title + toolbar + list) while its code or data loads. */
+export function PageSkeleton() {
+  return (
+    <div className="space-y-6" role="status" aria-label="Carregando página">
+      <div className="space-y-2">
+        <Skeleton className="h-7 w-56" />
+        <Skeleton className="h-4 w-80 max-w-full" />
+      </div>
+      <Skeleton className="h-9 w-full" />
+      <div className="space-y-2">
+        {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-12 w-full" />)}
+      </div>
+    </div>
+  )
+}
+
 export function EmptyState({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed p-10 text-center">
