@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAuth } from '@/contexts/AuthContext'
-import { useListState } from '@/hooks/useListState'
+import { useListState, useTabParam } from '@/hooks/useListState'
 import { productsService } from '@/services/inventory'
 import { categoriesService } from '@/services/registry'
 import type { Product } from '@/types/inventory'
@@ -30,6 +30,7 @@ export function StockPage() {
   const navigate = useNavigate()
   const [creating, setCreating] = useState(false)
   const list = useListState({ categoryId: '', lowStock: '' })
+  const [tab, setTab] = useTabParam('produtos')
   const categories = useQuery({ queryKey: ['categories', 'Product'], queryFn: () => categoriesService.list('Product') })
   const query = useQuery({
     queryKey: ['products', list.params],
@@ -66,13 +67,13 @@ export function StockPage() {
         </p>
       )}
 
-      <Tabs defaultValue="products">
+      <Tabs value={tab} onValueChange={(value) => setTab(String(value))}>
         <TabsList className="mb-4">
-          <TabsTrigger value="products">Produtos</TabsTrigger>
-          <TabsTrigger value="movements">Movimentações</TabsTrigger>
+          <TabsTrigger value="produtos">Produtos</TabsTrigger>
+          <TabsTrigger value="movimentacoes">Movimentações</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="products">
+        <TabsContent value="produtos">
           <SearchBar value={list.search} onChange={list.setSearch} placeholder="Buscar por nome, SKU ou marca">
             <NativeSelect aria-label="Categoria" value={list.filters.categoryId} onChange={(e) => list.setFilter('categoryId', e.target.value)}>
               <option value="">Todas as categorias</option>
@@ -126,7 +127,7 @@ export function StockPage() {
           )}
         </TabsContent>
 
-        <TabsContent value="movements"><MovementsTable /></TabsContent>
+        <TabsContent value="movimentacoes"><MovementsTable /></TabsContent>
       </Tabs>
 
       {creating && <ProductFormDialog product={null} onClose={() => setCreating(false)} />}

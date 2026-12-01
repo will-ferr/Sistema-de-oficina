@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
 
 export function useDebouncedValue<T>(value: T, delay = 300) {
   const [debounced, setDebounced] = useState(value)
@@ -10,28 +11,76 @@ export function useDebouncedValue<T>(value: T, delay = 300) {
 }
 
 /**
- * State of a paginated, searchable list. The search is debounced and changing any filter
- * goes back to page 1.
+ * State of a paginated, searchable list, kept in the URL (?busca=...&pagina=2&status=...):
+ * the back button restores the list as it was, a reload keeps it and the link can be shared.
+ * Lists that share a page (tabs) pass a `prefix` so their parameters do not collide.
+ * Changing the search or a filter goes back to page 1.
  */
-export function useListState<F extends Record<string, string>>(initialFilters: F = {} as F) {
-  const [search, setSearchValue] = useState('')
-  const [page, setPage] = useState(1)
-  const [filters, setFilters] = useState<F>(initialFilters)
+export function useListState<F extends Record<string, string>>(defaults: F = {} as F, prefix = '') {
+  const [params, setParams] = useSearchParams()
+  const key = (name: string) => (prefix ? `${prefix}_${name}` : name)
+
+  const urlSearch = params.get(key('busca')) ?? ''
+  const [search, setSearchValue] = useState(urlSearch)
   const debouncedSearch = useDebouncedValue(search)
+  const page = Math.max(1, Number(params.get(key('pagina'))) || 1)
+  const filters = Object.fromEntries(
+    Object.entries(defaults).map(([name, fallback]) => [name, params.get(key(name)) ?? fallback]),
+  ) as F
+
+  /** Values equal to the default are left out of the URL, so a clean list has a clean address. */
+  const write = (changes: Record<string, string | number>, replace: boolean) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        for (const [name, value] of Object.entries(changes)) {
+          const isDefault = name === 'pagina' ? Number(value) === 1 : name === 'busca' ? value === '' : value === defaults[name]
+          if (isDefault) next.delete(key(name))
+          else next.set(key(name), String(value))
+        }
+        return next
+      },
+      { replace },
+    )
+
+  // Typing updates the URL after the debounce, replacing the entry (one history step per search, not per key).
+  useEffect(() => {
+    if (debouncedSearch !== urlSearch) write({ busca: debouncedSearch, pagina: 1 }, true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedSearch])
+
+  // Back/forward to an address with another search: show it in the box.
+  useEffect(() => {
+    if (urlSearch !== debouncedSearch) setSearchValue(urlSearch)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlSearch])
 
   return {
     search,
-    setSearch: (value: string) => {
-      setSearchValue(value)
-      setPage(1)
-    },
+    setSearch: setSearchValue,
     page,
-    setPage,
+    setPage: (value: number) => write({ pagina: value }, false),
     filters,
-    setFilter: <K extends keyof F>(key: K, value: F[K]) => {
-      setFilters((current) => ({ ...current, [key]: value }))
-      setPage(1)
-    },
-    params: { search: debouncedSearch, page, pageSize: 20, ...filters },
+    setFilter: <K extends keyof F & string>(name: K, value: F[K]) => write({ [name]: value, pagina: 1 }, false),
+    /** Several filters at once (separate calls in the same event would overwrite each other). */
+    setFilters: (changes: Partial<F>) => write({ ...(changes as Record<string, string>), pagina: 1 }, false),
+    params: { search: urlSearch, page, pageSize: 20, ...filters },
   }
+}
+
+/** Active tab kept in the URL (?aba=...), so reloading or going back keeps the user on the same tab. */
+export function useTabParam(fallback: string, name = 'aba') {
+  const [params, setParams] = useSearchParams()
+  const value = params.get(name) ?? fallback
+  const setValue = (next: string) =>
+    setParams(
+      (current) => {
+        const updated = new URLSearchParams(current)
+        if (next === fallback) updated.delete(name)
+        else updated.set(name, next)
+        return updated
+      },
+      { replace: true },
+    )
+  return [value, setValue] as const
 }

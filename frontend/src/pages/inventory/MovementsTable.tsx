@@ -20,7 +20,7 @@ export const movementLabels: Record<StockMovementType, string> = {
 
 /** Movement history: of one product when productId is given, otherwise of the whole stock. */
 export function MovementsTable({ productId }: { productId?: string }) {
-  const list = useListState({ type: '' })
+  const list = useListState({ type: '' }, 'mov')
   const params = { ...list.params, productId }
   const query = useQuery({
     queryKey: ['stock-movements', params],

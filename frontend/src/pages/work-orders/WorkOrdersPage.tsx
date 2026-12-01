@@ -34,8 +34,7 @@ export function WorkOrdersPage() {
           value={list.filters.status || (list.filters.openOnly ? 'open' : '')}
           onChange={(e) => {
             const value = e.target.value
-            list.setFilter('openOnly', value === 'open' ? 'true' : '')
-            list.setFilter('status', value === 'open' ? '' : value)
+            list.setFilters({ openOnly: value === 'open' ? 'true' : '', status: value === 'open' ? '' : value })
           }}
         >
           <option value="open">Em aberto</option>

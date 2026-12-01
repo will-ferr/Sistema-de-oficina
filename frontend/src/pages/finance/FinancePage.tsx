@@ -12,7 +12,7 @@ import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAuth } from '@/contexts/AuthContext'
-import { useListState } from '@/hooks/useListState'
+import { useListState, useTabParam } from '@/hooks/useListState'
 import { financeService } from '@/services/finance'
 import type { CashFlowDay, TransactionType } from '@/types/finance'
 import { formatCurrency, formatDate, todayIso } from '@/utils/format'
@@ -110,7 +110,7 @@ function TransactionsTab({ type }: { type: TransactionType }) {
   const { can } = useAuth()
   const [creating, setCreating] = useState(false)
   const [selected, setSelected] = useState<string | null>(null)
-  const list = useListState({ situation: 'pending' })
+  const list = useListState({ situation: 'pending' }, type === 'Receivable' ? 'receber' : 'pagar')
   const { situation } = list.filters
   const params = {
     search: list.params.search, page: list.params.page, pageSize: list.params.pageSize, type,
@@ -183,18 +183,19 @@ function TransactionsTab({ type }: { type: TransactionType }) {
 }
 
 export function FinancePage() {
+  const [tab, setTab] = useTabParam('resumo')
   return (
     <>
       <PageHeader title="Financeiro" description="Contas, pagamentos, fluxo de caixa e resultado da oficina." />
-      <Tabs defaultValue="overview">
+      <Tabs value={tab} onValueChange={(value) => setTab(String(value))}>
         <TabsList className="mb-4">
-          <TabsTrigger value="overview">Resumo</TabsTrigger>
-          <TabsTrigger value="receivable">A receber</TabsTrigger>
-          <TabsTrigger value="payable">A pagar</TabsTrigger>
+          <TabsTrigger value="resumo">Resumo</TabsTrigger>
+          <TabsTrigger value="receber">A receber</TabsTrigger>
+          <TabsTrigger value="pagar">A pagar</TabsTrigger>
         </TabsList>
-        <TabsContent value="overview"><Overview /></TabsContent>
-        <TabsContent value="receivable"><TransactionsTab type="Receivable" /></TabsContent>
-        <TabsContent value="payable"><TransactionsTab type="Payable" /></TabsContent>
+        <TabsContent value="resumo"><Overview /></TabsContent>
+        <TabsContent value="receber"><TransactionsTab type="Receivable" /></TabsContent>
+        <TabsContent value="pagar"><TransactionsTab type="Payable" /></TabsContent>
       </Tabs>
     </>
   )
