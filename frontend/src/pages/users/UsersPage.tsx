@@ -1,4 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
+import { CardList } from '@/components/shared/CardList'
+import { useIsPhone } from '@/hooks/useMediaQuery'
 import { KeyRound, Pencil, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { EmptyState, ErrorState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
@@ -13,6 +15,7 @@ import { ResetPasswordDialog } from './ResetPasswordDialog'
 import { UserFormDialog } from './UserFormDialog'
 
 export function UsersPage() {
+  const isPhone = useIsPhone()
   const query = useQuery({ queryKey: ['users'], queryFn: usersService.list })
   const [editing, setEditing] = useState<User | 'new' | null>(null)
   const [resetting, setResetting] = useState<User | null>(null)
@@ -34,6 +37,29 @@ export function UsersPage() {
       {query.data?.length === 0 && <EmptyState title="Nenhum usuário cadastrado" />}
 
       {query.data && query.data.length > 0 && (
+        isPhone ? (
+          <CardList
+            label="Usuários"
+            rows={query.data.map((user) => ({
+              id: user.id,
+              title: user.name,
+              details: [user.email, `Último acesso: ${user.lastLoginAt ? formatDateTime(user.lastLoginAt) : 'nunca'}`],
+              badge: (
+                <>
+                  {user.roles.map((role) => <Badge key={role} variant="secondary">{RoleLabels[role] ?? role}</Badge>)}
+                  {!user.isActive && <Badge variant="destructive">Inativo</Badge>}
+                </>
+              ),
+              muted: !user.isActive,
+              actions: (
+                <>
+                  <Button variant="ghost" size="icon-sm" aria-label={`Editar ${user.name}`} onClick={() => setEditing(user)}><Pencil /></Button>
+                  <Button variant="ghost" size="icon-sm" aria-label={`Redefinir senha de ${user.name}`} onClick={() => setResetting(user)}><KeyRound /></Button>
+                </>
+              ),
+            }))}
+          />
+        ) : (
         <div className="rounded-lg border bg-card">
           <Table>
             <TableHeader>
@@ -79,6 +105,7 @@ export function UsersPage() {
             </TableBody>
           </Table>
         </div>
+        )
       )}
 
       {editing && (

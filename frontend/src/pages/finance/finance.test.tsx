@@ -1,7 +1,8 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
+import { asPhone } from '@/test/phone'
 import { adminUser, renderApp } from '@/test/render'
 import { server } from '@/test/server'
 import type { FinancialSummary, Transaction } from '@/types/finance'
@@ -89,3 +90,25 @@ describe('cash flow chart data', () => {
     ])
   })
 })
+
+describe('finance on a phone', () => {
+  it('shows accounts as cards that open the details', async () => {
+    asPhone()
+    mockOverview()
+    server.use(
+      http.get('/api/finance/transactions', () => HttpResponse.json({ items: [account], page: 1, pageSize: 20, totalCount: 1, totalPages: 1 })),
+      http.get('/api/finance/transactions/t1', () => HttpResponse.json({ transaction: account, cancelReason: null, payments: [] })),
+    )
+    renderApp('/financeiro?aba=receber', adminUser)
+
+    const list = await screen.findByRole('list', { name: 'Contas a receber' })
+    const card = within(list).getByRole('button', { name: /OS 42 \(1\/2\)/ })
+    expect(card).toHaveTextContent('Maria Oliveira')
+    expect(card).toHaveTextContent('Vence em 01/11/2026')
+    expect(card).toHaveTextContent('R$ 150,00')
+
+    await userEvent.click(card)
+    expect(await screen.findByText('Nenhum pagamento registrado.')).toBeInTheDocument()
+  })
+})
+

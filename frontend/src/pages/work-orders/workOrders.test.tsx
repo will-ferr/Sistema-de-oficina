@@ -1,7 +1,8 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
+import { asPhone } from '@/test/phone'
 import { adminUser, renderApp } from '@/test/render'
 import { server } from '@/test/server'
 import type { WorkOrderDetails, WorkOrderItem } from '@/types/workOrders'
@@ -155,11 +156,8 @@ describe('work order progress', () => {
 })
 
 describe('work order list on a phone', () => {
-  afterEach(() => vi.restoreAllMocks())
-
   it('shows each order as a card that opens the order', async () => {
-    const original = window.matchMedia
-    vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({ ...original(query), matches: query === '(max-width: 639px)' }))
+    asPhone()
     server.use(http.get('/api/work-orders', () => HttpResponse.json({
       items: [{ id: 'o1', number: 42, status: 'InProgress', customerId: 'c1', customerName: 'Maria Oliveira', vehicleId: 'v1', vehiclePlate: 'ABC1D23',
         vehicleBrand: 'Fiat', vehicleModel: 'Uno', total: 300, createdAt: '2026-11-17T12:00:00Z', expectedDeliveryAt: null }],

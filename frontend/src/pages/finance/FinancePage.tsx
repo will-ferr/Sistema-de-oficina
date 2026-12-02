@@ -1,4 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { CardList } from '@/components/shared/CardList'
+import { useIsPhone } from '@/hooks/useMediaQuery'
 import { Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { chartColors, ChartCard, ColumnChart, type ChartSeries } from '@/components/shared/Charts'
@@ -107,6 +109,7 @@ function Overview() {
 }
 
 function TransactionsTab({ type }: { type: TransactionType }) {
+  const isPhone = useIsPhone()
   const { can } = useAuth()
   const [creating, setCreating] = useState(false)
   const [selected, setSelected] = useState<string | null>(null)
@@ -145,6 +148,19 @@ function TransactionsTab({ type }: { type: TransactionType }) {
       {items?.length === 0 && <EmptyState title="Nenhuma conta encontrada" />}
       {query.data && items && items.length > 0 && (
         <>
+          {isPhone ? (
+            <CardList
+              label={type === 'Receivable' ? 'Contas a receber' : 'Contas a pagar'}
+              rows={items.map((t) => ({
+                id: t.id,
+                onSelect: () => setSelected(t.id),
+                title: t.description,
+                aside: formatCurrency(t.remaining),
+                details: [t.customerName ?? t.supplierName ?? t.categoryName, `Vence em ${formatDate(t.dueDate)}`],
+                badge: <TransactionStatusBadge transaction={t} />,
+              }))}
+            />
+          ) : (
           <div className="rounded-lg border bg-card">
             <Table>
               <TableHeader>
@@ -172,6 +188,7 @@ function TransactionsTab({ type }: { type: TransactionType }) {
               </TableBody>
             </Table>
           </div>
+          )}
           <Pagination page={query.data.page} totalPages={query.data.totalPages} totalCount={query.data.totalCount} onPageChange={list.setPage} />
         </>
       )}

@@ -1,4 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { CardList } from '@/components/shared/CardList'
+import { useIsPhone } from '@/hooks/useMediaQuery'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pencil, Plus, Tags, Trash2 } from 'lucide-react'
 import { useState } from 'react'
@@ -28,6 +30,7 @@ import { CategoriesDialog } from './CategoriesDialog'
 import { MoneyInput } from '@/components/shared/MoneyInput'
 
 export function ServicesPage() {
+  const isPhone = useIsPhone()
   const { can } = useAuth()
   const queryClient = useQueryClient()
   const canManage = can(Permissions.catalogManage)
@@ -92,6 +95,25 @@ export function ServicesPage() {
 
       {query.data && query.data.totalCount > 0 && (
         <>
+          {isPhone ? (
+            <CardList
+              label="Serviços"
+              rows={query.data.items.map((s) => ({
+                id: s.id,
+                title: s.name,
+                aside: formatCurrency(s.defaultPrice),
+                details: [`${s.categoryName} · ${formatMinutes(s.estimatedMinutes)}`, applicabilityLabels[s.applicability]],
+                badge: s.isActive ? undefined : <Badge variant="outline">Inativo</Badge>,
+                muted: !s.isActive,
+                actions: canManage ? (
+                  <>
+                    <Button variant="ghost" size="icon-sm" aria-label={`Editar ${s.name}`} onClick={() => setEditing(s)}><Pencil /></Button>
+                    <Button variant="ghost" size="icon-sm" aria-label={`Excluir ${s.name}`} onClick={() => setDeleting(s)}><Trash2 /></Button>
+                  </>
+                ) : undefined,
+              }))}
+            />
+          ) : (
           <div className="rounded-lg border bg-card">
             <Table>
               <TableHeader>
@@ -127,6 +149,7 @@ export function ServicesPage() {
               </TableBody>
             </Table>
           </div>
+          )}
           <Pagination page={query.data.page} totalPages={query.data.totalPages} totalCount={query.data.totalCount} onPageChange={list.setPage} />
         </>
       )}

@@ -1,4 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { CardList } from '@/components/shared/CardList'
+import { useIsPhone } from '@/hooks/useMediaQuery'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
@@ -25,6 +27,7 @@ import { isValidCnpj, isValidCpf, onlyDigits, optionalEmailSchema } from '@/util
 import { maskDocument, maskPhone, withMask } from '@/utils/masks'
 
 export function SuppliersPage() {
+  const isPhone = useIsPhone()
   const { can } = useAuth()
   const queryClient = useQueryClient()
   const canManage = can(Permissions.suppliersManage)
@@ -64,6 +67,22 @@ export function SuppliersPage() {
       {query.data?.totalCount === 0 && <EmptyState title="Nenhum fornecedor encontrado" />}
       {query.data && query.data.totalCount > 0 && (
         <>
+          {isPhone ? (
+            <CardList
+              label="Fornecedores"
+              rows={query.data.items.map((s) => ({
+                id: s.id,
+                title: s.name,
+                details: [[s.contactName, s.phone ? formatPhone(s.phone) : null].filter(Boolean).join(' · ') || null, s.email],
+                actions: canManage ? (
+                  <>
+                    <Button variant="ghost" size="icon-sm" aria-label={`Editar ${s.name}`} onClick={() => setEditing(s)}><Pencil /></Button>
+                    <Button variant="ghost" size="icon-sm" aria-label={`Excluir ${s.name}`} onClick={() => setDeleting(s)}><Trash2 /></Button>
+                  </>
+                ) : undefined,
+              }))}
+            />
+          ) : (
           <div className="rounded-lg border bg-card">
             <Table>
               <TableHeader>
@@ -96,6 +115,7 @@ export function SuppliersPage() {
               </TableBody>
             </Table>
           </div>
+          )}
           <Pagination page={query.data.page} totalPages={query.data.totalPages} totalCount={query.data.totalCount} onPageChange={list.setPage} />
         </>
       )}

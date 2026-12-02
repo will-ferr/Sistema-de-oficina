@@ -1,4 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { CardList } from '@/components/shared/CardList'
+import { useIsPhone } from '@/hooks/useMediaQuery'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
@@ -27,6 +29,7 @@ import { isValidCpf, onlyDigits, optionalEmailSchema } from '@/utils/validation'
 import { maskDocument, maskPhone, withMask } from '@/utils/masks'
 
 export function EmployeesPage() {
+  const isPhone = useIsPhone()
   const { can } = useAuth()
   const queryClient = useQueryClient()
   const canManage = can(Permissions.employeesManage)
@@ -71,6 +74,23 @@ export function EmployeesPage() {
       {query.data?.totalCount === 0 && <EmptyState title="Nenhum funcionário encontrado" />}
       {query.data && query.data.totalCount > 0 && (
         <>
+          {isPhone ? (
+            <CardList
+              label="Funcionários"
+              rows={query.data.items.map((e) => ({
+                id: e.id,
+                title: e.name,
+                details: [e.specialty ? `${e.position} · ${e.specialty}` : e.position, e.phone ? formatPhone(e.phone) : null],
+                badge: <Badge variant={e.status === 'Active' ? 'outline' : 'secondary'}>{employeeStatusLabels[e.status]}</Badge>,
+                actions: canManage ? (
+                  <>
+                    <Button variant="ghost" size="icon-sm" aria-label={`Editar ${e.name}`} onClick={() => setEditing(e)}><Pencil /></Button>
+                    <Button variant="ghost" size="icon-sm" aria-label={`Excluir ${e.name}`} onClick={() => setDeleting(e)}><Trash2 /></Button>
+                  </>
+                ) : undefined,
+              }))}
+            />
+          ) : (
           <div className="rounded-lg border bg-card">
             <Table>
               <TableHeader>
@@ -107,6 +127,7 @@ export function EmployeesPage() {
               </TableBody>
             </Table>
           </div>
+          )}
           <Pagination page={query.data.page} totalPages={query.data.totalPages} totalCount={query.data.totalCount} onPageChange={list.setPage} />
         </>
       )}

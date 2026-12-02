@@ -1,6 +1,7 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
+import { asPhone } from '@/test/phone'
 import { adminUser, renderApp } from '@/test/render'
 import { server } from '@/test/server'
 import type { MaintenanceReminder } from '@/types/workOrders'
@@ -31,6 +32,24 @@ describe('maintenance reminders', () => {
       'Olá, Maria! Aqui é da Oficina do João. Pelo histórico do seu Fiat Argo (placa ABC1D23), está na hora de: Troca de óleo. Quer agendar um horário?',
     )
     expect(link).toHaveAttribute('target', '_blank')
+  })
+})
+
+describe('maintenance reminders on a phone', () => {
+  it('shows a card per reminder with the WhatsApp shortcut beside it', async () => {
+    asPhone()
+    server.use(http.get('/api/maintenance/reminders', () => HttpResponse.json([reminder])))
+    renderApp('/revisoes', adminUser)
+
+    const list = await screen.findByRole('list', { name: 'Revisões' })
+    const card = within(list).getByRole('link', { name: /ABC1D23/ })
+    expect(card).toHaveTextContent('Troca de óleo')
+    expect(card).toHaveTextContent('Fiat Argo · Maria Oliveira')
+    expect(card).toHaveAttribute('href', '/veiculos/v1')
+
+    const whatsApp = within(list).getByRole('link', { name: 'Lembrar Maria Oliveira pelo WhatsApp' })
+    expect(whatsApp.getAttribute('href')).toMatch(/^https:\/\/wa\.me\/5511987654321\?text=/)
+    expect(card).not.toContainElement(whatsApp)
   })
 })
 

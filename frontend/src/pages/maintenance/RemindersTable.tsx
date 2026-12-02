@@ -1,4 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
+import { CardList } from '@/components/shared/CardList'
+import { useIsPhone } from '@/hooks/useMediaQuery'
 import { AlertTriangle, Clock } from 'lucide-react'
 import { Link } from 'react-router'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/shared/PageStates'
@@ -35,6 +37,7 @@ function dueText(r: MaintenanceReminder) {
 /** Preventive maintenance due or coming soon: of one vehicle, or of the whole workshop. */
 export function RemindersTable({ vehicleId }: { vehicleId?: string }) {
   const workshop = useWorkshop()
+  const isPhone = useIsPhone()
   const query = useQuery({
     queryKey: ['maintenance-reminders', vehicleId ?? 'all'],
     queryFn: () => workOrdersService.reminders(vehicleId),
@@ -47,6 +50,33 @@ export function RemindersTable({ vehicleId }: { vehicleId?: string }) {
       <EmptyState
         title="Nenhuma revisão vencida ou próxima"
         description="Os lembretes usam o intervalo recomendado de cada serviço do catálogo e as ordens de serviço entregues."
+      />
+    )
+
+  const remind = (r: MaintenanceReminder, iconOnly = false) => (
+    <WhatsAppButton
+      size="sm"
+      iconOnly={iconOnly}
+      phone={r.contactPhone}
+      label={iconOnly ? `Lembrar ${r.customerName} pelo WhatsApp` : 'Lembrar cliente'}
+      message={messages.maintenanceReminder({
+        workshop: workshop.name, customer: r.customerName, brand: r.brand, model: r.model, plate: r.plate, service: r.serviceName,
+      })}
+    />
+  )
+
+  if (isPhone)
+    return (
+      <CardList
+        label="Revisões"
+        rows={query.data.map((r) => ({
+          id: `${r.vehicleId}-${r.serviceOfferingId}`,
+          to: vehicleId ? undefined : `/veiculos/${r.vehicleId}`,
+          title: vehicleId ? r.serviceName : <span className="font-mono">{formatPlate(r.plate)}</span>,
+          details: vehicleId ? [dueText(r)] : [r.serviceName, `${r.brand} ${r.model} · ${r.customerName}`, dueText(r)],
+          badge: <ReminderBadge reminder={r} />,
+          actions: r.contactPhone ? remind(r, true) : undefined,
+        }))}
       />
     )
 
@@ -79,14 +109,7 @@ export function RemindersTable({ vehicleId }: { vehicleId?: string }) {
               </TableCell>
               <TableCell className="hidden sm:table-cell">{dueText(r)}</TableCell>
               <TableCell className="text-right">
-                <WhatsAppButton
-                  size="sm"
-                  phone={r.contactPhone}
-                  label="Lembrar cliente"
-                  message={messages.maintenanceReminder({
-                    workshop: workshop.name, customer: r.customerName, brand: r.brand, model: r.model, plate: r.plate, service: r.serviceName,
-                  })}
-                />
+                {remind(r)}
               </TableCell>
             </TableRow>
           ))}

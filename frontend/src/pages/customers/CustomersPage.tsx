@@ -62,7 +62,17 @@ export function CustomersPage() {
       {query.data && query.data.totalCount > 0 && (
         <>
           {isPhone ? (
-            <CardList label="Clientes" rows={query.data.items.map((c) => ({ id: c.id, to: `/clientes/${c.id}`, title: c.name, aside: `${c.vehicleCount} ${c.vehicleCount === 1 ? 'veículo' : 'veículos'}`, details: [formatPhone(c.phone), c.documentMasked], badge: <Badge variant="outline" className="text-[10px]">{personTypeLabels[c.type]}</Badge> }))} />
+            <CardList
+              label="Clientes"
+              rows={query.data.items.map((c) => ({
+                id: c.id,
+                to: `/clientes/${c.id}`,
+                title: c.name,
+                aside: `${c.vehicleCount} ${c.vehicleCount === 1 ? 'veículo' : 'veículos'}`,
+                details: [formatPhone(c.phone), c.documentMasked],
+                badge: <Badge variant="outline" className="text-[10px]">{personTypeLabels[c.type]}</Badge>,
+              }))}
+            />
           ) : (
           <div className="rounded-lg border bg-card">
             <Table>

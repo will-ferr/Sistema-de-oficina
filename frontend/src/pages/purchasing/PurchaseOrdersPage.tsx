@@ -48,7 +48,17 @@ export function PurchaseOrdersPage() {
       {query.data && query.data.totalCount > 0 && (
         <>
           {isPhone ? (
-            <CardList label="Pedidos de compra" rows={query.data.items.map((o) => ({ id: o.id, to: `/compras/${o.id}`, title: <span className="font-mono">{formatPurchaseNumber(o.number)}</span>, aside: formatCurrency(o.total), details: [`${o.supplierName} · ${o.itemCount} ${o.itemCount === 1 ? 'produto' : 'produtos'}`, o.expectedAt ? `Previsão ${formatDate(o.expectedAt)}` : null], badge: <Badge variant={o.status === 'Canceled' ? 'outline' : 'secondary'}>{purchaseStatusLabels[o.status]}</Badge> }))} />
+            <CardList
+              label="Pedidos de compra"
+              rows={query.data.items.map((o) => ({
+                id: o.id,
+                to: `/compras/${o.id}`,
+                title: <span className="font-mono">{formatPurchaseNumber(o.number)}</span>,
+                aside: formatCurrency(o.total),
+                details: [`${o.supplierName} · ${o.itemCount} ${o.itemCount === 1 ? 'produto' : 'produtos'}`, o.expectedAt ? `Previsão ${formatDate(o.expectedAt)}` : null],
+                badge: <Badge variant={o.status === 'Canceled' ? 'outline' : 'secondary'}>{purchaseStatusLabels[o.status]}</Badge>,
+              }))}
+            />
           ) : (
           <div className="rounded-lg border bg-card">
             <Table>

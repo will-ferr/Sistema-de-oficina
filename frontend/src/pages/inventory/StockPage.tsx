@@ -94,7 +94,18 @@ export function StockPage() {
           {query.data && query.data.totalCount > 0 && (
             <>
               {isPhone ? (
-                <CardList label="Produtos" rows={query.data.items.map((p) => ({ id: p.id, to: `/estoque/${p.id}`, title: p.name, aside: `${formatNumber(p.quantityOnHand)} ${p.unit}`, details: [`${p.sku}${p.brand ? ` · ${p.brand}` : ''}`, `Venda ${formatCurrency(p.salePrice)}`], badge: <StockLevelBadge product={p} />, muted: !p.isActive }))} />
+                <CardList
+                  label="Produtos"
+                  rows={query.data.items.map((p) => ({
+                    id: p.id,
+                    to: `/estoque/${p.id}`,
+                    title: p.name,
+                    aside: `${formatNumber(p.quantityOnHand)} ${p.unit}`,
+                    details: [`${p.sku}${p.brand ? ` · ${p.brand}` : ''}`, `Venda ${formatCurrency(p.salePrice)}`],
+                    badge: <StockLevelBadge product={p} />,
+                    muted: !p.isActive,
+                  }))}
+                />
               ) : (
               <div className="rounded-lg border bg-card">
                 <Table>
