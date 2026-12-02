@@ -81,7 +81,7 @@ export function NewWorkOrderPage() {
     <>
       <PageHeader title="Nova ordem de serviço" description="Registre a entrada do veículo. Serviços e peças são adicionados em seguida." />
       {unsaved.dialog}
-      <form className="grid gap-5" onSubmit={form.handleSubmit((v) => mutation.mutate(v))} noValidate>
+      <form className="grid max-w-4xl gap-5" onSubmit={form.handleSubmit((v) => mutation.mutate(v))} noValidate>
         <FormSection title="Cliente e veículo">
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField label="Cliente" htmlFor="customer" error={errors.customer?.message} required>

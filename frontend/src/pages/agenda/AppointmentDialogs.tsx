@@ -31,10 +31,15 @@ function useInvalidateAgenda() {
 export function AppointmentFormDialog({
   appointment,
   initialDay,
+  initialTime = '08:00',
+  initialMechanicId = '',
   onClose,
 }: {
   appointment: Appointment | null
   initialDay: string
+  /** Slot clicked on the agenda grid. */
+  initialTime?: string
+  initialMechanicId?: string
   onClose: () => void
 }) {
   const invalidate = useInvalidateAgenda()
@@ -42,9 +47,9 @@ export function AppointmentFormDialog({
     appointment ? { id: appointment.customerId, name: appointment.customerName } : null,
   )
   const [vehicleId, setVehicleId] = useState(appointment?.vehicleId ?? '')
-  const [mechanicId, setMechanicId] = useState(appointment?.mechanicId ?? '')
+  const [mechanicId, setMechanicId] = useState(appointment?.mechanicId ?? initialMechanicId)
   const [date, setDate] = useState(appointment ? localDay(appointment.startsAt) : initialDay)
-  const [time, setTime] = useState(appointment ? localTime(appointment.startsAt) : '08:00')
+  const [time, setTime] = useState(appointment ? localTime(appointment.startsAt) : initialTime)
   const [duration, setDuration] = useState(appointment?.durationMinutes ?? 60)
   const [description, setDescription] = useState(appointment?.description ?? '')
 

@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { SortableHead } from '@/components/shared/SortableHead'
 import { CardList } from '@/components/shared/CardList'
 import { useIsPhone } from '@/hooks/useMediaQuery'
 import { Plus } from 'lucide-react'
@@ -9,7 +10,7 @@ import { NativeSelect } from '@/components/shared/NativeSelect'
 import { EmptyState, ErrorState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableHeader, TableRow } from '@/components/ui/table'
 import { useAuth } from '@/contexts/useAuth'
 import { useListState } from '@/hooks/useListState'
 import { vehiclesService } from '@/services/registry'
@@ -24,6 +25,7 @@ export function VehiclesPage() {
   const navigate = useNavigate()
   const [creating, setCreating] = useState(false)
   const list = useListState({ type: '' })
+  const sorting = { sort: list.sort, setSort: list.setSort, defaultSort: 'plate' }
   const query = useQuery({
     queryKey: ['vehicles', list.params],
     queryFn: () => vehiclesService.list(list.params),
@@ -37,7 +39,7 @@ export function VehiclesPage() {
         description="Carros e motos atendidos, com o histórico de manutenção de cada um."
         actions={
           can(Permissions.vehiclesManage) && (
-            <Button onClick={() => setCreating(true)}>
+            <Button aria-keyshortcuts="n" onClick={() => setCreating(true)}>
               <Plus aria-hidden /> Novo veículo
             </Button>
           )
@@ -77,10 +79,18 @@ export function VehiclesPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Placa</TableHead>
-                    <TableHead>Veículo</TableHead>
-                    <TableHead className="hidden md:table-cell">Cliente</TableHead>
-                    <TableHead className="hidden text-right sm:table-cell">Quilometragem</TableHead>
+                    <SortableHead column="plate" state={sorting}>
+                      Placa
+                    </SortableHead>
+                    <SortableHead column="model" state={sorting}>
+                      Veículo
+                    </SortableHead>
+                    <SortableHead column="customer" state={sorting} className="hidden md:table-cell">
+                      Cliente
+                    </SortableHead>
+                    <SortableHead column="mileage" state={sorting} className="hidden text-right sm:table-cell" descendingFirst>
+                      Quilometragem
+                    </SortableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

@@ -110,6 +110,13 @@ public sealed class FinanceService(
             return movement;
         }, ct);
 
+    private static readonly SortColumns<FinancialTransaction> Sorts = new("dueDate",
+        ("dueDate", t => t.DueDate),
+        ("description", t => t.Description),
+        ("amount", t => t.Amount),
+        ("remaining", t => t.Amount - t.PaidAmount),
+        ("status", t => t.Status));
+
     public Task<PagedResult<TransactionListItem>> ListAsync(TransactionQuery q, CancellationToken ct)
     {
         var today = Today;
@@ -127,7 +134,7 @@ public sealed class FinanceService(
                                      || (t.Customer != null && EF.Functions.ILike(t.Customer.Name, like))
                                      || (t.Supplier != null && EF.Functions.ILike(t.Supplier.Name, like)));
 
-        return Project(query.OrderBy(t => t.DueDate).ThenBy(t => t.Id)).ToPagedAsync(q, ct);
+        return Project(Sorts.Apply(query, q.Sort).ThenBy(t => t.Id)).ToPagedAsync(q, ct);
     }
 
     public async Task<TransactionDetails> GetAsync(Guid id, CancellationToken ct)

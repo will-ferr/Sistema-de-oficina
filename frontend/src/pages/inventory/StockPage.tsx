@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { SortableHead } from '@/components/shared/SortableHead'
 import { CardList } from '@/components/shared/CardList'
 import { useIsPhone } from '@/hooks/useMediaQuery'
 import { AlertTriangle, Plus } from 'lucide-react'
@@ -9,7 +10,7 @@ import { NativeSelect } from '@/components/shared/NativeSelect'
 import { EmptyState, ErrorState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAuth } from '@/contexts/useAuth'
 import { useListState, useTabParam } from '@/hooks/useListState'
@@ -34,6 +35,7 @@ export function StockPage() {
   const navigate = useNavigate()
   const [creating, setCreating] = useState(false)
   const list = useListState({ categoryId: '', lowStock: '' })
+  const sorting = { sort: list.sort, setSort: list.setSort, defaultSort: 'name' }
   const [tab, setTab] = useTabParam('produtos')
   const categories = useQuery({ queryKey: ['categories', 'Product'], queryFn: () => categoriesService.list('Product') })
   const query = useQuery({
@@ -54,7 +56,7 @@ export function StockPage() {
         description="Peças e produtos, saldos e movimentações."
         actions={
           can(Permissions.stockManage) && (
-            <Button onClick={() => setCreating(true)}>
+            <Button aria-keyshortcuts="n" onClick={() => setCreating(true)}>
               <Plus aria-hidden /> Novo produto
             </Button>
           )
@@ -132,12 +134,24 @@ export function StockPage() {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Produto</TableHead>
-                        <TableHead className="hidden md:table-cell">Categoria</TableHead>
-                        <TableHead className="text-right">Saldo</TableHead>
-                        <TableHead className="hidden text-right sm:table-cell">Mínimo</TableHead>
-                        <TableHead className="hidden text-right lg:table-cell">Custo</TableHead>
-                        <TableHead className="hidden text-right sm:table-cell">Venda</TableHead>
+                        <SortableHead column="name" state={sorting}>
+                          Produto
+                        </SortableHead>
+                        <SortableHead column="category" state={sorting} className="hidden md:table-cell">
+                          Categoria
+                        </SortableHead>
+                        <SortableHead column="quantity" state={sorting} className="text-right">
+                          Saldo
+                        </SortableHead>
+                        <SortableHead column="minimum" state={sorting} className="hidden text-right sm:table-cell">
+                          Mínimo
+                        </SortableHead>
+                        <SortableHead column="cost" state={sorting} className="hidden text-right lg:table-cell" descendingFirst>
+                          Custo
+                        </SortableHead>
+                        <SortableHead column="price" state={sorting} className="hidden text-right sm:table-cell" descendingFirst>
+                          Venda
+                        </SortableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>

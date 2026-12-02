@@ -18,6 +18,15 @@ public sealed class WorkOrderService(IAppDbContext db, StockService stock, ICurr
 {
     private WorkOrderActor Actor => new(currentUser.UserId, currentUser.Name, clock.GetUtcNow());
 
+    private static readonly SortColumns<WorkOrder> Sorts = new("-number",
+        ("number", o => o.Number),
+        ("customer", o => o.Customer!.Name),
+        ("vehicle", o => o.Vehicle!.Plate),
+        ("status", o => o.Status),
+        ("createdAt", o => o.CreatedAt),
+        ("expectedDeliveryAt", o => o.ExpectedDeliveryAt),
+        ("total", o => o.Total));
+
     public Task<PagedResult<WorkOrderListItem>> ListAsync(WorkOrderQuery query, CancellationToken ct)
     {
         var orders = db.WorkOrders.AsNoTracking().IgnoreQueryFilters();
@@ -36,8 +45,7 @@ public sealed class WorkOrderService(IAppDbContext db, StockService stock, ICurr
                 || (hasNumber && o.Number == number));
         }
 
-        return orders
-            .OrderByDescending(o => o.Number)
+        return Sorts.Apply(orders, query.Sort)
             .Select(o => new WorkOrderListItem(o.Id, o.Number, o.Status, o.CustomerId, o.Customer!.Name, o.VehicleId,
                 o.Vehicle!.Plate, o.Vehicle.Brand, o.Vehicle.Model, o.Total, o.ExpectedDeliveryAt, o.CreatedAt))
             .ToPagedAsync(query, ct);

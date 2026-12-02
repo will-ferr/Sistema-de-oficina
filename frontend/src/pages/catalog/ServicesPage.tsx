@@ -69,7 +69,7 @@ export function ServicesPage() {
               <Button variant="outline" onClick={() => setCategoriesOpen(true)}>
                 <Tags aria-hidden /> Categorias
               </Button>
-              <Button onClick={() => setEditing('new')}>
+              <Button aria-keyshortcuts="n" onClick={() => setEditing('new')}>
                 <Plus aria-hidden /> Novo serviço
               </Button>
             </>

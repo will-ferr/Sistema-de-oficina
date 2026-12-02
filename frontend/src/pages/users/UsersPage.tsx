@@ -26,7 +26,7 @@ export function UsersPage() {
         title="Usuários"
         description="Contas de acesso ao sistema e seus perfis."
         actions={
-          <Button onClick={() => setEditing('new')}>
+          <Button aria-keyshortcuts="n" onClick={() => setEditing('new')}>
             <Plus aria-hidden /> Novo usuário
           </Button>
         }

@@ -1,13 +1,23 @@
 import { Link, useNavigate } from 'react-router'
+import { SortableHead, type SortState } from '@/components/shared/SortableHead'
 import { CardList } from '@/components/shared/CardList'
 import { useIsPhone } from '@/hooks/useMediaQuery'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableHeader, TableRow } from '@/components/ui/table'
 import type { WorkOrderListItem } from '@/types/workOrders'
 import { formatCurrency, formatDate, formatPlate } from '@/utils/format'
 import { WorkOrderStatusBadge } from './WorkOrderStatusBadge'
 import { formatOrderNumber } from '@/pages/work-orders/workOrderLabels'
 
-export function WorkOrdersTable({ orders, hideCustomer }: { orders: WorkOrderListItem[]; hideCustomer?: boolean }) {
+export function WorkOrdersTable({
+  orders,
+  hideCustomer,
+  sorting,
+}: {
+  orders: WorkOrderListItem[]
+  hideCustomer?: boolean
+  /** Sortable headers (the full list); without it the headers are plain. */
+  sorting?: SortState
+}) {
   const navigate = useNavigate()
   const isPhone = useIsPhone()
   if (isPhone) {
@@ -30,13 +40,29 @@ export function WorkOrdersTable({ orders, hideCustomer }: { orders: WorkOrderLis
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Número</TableHead>
-            {!hideCustomer && <TableHead className="hidden md:table-cell">Cliente</TableHead>}
-            <TableHead>Veículo</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead className="hidden lg:table-cell">Abertura</TableHead>
-            <TableHead className="hidden lg:table-cell">Previsão</TableHead>
-            <TableHead className="text-right">Total</TableHead>
+            <SortableHead column="number" state={sorting} descendingFirst>
+              Número
+            </SortableHead>
+            {!hideCustomer && (
+              <SortableHead column="customer" state={sorting} className="hidden md:table-cell">
+                Cliente
+              </SortableHead>
+            )}
+            <SortableHead column="vehicle" state={sorting}>
+              Veículo
+            </SortableHead>
+            <SortableHead column="status" state={sorting}>
+              Status
+            </SortableHead>
+            <SortableHead column="createdAt" state={sorting} className="hidden lg:table-cell" descendingFirst>
+              Abertura
+            </SortableHead>
+            <SortableHead column="expectedDeliveryAt" state={sorting} className="hidden lg:table-cell">
+              Previsão
+            </SortableHead>
+            <SortableHead column="total" state={sorting} className="text-right" descendingFirst>
+              Total
+            </SortableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

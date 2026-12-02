@@ -241,6 +241,14 @@ public sealed class StockService(IAppDbContext db, ICurrentUser currentUser, Tim
 
 public sealed class ProductService(IAppDbContext db, StockService stock)
 {
+    private static readonly SortColumns<Product> Sorts = new("name",
+        ("name", p => p.Name),
+        ("category", p => p.Category!.Name),
+        ("quantity", p => p.QuantityOnHand),
+        ("minimum", p => p.MinimumStock),
+        ("cost", p => p.CostPrice),
+        ("price", p => p.SalePrice));
+
     public Task<PagedResult<ProductDto>> ListAsync(ProductQuery query, CancellationToken ct)
     {
         var products = db.Products.AsNoTracking();
@@ -251,7 +259,7 @@ public sealed class ProductService(IAppDbContext db, StockService stock)
             products = products.Where(p => EF.Functions.ILike(p.Name, like) || EF.Functions.ILike(p.Sku, like)
                                            || (p.Brand != null && EF.Functions.ILike(p.Brand, like)));
 
-        return products.OrderBy(p => p.Name)
+        return Sorts.Apply(products, query.Sort)
             .Select(p => new ProductDto(p.Id, p.Sku, p.Name, p.Description, p.CategoryId, p.Category!.Name, p.Brand, p.SupplierId,
                 p.Supplier != null ? p.Supplier.Name : null, p.Unit, p.QuantityOnHand, p.MinimumStock, p.CostPrice, p.SalePrice,
                 p.IsActive, p.QuantityOnHand <= p.MinimumStock))

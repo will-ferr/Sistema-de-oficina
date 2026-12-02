@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { SortableHead } from '@/components/shared/SortableHead'
 import { CardList } from '@/components/shared/CardList'
 import { useIsPhone } from '@/hooks/useMediaQuery'
 import { Plus } from 'lucide-react'
@@ -8,7 +9,7 @@ import { NativeSelect } from '@/components/shared/NativeSelect'
 import { EmptyState, ErrorState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableHeader, TableRow } from '@/components/ui/table'
 import { useAuth } from '@/contexts/useAuth'
 import { useListState } from '@/hooks/useListState'
 import { formatPurchaseNumber, purchaseOrdersService, purchaseStatusLabels } from '@/services/purchaseOrders'
@@ -20,6 +21,7 @@ export function PurchaseOrdersPage() {
   const { can } = useAuth()
   const navigate = useNavigate()
   const list = useListState({ status: '' })
+  const sorting = { sort: list.sort, setSort: list.setSort, defaultSort: '-number' }
   const query = useQuery({
     queryKey: ['purchase-orders', list.params],
     queryFn: () => purchaseOrdersService.list(list.params),
@@ -33,7 +35,7 @@ export function PurchaseOrdersPage() {
         description="Pedidos aos fornecedores. O recebimento dá entrada no estoque e pode gerar a conta a pagar."
         actions={
           can(Permissions.stockManage) && (
-            <Button render={<Link to="/compras/novo" />}>
+            <Button aria-keyshortcuts="n" render={<Link to="/compras/novo" />}>
               <Plus aria-hidden /> Novo pedido
             </Button>
           )
@@ -77,11 +79,21 @@ export function PurchaseOrdersPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Número</TableHead>
-                    <TableHead>Fornecedor</TableHead>
-                    <TableHead>Situação</TableHead>
-                    <TableHead className="hidden md:table-cell">Previsão</TableHead>
-                    <TableHead className="text-right">Total</TableHead>
+                    <SortableHead column="number" state={sorting} descendingFirst>
+                      Número
+                    </SortableHead>
+                    <SortableHead column="supplier" state={sorting}>
+                      Fornecedor
+                    </SortableHead>
+                    <SortableHead column="status" state={sorting}>
+                      Situação
+                    </SortableHead>
+                    <SortableHead column="expectedAt" state={sorting} className="hidden md:table-cell">
+                      Previsão
+                    </SortableHead>
+                    <SortableHead column="total" state={sorting} className="text-right" descendingFirst>
+                      Total
+                    </SortableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

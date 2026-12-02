@@ -11,7 +11,7 @@ export function useDebouncedValue<T>(value: T, delay = 300) {
 }
 
 /**
- * State of a paginated, searchable list, kept in the URL (?busca=...&pagina=2&status=...):
+ * State of a paginated, searchable, sortable list, kept in the URL (?busca=...&pagina=2&ordem=-total&status=...):
  * the back button restores the list as it was, a reload keeps it and the link can be shared.
  * Lists that share a page (tabs) pass a `prefix` so their parameters do not collide.
  * Changing the search or a filter goes back to page 1.
@@ -24,6 +24,7 @@ export function useListState<F extends Record<string, string>>(defaults: F = {} 
   const [search, setSearchValue] = useState(urlSearch)
   const debouncedSearch = useDebouncedValue(search)
   const page = Math.max(1, Number(params.get(key('pagina'))) || 1)
+  const sort = params.get(key('ordem')) ?? ''
   const filters = Object.fromEntries(Object.entries(defaults).map(([name, fallback]) => [name, params.get(key(name)) ?? fallback])) as F
 
   /** Values equal to the default are left out of the URL, so a clean list has a clean address. */
@@ -32,7 +33,8 @@ export function useListState<F extends Record<string, string>>(defaults: F = {} 
       (current) => {
         const next = new URLSearchParams(current)
         for (const [name, value] of Object.entries(changes)) {
-          const isDefault = name === 'pagina' ? Number(value) === 1 : name === 'busca' ? value === '' : value === defaults[name]
+          const isDefault =
+            name === 'pagina' ? Number(value) === 1 : name === 'busca' || name === 'ordem' ? value === '' : value === defaults[name]
           if (isDefault) next.delete(key(name))
           else next.set(key(name), String(value))
         }
@@ -58,11 +60,14 @@ export function useListState<F extends Record<string, string>>(defaults: F = {} 
     setSearch: setSearchValue,
     page,
     setPage: (value: number) => write({ pagina: value }, false),
+    /** Column sent to the API ("total", "-total" for descending); empty means the list's default order. */
+    sort,
+    setSort: (value: string) => write({ ordem: value, pagina: 1 }, false),
     filters,
     setFilter: <K extends keyof F & string>(name: K, value: F[K]) => write({ [name]: value, pagina: 1 }, false),
     /** Several filters at once (separate calls in the same event would overwrite each other). */
     setFilters: (changes: Partial<F>) => write({ ...(changes as Record<string, string>), pagina: 1 }, false),
-    params: { search: urlSearch, page, pageSize: 20, ...filters },
+    params: { search: urlSearch, page, pageSize: 20, sort, ...filters },
   }
 }
 

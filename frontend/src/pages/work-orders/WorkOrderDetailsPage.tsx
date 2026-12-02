@@ -245,7 +245,7 @@ function WorkOrderView({ order }: { order: WorkOrderDetails }) {
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle>Serviços e peças</CardTitle>
               {itemsEditable && (
-                <Button size="sm" onClick={() => setItemDialog('new')}>
+                <Button aria-keyshortcuts="n" size="sm" onClick={() => setItemDialog('new')}>
                   <Plus aria-hidden /> Adicionar item
                 </Button>
               )}

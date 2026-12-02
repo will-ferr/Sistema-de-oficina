@@ -281,3 +281,51 @@ describe('work order details on a phone', () => {
     expect(await within(bar).findByRole('button', { name: 'Concluir' })).toBeInTheDocument()
   })
 })
+
+describe('work order list sorting', () => {
+  it('sorts on the server by the clicked column and inverts on the second click', async () => {
+    const sorts: (string | null)[] = []
+    server.use(
+      http.get('/api/work-orders', ({ request }) => {
+        const params = new URL(request.url).searchParams
+        if (params.get('pageSize') === '1') return undefined
+        sorts.push(params.get('sort'))
+        return HttpResponse.json({
+          items: [
+            {
+              id: 'o1',
+              number: 42,
+              status: 'InProgress',
+              customerId: 'c1',
+              customerName: 'Maria Oliveira',
+              vehicleId: 'v1',
+              vehiclePlate: 'ABC1D23',
+              vehicleBrand: 'Fiat',
+              vehicleModel: 'Uno',
+              total: 300,
+              createdAt: '2026-11-17T12:00:00Z',
+              expectedDeliveryAt: null,
+            },
+          ],
+          page: 1,
+          pageSize: 20,
+          totalCount: 1,
+          totalPages: 1,
+        })
+      }),
+    )
+    renderApp('/ordens-servico', adminUser)
+
+    const number = await screen.findByRole('columnheader', { name: /Número/ })
+    expect(number).toHaveAttribute('aria-sort', 'descending')
+
+    await userEvent.click(screen.getByRole('button', { name: /Total/ }))
+    await waitFor(() => expect(sorts.at(-1)).toBe('-total'))
+    expect(screen.getByRole('columnheader', { name: /Total/ })).toHaveAttribute('aria-sort', 'descending')
+    expect(screen.getByRole('columnheader', { name: /Número/ })).toHaveAttribute('aria-sort', 'none')
+
+    await userEvent.click(screen.getByRole('button', { name: /Total/ }))
+    await waitFor(() => expect(sorts.at(-1)).toBe('total'))
+    expect(screen.getByRole('columnheader', { name: /Total/ })).toHaveAttribute('aria-sort', 'ascending')
+  })
+})

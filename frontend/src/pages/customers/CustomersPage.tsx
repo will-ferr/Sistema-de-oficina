@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { SortableHead } from '@/components/shared/SortableHead'
 import { CardList } from '@/components/shared/CardList'
 import { useIsPhone } from '@/hooks/useMediaQuery'
 import { Plus } from 'lucide-react'
@@ -21,6 +22,7 @@ export function CustomersPage() {
   const { can } = useAuth()
   const navigate = useNavigate()
   const list = useListState({ type: '' })
+  const sorting = { sort: list.sort, setSort: list.setSort, defaultSort: 'name' }
   const query = useQuery({
     queryKey: ['customers', list.params],
     queryFn: () => customersService.list(list.params),
@@ -34,7 +36,7 @@ export function CustomersPage() {
         description="Pessoas físicas e jurídicas atendidas pela oficina."
         actions={
           can(Permissions.customersManage) && (
-            <Button render={<Link to="/clientes/novo" />}>
+            <Button aria-keyshortcuts="n" render={<Link to="/clientes/novo" />}>
               <Plus aria-hidden /> Novo cliente
             </Button>
           )
@@ -84,11 +86,15 @@ export function CustomersPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Nome</TableHead>
+                    <SortableHead column="name" state={sorting}>
+                      Nome
+                    </SortableHead>
                     <TableHead className="hidden md:table-cell">CPF/CNPJ</TableHead>
                     <TableHead className="hidden sm:table-cell">Telefone</TableHead>
                     <TableHead className="hidden lg:table-cell">E-mail</TableHead>
-                    <TableHead className="text-right">Veículos</TableHead>
+                    <SortableHead column="vehicles" state={sorting} className="text-right" descendingFirst>
+                      Veículos
+                    </SortableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>

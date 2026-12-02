@@ -65,6 +65,12 @@ public sealed class VehicleInputValidator : AbstractValidator<VehicleInput>
 
 public sealed class VehicleService(IAppDbContext db)
 {
+    private static readonly SortColumns<Vehicle> Sorts = new("plate",
+        ("plate", v => v.Plate),
+        ("model", v => v.Brand + " " + v.Model),
+        ("customer", v => v.Customer!.Name),
+        ("mileage", v => v.CurrentMileage));
+
     public Task<PagedResult<VehicleListItem>> ListAsync(VehicleQuery query, CancellationToken ct)
     {
         var vehicles = db.Vehicles.AsNoTracking();
@@ -79,8 +85,7 @@ public sealed class VehicleService(IAppDbContext db)
                 || (plate.Length >= 3 && v.Plate.Contains(plate)));
         }
 
-        return vehicles
-            .OrderBy(v => v.Plate)
+        return Sorts.Apply(vehicles, query.Sort)
             .Select(v => new VehicleListItem(v.Id, v.Type, v.Brand, v.Model, v.ModelYear, v.Plate, v.Color,
                 v.CurrentMileage, v.CustomerId, v.Customer!.Name))
             .ToPagedAsync(query, ct);

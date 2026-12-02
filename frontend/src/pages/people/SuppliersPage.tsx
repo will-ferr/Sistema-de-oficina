@@ -60,7 +60,7 @@ export function SuppliersPage() {
         description="Fornecedores de peças e produtos."
         actions={
           canManage && (
-            <Button onClick={() => setEditing('new')}>
+            <Button aria-keyshortcuts="n" onClick={() => setEditing('new')}>
               <Plus aria-hidden /> Novo fornecedor
             </Button>
           )

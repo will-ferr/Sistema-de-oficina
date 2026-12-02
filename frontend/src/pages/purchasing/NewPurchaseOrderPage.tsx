@@ -105,7 +105,7 @@ export function NewPurchaseOrderPage() {
     <>
       <PageHeader title="Novo pedido de compra" />
       {unsaved.dialog}
-      <div className="grid gap-5">
+      <div className="grid max-w-5xl gap-5">
         <FormSection title="Fornecedor">
           <div className="grid gap-4 sm:grid-cols-3">
             <FormField label="Fornecedor" htmlFor="supplier" required className="sm:col-span-2">

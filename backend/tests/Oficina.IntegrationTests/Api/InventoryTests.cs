@@ -25,6 +25,28 @@ public class InventoryTests(OficinaApiFactory factory)
             .ReadAsync<PagedResult<StockMovementDto>>()).Items.ToList();
 
     [Fact]
+    public async Task Lists_sort_by_the_requested_column_and_ignore_unknown_ones()
+    {
+        var admin = await factory.CreateAdminClientAsync();
+        var category = (await (await admin.GetAsync("/api/categories?kind=Product")).ReadAsync<List<CategoryDto>>()).First();
+        var tag = Guid.NewGuid().ToString("N")[..8];
+        foreach (var (name, price) in new[] { ("B", 30m), ("A", 50m), ("C", 10m) })
+        {
+            var input = new ProductInput($"S{tag}{name}", $"Ordem {tag} {name}", null, category.Id, null, null, "UN", 5m, price, 0m, true, 1m);
+            (await admin.PostJsonAsync("/api/products", input)).EnsureSuccessStatusCode();
+        }
+
+        async Task<string> Order(string sort) =>
+            string.Join("", (await (await admin.GetAsync($"/api/products?search={tag}&sort={sort}")).ReadAsync<PagedResult<ProductDto>>())
+                .Items.Select(p => p.Name[^1]));
+
+        (await Order("-price")).ShouldBe("ABC");
+        (await Order("price")).ShouldBe("CBA");
+        (await Order("-name")).ShouldBe("CBA");
+        (await Order("Name;DROP")).ShouldBe("ABC");
+    }
+
+    [Fact]
     public async Task Initial_quantity_generates_the_first_movement()
     {
         var admin = await factory.CreateAdminClientAsync();

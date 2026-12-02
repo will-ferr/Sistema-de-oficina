@@ -28,7 +28,7 @@ export function WorkOrdersPage() {
         description="Acompanhe cada veículo da entrada à entrega."
         actions={
           can(Permissions.workOrdersManage) && (
-            <Button render={<Link to="/ordens-servico/nova" />}>
+            <Button aria-keyshortcuts="n" render={<Link to="/ordens-servico/nova" />}>
               <Plus aria-hidden /> Nova OS
             </Button>
           )
@@ -58,7 +58,7 @@ export function WorkOrdersPage() {
       {query.data?.totalCount === 0 && <EmptyState title="Nenhuma ordem de serviço encontrada" />}
       {query.data && query.data.totalCount > 0 && (
         <>
-          <WorkOrdersTable orders={query.data.items} />
+          <WorkOrdersTable orders={query.data.items} sorting={{ sort: list.sort, setSort: list.setSort, defaultSort: '-number' }} />
           <Pagination
             page={query.data.page}
             totalPages={query.data.totalPages}

@@ -96,6 +96,13 @@ public sealed class PurchaseOrderService(
             Math.Max(decimal.Ceiling(p.MinimumStock * 2 - p.QuantityOnHand), 1), p.CostPrice)).ToList();
     }
 
+    private static readonly SortColumns<PurchaseOrder> Sorts = new("-number",
+        ("number", o => o.Number),
+        ("supplier", o => o.Supplier!.Name),
+        ("status", o => o.Status),
+        ("expectedAt", o => o.ExpectedAt),
+        ("total", o => o.Items.Sum(i => Math.Round(i.Quantity * i.UnitCost, 2))));
+
     public Task<PagedResult<PurchaseOrderListItem>> ListAsync(PurchaseOrderQuery query, CancellationToken ct)
     {
         var orders = db.PurchaseOrders.AsNoTracking().IgnoreQueryFilters();
@@ -106,7 +113,7 @@ public sealed class PurchaseOrderService(
             orders = orders.Where(o => EF.Functions.ILike(o.Supplier!.Name, like) || (hasNumber && o.Number == number));
         }
 
-        return orders.OrderByDescending(o => o.Number)
+        return Sorts.Apply(orders, query.Sort)
             .Select(o => new PurchaseOrderListItem(o.Id, o.Number, o.Status, o.SupplierId, o.Supplier!.Name, o.Items.Count,
                 o.Items.Sum(i => Math.Round(i.Quantity * i.UnitCost, 2)), o.ExpectedAt, o.CreatedAt))
             .ToPagedAsync(query, ct);

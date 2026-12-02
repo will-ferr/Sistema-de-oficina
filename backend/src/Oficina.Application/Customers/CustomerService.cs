@@ -79,6 +79,11 @@ public sealed class CustomerInputValidator : AbstractValidator<CustomerInput>
 
 public sealed class CustomerService(IAppDbContext db, ICurrentUser currentUser)
 {
+    private static readonly SortColumns<Customer> Sorts = new("name",
+        ("name", c => c.Name),
+        ("vehicles", c => c.Vehicles.Count(v => !v.IsDeleted)),
+        ("createdAt", c => c.CreatedAt));
+
     public async Task<PagedResult<CustomerListItem>> ListAsync(CustomerQuery query, CancellationToken ct)
     {
         var customers = db.Customers.AsNoTracking();
@@ -93,8 +98,7 @@ public sealed class CustomerService(IAppDbContext db, ICurrentUser currentUser)
                 || (digits.Length >= 3 && (c.Document.Contains(digits) || c.Phone.Contains(digits))));
         }
 
-        var page = await customers
-            .OrderBy(c => c.Name)
+        var page = await Sorts.Apply(customers, query.Sort)
             .Select(c => new
             {
                 c.Id, c.Type, c.Name, c.TradeName, c.Document, c.Phone, c.Email,

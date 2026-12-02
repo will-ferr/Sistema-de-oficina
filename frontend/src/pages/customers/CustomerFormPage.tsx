@@ -159,7 +159,7 @@ function CustomerForm({ customer }: { customer?: CustomerDetails }) {
     <>
       <PageHeader title={customer ? 'Editar cliente' : 'Novo cliente'} description={customer?.name} />
       {unsaved.dialog}
-      <form className="grid gap-5" onSubmit={form.handleSubmit((v) => mutation.mutate(v))} noValidate>
+      <form className="grid max-w-4xl gap-5" onSubmit={form.handleSubmit((v) => mutation.mutate(v))} noValidate>
         <FormSection title="Identificação">
           <div className="grid gap-4 sm:grid-cols-3">
             <FormField label="Tipo" htmlFor="type" required>
@@ -171,13 +171,7 @@ function CustomerForm({ customer }: { customer?: CustomerDetails }) {
                 ))}
               </NativeSelect>
             </FormField>
-            <FormField
-              label={type === 'Individual' ? 'CPF' : 'CNPJ'}
-              htmlFor="document"
-              error={errors.document?.message}
-              required
-              className="sm:col-span-2"
-            >
+            <FormField label={type === 'Individual' ? 'CPF' : 'CNPJ'} htmlFor="document" error={errors.document?.message} required>
               <Input
                 inputMode="numeric"
                 placeholder={type === 'Individual' ? '000.000.000-00' : '00.000.000/0000-00'}

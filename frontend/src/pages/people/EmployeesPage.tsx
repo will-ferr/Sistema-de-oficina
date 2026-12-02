@@ -62,7 +62,7 @@ export function EmployeesPage() {
         description="Equipe da oficina. Mecânicos ativos podem ser vinculados às ordens de serviço."
         actions={
           canManage && (
-            <Button onClick={() => setEditing('new')}>
+            <Button aria-keyshortcuts="n" onClick={() => setEditing('new')}>
               <Plus aria-hidden /> Novo funcionário
             </Button>
           )

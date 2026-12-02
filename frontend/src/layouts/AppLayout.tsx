@@ -4,6 +4,8 @@ import { NavLink, Outlet, useLocation } from 'react-router'
 import { ChangePasswordDialog } from '@/components/shared/ChangePasswordDialog'
 import { CommandPalette } from '@/components/shared/CommandPalette'
 import { useCommandPalette } from '@/hooks/useCommandPalette'
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts'
+import { ShortcutsDialog } from '@/components/shared/ShortcutsDialog'
 import { PageSkeleton } from '@/components/shared/PageStates'
 import { RouteErrorBoundary } from '@/components/shared/RouteErrorBoundary'
 import { Button } from '@/components/ui/button'
@@ -13,12 +15,14 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { useAuth } from '@/contexts/useAuth'
-import { useTheme, type ThemePreference } from '@/hooks/useTheme'
+import { useIsDark, useTheme, type ThemePreference } from '@/hooks/useTheme'
 import { cn } from '@/lib/utils'
 import { RoleLabels } from '@/utils/permissions'
 import { visibleNavigation } from './navigation'
@@ -121,6 +125,9 @@ export function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
   const palette = useCommandPalette()
+  const { can } = useAuth()
+  const canOpen = (to: string) => visibleNavigation(can).some((group) => group.items.some((item) => item.to === to))
+  const shortcuts = useKeyboardShortcuts(canOpen)
 
   return (
     <div className="flex min-h-svh bg-background">
@@ -170,6 +177,7 @@ export function AppLayout() {
         </main>
       </div>
       <CommandPalette open={palette.open} onOpenChange={palette.setOpen} />
+      <ShortcutsDialog open={shortcuts.helpOpen} onOpenChange={shortcuts.setHelpOpen} allowed={canOpen} />
     </div>
   )
 }
@@ -182,18 +190,27 @@ const themes: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
 
 function ThemeToggle() {
   const { preference, setPreference } = useTheme()
+  const dark = useIsDark()
   const current = themes.find((t) => t.value === preference)!
+  // The button shows the theme in use (sun or moon), even when it follows the system.
+  const Icon = dark ? Moon : Sun
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={`${current.label} (alterar tema)`} />}>
-        <current.icon />
+      <DropdownMenuTrigger
+        render={
+          <Button variant="ghost" size="icon" aria-label={`Alterar tema (atual: ${current.label.toLowerCase()})`} title="Alterar tema" />
+        }
+      >
+        <Icon />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {themes.map((t) => (
-          <DropdownMenuItem key={t.value} onClick={() => setPreference(t.value)} aria-checked={t.value === preference}>
-            <t.icon aria-hidden /> {t.label}
-          </DropdownMenuItem>
-        ))}
+      <DropdownMenuContent align="end" className="w-48">
+        <DropdownMenuRadioGroup value={preference} onValueChange={(value) => setPreference(value as ThemePreference)}>
+          {themes.map((t) => (
+            <DropdownMenuRadioItem key={t.value} value={t.value}>
+              <t.icon aria-hidden /> {t.label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   )

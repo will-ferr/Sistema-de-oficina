@@ -2,12 +2,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Oficina.Application.Common;
 
-/// <summary>Query string of list endpoints: ?search=...&amp;page=1&amp;pageSize=20.</summary>
+/// <summary>Query string of list endpoints: ?search=...&amp;page=1&amp;pageSize=20&amp;sort=-total.</summary>
 public record PageQuery
 {
     public string? Search { get; init; }
     public int Page { get; init; } = 1;
     public int PageSize { get; init; } = 20;
+
+    /// <summary>Column to order by, "-" in front for descending (e.g. -total). Each list declares the accepted names.</summary>
+    public string? Sort { get; init; }
 
     public int SafePage => Math.Max(Page, 1);
     public int SafePageSize => Math.Clamp(PageSize, 1, 100);

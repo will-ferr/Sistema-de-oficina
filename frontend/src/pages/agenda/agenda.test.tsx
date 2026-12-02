@@ -65,6 +65,62 @@ describe('agenda', () => {
   })
 })
 
+describe('agenda grid', () => {
+  it('shows one column per mechanic in the day view, with unassigned jobs apart', async () => {
+    const day = addDays(monday, 2)
+    const unassigned = {
+      ...appointment,
+      id: 'a2',
+      mechanicId: null,
+      mechanicName: null,
+      vehiclePlate: 'XYZ9A87',
+      startsAt: toInstant(day, '14:00'),
+    }
+    server.use(
+      http.get('/api/appointments', () => HttpResponse.json([appointment, unassigned])),
+      http.get('/api/employees', () =>
+        HttpResponse.json({
+          items: [{ id: 'm2', name: 'Bruno Lima', position: 'Mecânico', specialty: null, status: 'Active' }],
+          page: 1,
+          pageSize: 100,
+          totalCount: 1,
+          totalPages: 1,
+        }),
+      ),
+    )
+    renderApp('/agenda?visao=dia', adminUser)
+    await userEvent.click(await screen.findByRole('button', { name: 'Hoje' }))
+
+    // Move to the appointment's day (today may be any weekday).
+    const today = todayIso()
+    const steps = (Date.parse(day) - Date.parse(today)) / 86_400_000
+    for (let i = 0; i < Math.abs(steps); i++)
+      await userEvent.click(screen.getByRole('button', { name: steps > 0 ? 'Próximo dia' : 'Dia anterior' }))
+
+    const carlos = await screen.findByRole('region', { name: 'Carlos Souza' })
+    expect(await within(carlos).findByRole('button', { name: /09:00 ABC1D23/ })).toBeInTheDocument()
+    expect(screen.getByText('2 h agendadas')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Bruno Lima' })).toBeInTheDocument()
+    expect(screen.getByText('Livre')).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('region', { name: 'Mecânico a definir' })).getByRole('button', { name: /14:00 XYZ9A87/ }),
+    ).toBeInTheDocument()
+  })
+
+  it('places overlapping appointments side by side', async () => {
+    const day = addDays(monday, 2)
+    const overlapping = { ...appointment, id: 'a3', vehiclePlate: 'OVR1A23', startsAt: toInstant(day, '10:00') }
+    server.use(http.get('/api/appointments', () => HttpResponse.json([appointment, overlapping])))
+    renderApp('/agenda', adminUser)
+
+    const column = await screen.findByRole('region', { name: new RegExp(`^Qua ${day.slice(8, 10)}`) })
+    const first = (await within(column).findByRole('button', { name: /09:00 ABC1D23/ })).parentElement!
+    const second = within(column).getByRole('button', { name: /10:00 OVR1A23/ }).parentElement!
+    expect(first.style.width).toBe('50%')
+    expect(second.style.left).toBe('50%')
+  })
+})
+
 describe('agenda dates', () => {
   it('starts weeks on Monday and uses Brasília time', () => {
     expect(startOfWeek('2026-11-22')).toBe('2026-11-16') // Sunday -> previous Monday

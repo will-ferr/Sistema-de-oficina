@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { SortableHead } from '@/components/shared/SortableHead'
 import { CardList } from '@/components/shared/CardList'
 import { useIsPhone } from '@/hooks/useMediaQuery'
 import { Plus } from 'lucide-react'
@@ -12,7 +13,7 @@ import { EmptyState, ErrorState, LoadingRows, PageHeader } from '@/components/sh
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { useAuth } from '@/contexts/useAuth'
 import { useListState, useTabParam } from '@/hooks/useListState'
@@ -121,11 +122,13 @@ function TransactionsTab({ type }: { type: TransactionType }) {
   const [creating, setCreating] = useState(false)
   const [selected, setSelected] = useState<string | null>(null)
   const list = useListState({ situation: 'pending' }, type === 'Receivable' ? 'receber' : 'pagar')
+  const sorting = { sort: list.sort, setSort: list.setSort, defaultSort: 'dueDate' }
   const { situation } = list.filters
   const params = {
     search: list.params.search,
     page: list.params.page,
     pageSize: list.params.pageSize,
+    sort: list.sort,
     type,
     status: ['Open', 'PartiallyPaid', 'Paid', 'Canceled'].includes(situation) ? situation : undefined,
     overdue: situation === 'overdue' ? true : undefined,
@@ -155,7 +158,7 @@ function TransactionsTab({ type }: { type: TransactionType }) {
           <option value="all">Todas</option>
         </NativeSelect>
         {can(Permissions.financeManage) && (
-          <Button onClick={() => setCreating(true)}>
+          <Button aria-keyshortcuts="n" onClick={() => setCreating(true)}>
             <Plus aria-hidden /> Nova conta
           </Button>
         )}
@@ -183,11 +186,21 @@ function TransactionsTab({ type }: { type: TransactionType }) {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Descrição</TableHead>
-                    <TableHead>Vencimento</TableHead>
-                    <TableHead>Situação</TableHead>
-                    <TableHead className="hidden text-right md:table-cell">Valor</TableHead>
-                    <TableHead className="text-right">Saldo</TableHead>
+                    <SortableHead column="description" state={sorting}>
+                      Descrição
+                    </SortableHead>
+                    <SortableHead column="dueDate" state={sorting}>
+                      Vencimento
+                    </SortableHead>
+                    <SortableHead column="status" state={sorting}>
+                      Situação
+                    </SortableHead>
+                    <SortableHead column="amount" state={sorting} className="hidden text-right md:table-cell" descendingFirst>
+                      Valor
+                    </SortableHead>
+                    <SortableHead column="remaining" state={sorting} className="text-right" descendingFirst>
+                      Saldo
+                    </SortableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
