@@ -7,7 +7,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Pagination, SearchBar } from '@/components/shared/ListControls'
 import { NativeSelect } from '@/components/shared/NativeSelect'
-import { EmptyState, ErrorState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
+import { ErrorState, ListEmptyState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHeader, TableRow } from '@/components/ui/table'
@@ -59,7 +59,15 @@ export function VehiclesPage() {
 
       {query.isPending && <LoadingRows />}
       {query.isError && <ErrorState error={query.error} onRetry={() => query.refetch()} />}
-      {query.data?.totalCount === 0 && <EmptyState title="Nenhum veículo encontrado" />}
+      {query.data?.totalCount === 0 && (
+        <ListEmptyState
+          filtered={list.isFiltered}
+          onClear={list.clearFilters}
+          emptyTitle="Nenhum veículo cadastrado"
+          emptyDescription="Cadastre o veículo aqui ou na ficha do cliente; o histórico de manutenção começa nele."
+          notFoundTitle="Nenhum veículo encontrado"
+        />
+      )}
 
       {query.data && query.data.totalCount > 0 && (
         <>

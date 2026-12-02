@@ -64,3 +64,17 @@ describe('vehicles', () => {
     expect(screen.getByText('Deve ser o ano de fabricação ou o seguinte.')).toBeInTheDocument()
   })
 })
+
+describe('empty vehicle list', () => {
+  it('tells "nothing registered" from "nothing found" and clears the search', async () => {
+    const empty = { items: [], page: 1, pageSize: 20, totalCount: 0, totalPages: 0 }
+    server.use(http.get('/api/vehicles', () => HttpResponse.json(empty)))
+    renderApp('/veiculos?busca=zzz', adminUser)
+
+    expect(await screen.findByText('Nenhum veículo encontrado')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Limpar busca e filtros' }))
+
+    expect(await screen.findByText('Nenhum veículo cadastrado')).toBeInTheDocument()
+    expect(screen.getByRole('searchbox')).toHaveValue('')
+  })
+})

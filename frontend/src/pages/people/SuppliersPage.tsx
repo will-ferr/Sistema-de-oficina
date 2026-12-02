@@ -10,7 +10,7 @@ import { z } from 'zod'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
 import { FormField } from '@/components/shared/FormField'
 import { Pagination, SearchBar } from '@/components/shared/ListControls'
-import { EmptyState, ErrorState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
+import { ErrorState, ListEmptyState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -70,7 +70,15 @@ export function SuppliersPage() {
 
       {query.isPending && <LoadingRows />}
       {query.isError && <ErrorState error={query.error} onRetry={() => query.refetch()} />}
-      {query.data?.totalCount === 0 && <EmptyState title="Nenhum fornecedor encontrado" />}
+      {query.data?.totalCount === 0 && (
+        <ListEmptyState
+          filtered={list.isFiltered}
+          onClear={list.clearFilters}
+          emptyTitle="Nenhum fornecedor cadastrado"
+          emptyDescription="Cadastre os fornecedores para registrar compras e fazer pedidos."
+          notFoundTitle="Nenhum fornecedor encontrado"
+        />
+      )}
       {query.data && query.data.totalCount > 0 && (
         <>
           {isPhone ? (
@@ -101,7 +109,11 @@ export function SuppliersPage() {
                     <TableHead className="hidden md:table-cell">CNPJ/CPF</TableHead>
                     <TableHead className="hidden sm:table-cell">Contato</TableHead>
                     <TableHead className="hidden lg:table-cell">E-mail</TableHead>
-                    {canManage && <TableHead className="w-24 text-right">Ações</TableHead>}
+                    {canManage && (
+                      <TableHead className="w-24 text-right">
+                        <span className="sr-only">Ações</span>
+                      </TableHead>
+                    )}
                   </TableRow>
                 </TableHeader>
                 <TableBody>

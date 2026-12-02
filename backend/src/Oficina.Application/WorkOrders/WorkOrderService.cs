@@ -222,7 +222,7 @@ public sealed class WorkOrderService(IAppDbContext db, StockService stock, ICurr
     private async Task ApplyPartAsync(WorkOrder order, Guid itemId, CancellationToken ct)
     {
         var item = order.ApplyPart(itemId, Actor);
-        await stock.DeductForWorkOrderItemAsync(item.ProductId!.Value, item.Quantity, item.Id, $"Aplicação na OS {order.Number}", ct);
+        await stock.DeductForWorkOrderItemAsync(item.ProductId!.Value, item.Quantity, item.Id, $"Aplicação na OS-{order.Number:000000}", ct);
     }
 
     private Task ReturnPartAsync(WorkOrder order, WorkOrderItem item, string reason, CancellationToken ct) =>

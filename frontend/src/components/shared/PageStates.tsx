@@ -74,3 +74,35 @@ export function EmptyState({ title, description, action }: { title: string; desc
     </div>
   )
 }
+
+/**
+ * Empty list, worded by cause: nothing registered yet (with the next step) or nothing matching the
+ * current search and filters (with a way out).
+ */
+export function ListEmptyState({
+  filtered,
+  emptyTitle,
+  emptyDescription,
+  notFoundTitle,
+  onClear,
+}: {
+  filtered: boolean
+  emptyTitle: string
+  emptyDescription?: string
+  notFoundTitle: string
+  onClear: () => void
+}) {
+  return filtered ? (
+    <EmptyState
+      title={notFoundTitle}
+      description="Nada corresponde à busca e aos filtros atuais."
+      action={
+        <Button variant="outline" size="sm" onClick={onClear}>
+          Limpar busca e filtros
+        </Button>
+      }
+    />
+  ) : (
+    <EmptyState title={emptyTitle} description={emptyDescription} />
+  )
+}

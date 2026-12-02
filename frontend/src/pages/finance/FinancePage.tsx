@@ -9,7 +9,7 @@ import { chartColors } from '@/components/shared/chartColors'
 import { FormField } from '@/components/shared/FormField'
 import { Pagination, SearchBar } from '@/components/shared/ListControls'
 import { NativeSelect } from '@/components/shared/NativeSelect'
-import { EmptyState, ErrorState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
+import { ErrorState, ListEmptyState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -118,8 +118,6 @@ function Overview() {
 
 function TransactionsTab({ type }: { type: TransactionType }) {
   const isPhone = useIsPhone()
-  const { can } = useAuth()
-  const [creating, setCreating] = useState(false)
   const [selected, setSelected] = useState<string | null>(null)
   const list = useListState({ situation: 'pending' }, type === 'Receivable' ? 'receber' : 'pagar')
   const sorting = { sort: list.sort, setSort: list.setSort, defaultSort: 'dueDate' }
@@ -157,16 +155,19 @@ function TransactionsTab({ type }: { type: TransactionType }) {
           <option value="Canceled">Canceladas</option>
           <option value="all">Todas</option>
         </NativeSelect>
-        {can(Permissions.financeManage) && (
-          <Button aria-keyshortcuts="n" onClick={() => setCreating(true)}>
-            <Plus aria-hidden /> Nova conta
-          </Button>
-        )}
       </SearchBar>
 
       {query.isPending && <LoadingRows />}
       {query.isError && <ErrorState error={query.error} onRetry={() => query.refetch()} />}
-      {items?.length === 0 && <EmptyState title="Nenhuma conta encontrada" />}
+      {items?.length === 0 && (
+        <ListEmptyState
+          filtered={list.isFiltered}
+          onClear={list.clearFilters}
+          emptyTitle={type === 'Receivable' ? 'Nenhuma conta a receber pendente' : 'Nenhuma conta a pagar pendente'}
+          emptyDescription="As contas são criadas ao faturar uma OS, ao receber uma compra ou pelo botão Nova conta."
+          notFoundTitle="Nenhuma conta encontrada"
+        />
+      )}
       {query.data && items && items.length > 0 && (
         <>
           {isPhone ? (
@@ -240,17 +241,31 @@ function TransactionsTab({ type }: { type: TransactionType }) {
         </>
       )}
 
-      {creating && <NewTransactionDialog type={type} onClose={() => setCreating(false)} />}
       {selected && <TransactionDetailsDialog transactionId={selected} onClose={() => setSelected(null)} />}
     </>
   )
 }
 
 export function FinancePage() {
+  const { can } = useAuth()
   const [tab, setTab] = useTabParam('resumo')
+  const [creating, setCreating] = useState<TransactionType | null>(null)
+  // The new account follows the open tab; on the summary there is no list to add to.
+  const newType: TransactionType | null = tab === 'receber' ? 'Receivable' : tab === 'pagar' ? 'Payable' : null
   return (
     <>
-      <PageHeader title="Financeiro" description="Contas, pagamentos, fluxo de caixa e resultado da oficina." />
+      <PageHeader
+        title="Financeiro"
+        description="Contas, pagamentos, fluxo de caixa e resultado da oficina."
+        actions={
+          newType &&
+          can(Permissions.financeManage) && (
+            <Button aria-keyshortcuts="n" onClick={() => setCreating(newType)}>
+              <Plus aria-hidden /> {newType === 'Receivable' ? 'Nova conta a receber' : 'Nova conta a pagar'}
+            </Button>
+          )
+        }
+      />
       <Tabs value={tab} onValueChange={(value) => setTab(String(value))}>
         <TabsList className="mb-4">
           <TabsTrigger value="resumo">Resumo</TabsTrigger>
@@ -267,6 +282,7 @@ export function FinancePage() {
           <TransactionsTab type="Payable" />
         </TabsContent>
       </Tabs>
+      {creating && <NewTransactionDialog type={creating} onClose={() => setCreating(null)} />}
     </>
   )
 }

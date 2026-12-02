@@ -157,7 +157,10 @@ function CustomerForm({ customer }: { customer?: CustomerDetails }) {
 
   return (
     <>
-      <PageHeader title={customer ? 'Editar cliente' : 'Novo cliente'} description={customer?.name} />
+      <PageHeader
+        title={customer ? 'Editar cliente' : 'Novo cliente'}
+        description={customer ? customer.name : 'Documento e contato são obrigatórios; o endereço é opcional.'}
+      />
       {unsaved.dialog}
       <form className="grid max-w-4xl gap-5" onSubmit={form.handleSubmit((v) => mutation.mutate(v))} noValidate>
         <FormSection title="Identificação">

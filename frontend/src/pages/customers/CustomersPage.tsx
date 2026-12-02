@@ -6,7 +6,7 @@ import { Plus } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { Pagination, SearchBar } from '@/components/shared/ListControls'
 import { NativeSelect } from '@/components/shared/NativeSelect'
-import { EmptyState, ErrorState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
+import { ErrorState, ListEmptyState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
@@ -57,9 +57,12 @@ export function CustomersPage() {
       {query.isPending && <LoadingRows />}
       {query.isError && <ErrorState error={query.error} onRetry={() => query.refetch()} />}
       {query.data?.totalCount === 0 && (
-        <EmptyState
-          title={list.params.search ? 'Nenhum cliente encontrado' : 'Nenhum cliente cadastrado'}
-          description={list.params.search ? 'Tente outro termo de busca.' : 'Cadastre o primeiro cliente para abrir ordens de serviço.'}
+        <ListEmptyState
+          filtered={list.isFiltered}
+          onClear={list.clearFilters}
+          emptyTitle="Nenhum cliente cadastrado"
+          emptyDescription="Cadastre o primeiro cliente para abrir ordens de serviço."
+          notFoundTitle="Nenhum cliente encontrado"
         />
       )}
 

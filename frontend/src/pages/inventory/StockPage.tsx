@@ -7,7 +7,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Pagination, SearchBar } from '@/components/shared/ListControls'
 import { NativeSelect } from '@/components/shared/NativeSelect'
-import { EmptyState, ErrorState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
+import { ErrorState, ListEmptyState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHeader, TableRow } from '@/components/ui/table'
@@ -113,7 +113,15 @@ export function StockPage() {
 
           {query.isPending && <LoadingRows />}
           {query.isError && <ErrorState error={query.error} onRetry={() => query.refetch()} />}
-          {query.data?.totalCount === 0 && <EmptyState title="Nenhum produto encontrado" />}
+          {query.data?.totalCount === 0 && (
+            <ListEmptyState
+              filtered={list.isFiltered}
+              onClear={list.clearFilters}
+              emptyTitle="Nenhum produto cadastrado"
+              emptyDescription="Cadastre as peças com saldo e estoque mínimo para controlar a reposição."
+              notFoundTitle="Nenhum produto encontrado"
+            />
+          )}
           {query.data && query.data.totalCount > 0 && (
             <>
               {isPhone ? (

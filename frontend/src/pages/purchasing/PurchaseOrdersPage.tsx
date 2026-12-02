@@ -6,7 +6,7 @@ import { Plus } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { Pagination, SearchBar } from '@/components/shared/ListControls'
 import { NativeSelect } from '@/components/shared/NativeSelect'
-import { EmptyState, ErrorState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
+import { ErrorState, ListEmptyState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHeader, TableRow } from '@/components/ui/table'
@@ -31,7 +31,7 @@ export function PurchaseOrdersPage() {
   return (
     <>
       <PageHeader
-        title="Pedidos de compra"
+        title="Compras"
         description="Pedidos aos fornecedores. O recebimento dá entrada no estoque e pode gerar a conta a pagar."
         actions={
           can(Permissions.stockManage) && (
@@ -55,7 +55,13 @@ export function PurchaseOrdersPage() {
       {query.isPending && <LoadingRows />}
       {query.isError && <ErrorState error={query.error} onRetry={() => query.refetch()} />}
       {query.data?.totalCount === 0 && (
-        <EmptyState title="Nenhum pedido de compra" description="Crie um pedido a partir dos produtos com estoque baixo." />
+        <ListEmptyState
+          filtered={list.isFiltered}
+          onClear={list.clearFilters}
+          emptyTitle="Nenhum pedido de compra"
+          emptyDescription="Crie um pedido a partir dos produtos com estoque baixo."
+          notFoundTitle="Nenhum pedido encontrado"
+        />
       )}
       {query.data && query.data.totalCount > 0 && (
         <>

@@ -67,6 +67,12 @@ export function useListState<F extends Record<string, string>>(defaults: F = {} 
     setFilter: <K extends keyof F & string>(name: K, value: F[K]) => write({ [name]: value, pagina: 1 }, false),
     /** Several filters at once (separate calls in the same event would overwrite each other). */
     setFilters: (changes: Partial<F>) => write({ ...(changes as Record<string, string>), pagina: 1 }, false),
+    /** A search or a filter other than the default is narrowing the list (empty result = "nothing found"). */
+    isFiltered: urlSearch !== '' || Object.entries(defaults).some(([name, fallback]) => filters[name] !== fallback),
+    clearFilters: () => {
+      setSearchValue('')
+      write({ busca: '', pagina: 1, ...defaults }, false)
+    },
     params: { search: urlSearch, page, pageSize: 20, sort, ...filters },
   }
 }

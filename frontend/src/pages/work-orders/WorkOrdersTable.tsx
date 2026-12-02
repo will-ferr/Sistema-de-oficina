@@ -52,7 +52,7 @@ export function WorkOrdersTable({
               Veículo
             </SortableHead>
             <SortableHead column="status" state={sorting}>
-              Status
+              Situação
             </SortableHead>
             <SortableHead column="createdAt" state={sorting} className="hidden lg:table-cell" descendingFirst>
               Abertura

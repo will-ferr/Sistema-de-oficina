@@ -30,7 +30,7 @@ const account: Transaction = {
   type: 'Receivable',
   status: 'Open',
   isOverdue: true,
-  description: 'OS 42 (1/2)',
+  description: 'OS-000042 (1/2)',
   categoryId: 'c',
   categoryName: 'Serviços',
   customerId: 'c1',
@@ -90,7 +90,7 @@ describe('finance', () => {
     await userEvent.click(await screen.findByRole('tab', { name: 'A receber' }))
     expect(await screen.findByText('Vencida')).toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('button', { name: 'OS 42 (1/2)' }))
+    await userEvent.click(screen.getByRole('button', { name: 'OS-000042 (1/2)' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Receber' }))
 
     expect(await screen.findByText('Pagamento registrado.')).toBeInTheDocument()
@@ -108,7 +108,7 @@ describe('finance', () => {
     renderApp('/financeiro', { ...adminUser, permissions: [Permissions.financeView] })
 
     await userEvent.click(await screen.findByRole('tab', { name: 'A receber' }))
-    await userEvent.click(await screen.findByRole('button', { name: 'OS 42 (1/2)' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'OS-000042 (1/2)' }))
 
     expect(await screen.findByText('Nenhum pagamento registrado.')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Receber' })).not.toBeInTheDocument()
@@ -141,7 +141,7 @@ describe('finance on a phone', () => {
     renderApp('/financeiro?aba=receber', adminUser)
 
     const list = await screen.findByRole('list', { name: 'Contas a receber' })
-    const card = within(list).getByRole('button', { name: /OS 42 \(1\/2\)/ })
+    const card = within(list).getByRole('button', { name: /OS-000042 \(1\/2\)/ })
     expect(card).toHaveTextContent('Maria Oliveira')
     expect(card).toHaveTextContent('Vence em 01/11/2026')
     expect(card).toHaveTextContent('R$ 150,00')

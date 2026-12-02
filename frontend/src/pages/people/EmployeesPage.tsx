@@ -11,7 +11,7 @@ import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
 import { FormField } from '@/components/shared/FormField'
 import { Pagination, SearchBar } from '@/components/shared/ListControls'
 import { NativeSelect } from '@/components/shared/NativeSelect'
-import { EmptyState, ErrorState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
+import { ErrorState, ListEmptyState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -81,7 +81,15 @@ export function EmployeesPage() {
 
       {query.isPending && <LoadingRows />}
       {query.isError && <ErrorState error={query.error} onRetry={() => query.refetch()} />}
-      {query.data?.totalCount === 0 && <EmptyState title="Nenhum funcionário encontrado" />}
+      {query.data?.totalCount === 0 && (
+        <ListEmptyState
+          filtered={list.isFiltered}
+          onClear={list.clearFilters}
+          emptyTitle="Nenhum funcionário cadastrado"
+          emptyDescription="Cadastre a equipe para atribuir mecânicos às ordens de serviço e à agenda."
+          notFoundTitle="Nenhum funcionário encontrado"
+        />
+      )}
       {query.data && query.data.totalCount > 0 && (
         <>
           {isPhone ? (
@@ -114,7 +122,11 @@ export function EmployeesPage() {
                     <TableHead className="hidden md:table-cell">Telefone</TableHead>
                     <TableHead className="hidden lg:table-cell">Contratação</TableHead>
                     <TableHead className="hidden sm:table-cell">Situação</TableHead>
-                    {canManage && <TableHead className="w-24 text-right">Ações</TableHead>}
+                    {canManage && (
+                      <TableHead className="w-24 text-right">
+                        <span className="sr-only">Ações</span>
+                      </TableHead>
+                    )}
                   </TableRow>
                 </TableHeader>
                 <TableBody>

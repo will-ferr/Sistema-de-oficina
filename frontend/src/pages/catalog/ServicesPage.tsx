@@ -11,7 +11,7 @@ import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
 import { FormField } from '@/components/shared/FormField'
 import { Pagination, SearchBar } from '@/components/shared/ListControls'
 import { NativeSelect } from '@/components/shared/NativeSelect'
-import { EmptyState, ErrorState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
+import { ErrorState, ListEmptyState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -95,7 +95,15 @@ export function ServicesPage() {
 
       {query.isPending && <LoadingRows />}
       {query.isError && <ErrorState error={query.error} onRetry={() => query.refetch()} />}
-      {query.data?.totalCount === 0 && <EmptyState title="Nenhum serviço encontrado" />}
+      {query.data?.totalCount === 0 && (
+        <ListEmptyState
+          filtered={list.isFiltered}
+          onClear={list.clearFilters}
+          emptyTitle="Nenhum serviço cadastrado"
+          emptyDescription="Com preço e tempo de cada serviço, o orçamento da OS fica mais rápido."
+          notFoundTitle="Nenhum serviço encontrado"
+        />
+      )}
 
       {query.data && query.data.totalCount > 0 && (
         <>
@@ -131,7 +139,11 @@ export function ServicesPage() {
                     <TableHead className="hidden lg:table-cell">Aplicação</TableHead>
                     <TableHead className="hidden sm:table-cell">Tempo</TableHead>
                     <TableHead className="text-right">Valor padrão</TableHead>
-                    {canManage && <TableHead className="w-24 text-right">Ações</TableHead>}
+                    {canManage && (
+                      <TableHead className="w-24 text-right">
+                        <span className="sr-only">Ações</span>
+                      </TableHead>
+                    )}
                   </TableRow>
                 </TableHeader>
                 <TableBody>

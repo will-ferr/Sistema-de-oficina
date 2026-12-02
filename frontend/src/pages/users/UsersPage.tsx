@@ -78,7 +78,9 @@ export function UsersPage() {
                   <TableHead>Perfis</TableHead>
                   <TableHead className="hidden sm:table-cell">Situação</TableHead>
                   <TableHead className="hidden lg:table-cell">Último acesso</TableHead>
-                  <TableHead className="w-24 text-right">Ações</TableHead>
+                  <TableHead className="w-24 text-right">
+                    <span className="sr-only">Ações</span>
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

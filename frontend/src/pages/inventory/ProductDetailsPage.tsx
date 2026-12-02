@@ -69,13 +69,13 @@ export function ProductDetailsPage() {
               </Button>
             )}
             {canManage && (
-              <Button variant="outline" size="icon" aria-label="Editar produto" onClick={() => setEditing(true)}>
-                <Pencil />
+              <Button variant="outline" onClick={() => setEditing(true)}>
+                <Pencil aria-hidden /> Editar
               </Button>
             )}
             {canManage && (
-              <Button variant="outline" size="icon" aria-label="Excluir produto" onClick={() => setDeleting(true)}>
-                <Trash2 />
+              <Button variant="destructive" onClick={() => setDeleting(true)}>
+                <Trash2 aria-hidden /> Excluir
               </Button>
             )}
           </>

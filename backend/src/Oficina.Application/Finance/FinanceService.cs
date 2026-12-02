@@ -38,7 +38,7 @@ public sealed class FinanceService(
 
             order.MarkInvoiced(request.Installments, Actor);
 
-            var installments = FinancialTransaction.CreateInstallments(TransactionType.Receivable, category.Id, $"OS {order.Number}",
+            var installments = FinancialTransaction.CreateInstallments(TransactionType.Receivable, category.Id, $"OS-{order.Number:000000}",
                 order.Total, request.Installments, request.FirstDueDate, order.Id, order.CustomerId);
             db.FinancialTransactions.AddRange(installments);
 

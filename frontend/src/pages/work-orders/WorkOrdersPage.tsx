@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react'
 import { Link } from 'react-router'
 import { Pagination, SearchBar } from '@/components/shared/ListControls'
 import { NativeSelect } from '@/components/shared/NativeSelect'
-import { EmptyState, ErrorState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
+import { ErrorState, ListEmptyState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/contexts/useAuth'
 import { useListState } from '@/hooks/useListState'
@@ -36,7 +36,7 @@ export function WorkOrdersPage() {
       />
       <SearchBar value={list.search} onChange={list.setSearch} placeholder="Buscar por número, placa ou cliente">
         <NativeSelect
-          aria-label="Status"
+          aria-label="Situação"
           value={list.filters.status || (list.filters.openOnly ? 'open' : '')}
           onChange={(e) => {
             const value = e.target.value
@@ -55,7 +55,15 @@ export function WorkOrdersPage() {
 
       {query.isPending && <LoadingRows />}
       {query.isError && <ErrorState error={query.error} onRetry={() => query.refetch()} />}
-      {query.data?.totalCount === 0 && <EmptyState title="Nenhuma ordem de serviço encontrada" />}
+      {query.data?.totalCount === 0 && (
+        <ListEmptyState
+          filtered={list.isFiltered}
+          onClear={list.clearFilters}
+          emptyTitle="Nenhuma ordem de serviço em aberto"
+          emptyDescription="Abra uma OS na entrada do veículo ou pelo agendamento, na agenda."
+          notFoundTitle="Nenhuma ordem de serviço encontrada"
+        />
+      )}
       {query.data && query.data.totalCount > 0 && (
         <>
           <WorkOrdersTable orders={query.data.items} sorting={{ sort: list.sort, setSort: list.setSort, defaultSort: '-number' }} />

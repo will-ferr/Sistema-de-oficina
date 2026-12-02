@@ -103,7 +103,10 @@ export function NewPurchaseOrderPage() {
 
   return (
     <>
-      <PageHeader title="Novo pedido de compra" />
+      <PageHeader
+        title="Novo pedido de compra"
+        description="Escolha o fornecedor e os produtos. O recebimento do pedido dá entrada no estoque."
+      />
       {unsaved.dialog}
       <div className="grid max-w-5xl gap-5">
         <FormSection title="Fornecedor">

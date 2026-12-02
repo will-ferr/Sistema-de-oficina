@@ -207,7 +207,7 @@ function WorkOrderView({ order }: { order: WorkOrderDetails }) {
       <header className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-mono text-xl font-semibold sm:text-2xl">{formatOrderNumber(order.number)}</h1>
+            <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{formatOrderNumber(order.number)}</h1>
             <WorkOrderStatusBadge status={order.status} />
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -245,7 +245,7 @@ function WorkOrderView({ order }: { order: WorkOrderDetails }) {
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle>Serviços e peças</CardTitle>
               {itemsEditable && (
-                <Button aria-keyshortcuts="n" size="sm" onClick={() => setItemDialog('new')}>
+                <Button aria-keyshortcuts="n" size="sm" variant="outline" onClick={() => setItemDialog('new')}>
                   <Plus aria-hidden /> Adicionar item
                 </Button>
               )}
