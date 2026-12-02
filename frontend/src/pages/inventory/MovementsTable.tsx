@@ -10,7 +10,7 @@ import { productsService } from '@/services/inventory'
 import type { StockMovementType } from '@/types/inventory'
 import { formatDateTime, formatNumber } from '@/utils/format'
 
-export const movementLabels: Record<StockMovementType, string> = {
+const movementLabels: Record<StockMovementType, string> = {
   Entry: 'Entrada',
   Exit: 'Saída',
   Adjustment: 'Ajuste',

@@ -10,12 +10,12 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Textarea } from '@/components/ui/textarea'
-import { useAuth } from '@/contexts/AuthContext'
+import { useAuth } from '@/contexts/useAuth'
 import { workOrdersService } from '@/services/workOrders'
 import { formatCurrency, formatDate, formatNumber, todayIso } from '@/utils/format'
 import { notifyError } from '@/utils/form'
 import { Permissions } from '@/utils/permissions'
-import { formatOrderNumber } from '../work-orders/WorkOrderStatusBadge'
+import { formatOrderNumber } from '@/pages/work-orders/workOrderLabels'
 
 /** Maintenance history of the vehicle: delivered work orders plus services done elsewhere. */
 export function VehicleHistory({ vehicleId }: { vehicleId: string }) {

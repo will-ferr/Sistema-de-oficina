@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useUnsavedChanges } from '@/hooks/useUnsavedChanges'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { z } from 'zod'
@@ -38,8 +38,8 @@ export function NewWorkOrderPage() {
   })
   const { errors } = form.formState
   const unsaved = useUnsavedChanges(form.formState.isDirty)
-  const customer = form.watch('customer')
-  const vehicleId = form.watch('vehicleId')
+  const customer = useWatch({ control: form.control, name: 'customer' })
+  const vehicleId = useWatch({ control: form.control, name: 'vehicleId' })
 
   const details = useQuery({
     queryKey: ['customer', customer?.id],

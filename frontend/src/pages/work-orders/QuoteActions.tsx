@@ -2,7 +2,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Copy, Send } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { useWorkshop, WhatsAppButton } from '@/components/shared/WhatsAppButton'
+import { WhatsAppButton } from '@/components/shared/WhatsAppButton'
+import { useWorkshop } from '@/hooks/useWorkshop'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -11,11 +12,7 @@ import type { WorkOrderDetails } from '@/types/workOrders'
 import { formatCurrency, formatDateTime } from '@/utils/format'
 import { notifyError } from '@/utils/form'
 import { messages } from '@/utils/whatsapp'
-import { formatOrderNumber } from './WorkOrderStatusBadge'
-
-export const useQuotePdf = (order: WorkOrderDetails) =>
-  useMutation({ mutationFn: () => quotesService.downloadPdf(order.id, order.number), onError: notifyError })
-
+import { formatOrderNumber } from '@/pages/work-orders/workOrderLabels'
 
 /** Generates the personal approval link and hands it to WhatsApp. */
 export function SendQuoteDialog({ order, onClose }: { order: WorkOrderDetails; onClose: () => void }) {

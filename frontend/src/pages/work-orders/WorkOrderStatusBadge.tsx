@@ -1,15 +1,6 @@
 import { cn } from '@/lib/utils'
 import type { WorkOrderStatus } from '@/types/workOrders'
-
-export const statusLabels: Record<WorkOrderStatus, string> = {
-  AwaitingApproval: 'Aguardando aprovação',
-  Approved: 'Aprovada',
-  InProgress: 'Em execução',
-  WaitingParts: 'Aguardando peças',
-  Completed: 'Concluída',
-  Delivered: 'Entregue',
-  Canceled: 'Cancelada',
-}
+import { statusLabels } from './workOrderLabels'
 
 const statusStyles: Record<WorkOrderStatus, string> = {
   AwaitingApproval: 'bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200',
@@ -29,4 +20,3 @@ export function WorkOrderStatusBadge({ status, className }: { status: WorkOrderS
   )
 }
 
-export const formatOrderNumber = (number: number) => `OS-${String(number).padStart(6, '0')}`

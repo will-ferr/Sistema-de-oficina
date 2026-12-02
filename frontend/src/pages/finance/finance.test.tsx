@@ -7,7 +7,7 @@ import { adminUser, renderApp } from '@/test/render'
 import { server } from '@/test/server'
 import type { FinancialSummary, Transaction } from '@/types/finance'
 import { Permissions } from '@/utils/permissions'
-import { fillCashFlowDays } from './FinancePage'
+import { fillCashFlowDays } from './cashFlow'
 
 const summary: FinancialSummary = {
   from: '2026-11-01', to: '2026-11-18', forecast: 1000, approved: 2000, receivableOpen: 3000, receivableOverdue: 500, payableOpen: 400,

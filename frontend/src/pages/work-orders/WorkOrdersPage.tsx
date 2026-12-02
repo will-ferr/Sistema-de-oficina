@@ -5,11 +5,11 @@ import { Pagination, SearchBar } from '@/components/shared/ListControls'
 import { NativeSelect } from '@/components/shared/NativeSelect'
 import { EmptyState, ErrorState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
 import { Button } from '@/components/ui/button'
-import { useAuth } from '@/contexts/AuthContext'
+import { useAuth } from '@/contexts/useAuth'
 import { useListState } from '@/hooks/useListState'
 import { workOrdersService } from '@/services/workOrders'
 import { Permissions } from '@/utils/permissions'
-import { statusLabels } from './WorkOrderStatusBadge'
+import { statusLabels } from '@/pages/work-orders/workOrderLabels'
 import { WorkOrdersTable } from './WorkOrdersTable'
 
 export function WorkOrdersPage() {

@@ -3,11 +3,11 @@ import { ArrowRight, Car, ClipboardList, CornerDownLeft, Plus, Search, User, typ
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
-import { useAuth } from '@/contexts/AuthContext'
+import { useAuth } from '@/contexts/useAuth'
 import { useDebouncedValue } from '@/hooks/useListState'
 import { visibleNavigation } from '@/layouts/navigation'
 import { cn } from '@/lib/utils'
-import { formatOrderNumber, statusLabels } from '@/pages/work-orders/WorkOrderStatusBadge'
+import { formatOrderNumber, statusLabels } from '@/pages/work-orders/workOrderLabels'
 import { customersService, vehiclesService } from '@/services/registry'
 import { workOrdersService } from '@/services/workOrders'
 import { formatPlate } from '@/utils/format'
@@ -23,22 +23,6 @@ interface Entry {
 }
 
 const normalize = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-
-/** Opens with Ctrl+K / ⌘K (or the search button): pages, quick actions and records in one place. */
-export function useCommandPalette() {
-  const [open, setOpen] = useState(false)
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault()
-        setOpen((current) => !current)
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
-  return { open, setOpen }
-}
 
 export function CommandPalette({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   return (

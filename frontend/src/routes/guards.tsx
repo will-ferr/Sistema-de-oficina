@@ -2,7 +2,7 @@ import { Loader2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import { EmptyState } from '@/components/shared/PageStates'
-import { useAuth } from '@/contexts/AuthContext'
+import { useAuth } from '@/contexts/useAuth'
 import { visibleNavigation } from '@/layouts/navigation'
 
 function FullPageLoading() {

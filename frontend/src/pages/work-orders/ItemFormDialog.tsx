@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { FormField } from '@/components/shared/FormField'
@@ -9,7 +9,7 @@ import { NativeSelect } from '@/components/shared/NativeSelect'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { useAuth } from '@/contexts/AuthContext'
+import { useAuth } from '@/contexts/useAuth'
 import { productsService } from '@/services/inventory'
 import { employeesService, serviceOfferingsService } from '@/services/registry'
 import { workOrdersService } from '@/services/workOrders'
@@ -50,8 +50,8 @@ export function ItemFormDialog({ order, item, onClose }: { order: WorkOrderDetai
       : { type: 'Service', catalogId: '', description: '', quantity: 1, unitPrice: 0, discount: 0, mechanicId: '' },
   })
   const { errors } = form.formState
-  const type = form.watch('type')
-  const catalogId = form.watch('catalogId')
+  const type = useWatch({ control: form.control, name: 'type' })
+  const catalogId = useWatch({ control: form.control, name: 'catalogId' })
 
   const services = useQuery({
     queryKey: ['services', 'options', order.vehicleType],

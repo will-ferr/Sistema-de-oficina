@@ -4,7 +4,8 @@ import { useIsPhone } from '@/hooks/useMediaQuery'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import type { WorkOrderListItem } from '@/types/workOrders'
 import { formatCurrency, formatDate, formatPlate } from '@/utils/format'
-import { formatOrderNumber, WorkOrderStatusBadge } from './WorkOrderStatusBadge'
+import { WorkOrderStatusBadge } from './WorkOrderStatusBadge'
+import { formatOrderNumber } from '@/pages/work-orders/workOrderLabels'
 
 export function WorkOrdersTable({ orders, hideCustomer }: { orders: WorkOrderListItem[]; hideCustomer?: boolean }) {
   const navigate = useNavigate()

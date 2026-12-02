@@ -1,14 +1,15 @@
 import { useQuery } from '@tanstack/react-query'
 import { AlertTriangle, Car, CheckCircle2, ClipboardList, DollarSign, Hammer, Wrench, type LucideIcon } from 'lucide-react'
 import { Link } from 'react-router'
-import { chartColors, ChartCard, ColumnChart, RankingChart, type ChartSeries } from '@/components/shared/Charts'
+import { ChartCard, ColumnChart, RankingChart, type ChartSeries } from '@/components/shared/Charts'
+import { chartColors } from '@/components/shared/chartColors'
 import { ErrorState, LoadingRows, PageHeader } from '@/components/shared/PageStates'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { useAuth } from '@/contexts/AuthContext'
+import { useAuth } from '@/contexts/useAuth'
 import { reportsService } from '@/services/reports'
 import { formatCurrency, formatDateTime, formatNumber } from '@/utils/format'
 import { Permissions } from '@/utils/permissions'
-import { formatOrderNumber } from '../work-orders/WorkOrderStatusBadge'
+import { formatOrderNumber } from '@/pages/work-orders/workOrderLabels'
 
 const monthlySeries: ChartSeries[] = [
   { key: 'revenue', label: 'Receitas', color: chartColors.inflow },

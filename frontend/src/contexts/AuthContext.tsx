@@ -1,20 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { configureAuth, refreshAccessToken, tokenStore } from '@/services/api'
 import { authService } from '@/services/auth'
 import type { AuthResponse, CurrentUser } from '@/types/auth'
-
-type AuthStatus = 'loading' | 'authenticated' | 'anonymous'
-
-interface AuthContextValue {
-  status: AuthStatus
-  user: CurrentUser | null
-  login: (email: string, password: string) => Promise<void>
-  logout: () => Promise<void>
-  can: (permission: string) => boolean
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null)
+import { AuthContext, type AuthContextValue, type AuthStatus } from './authState'
 
 /** Renew the access token this long before it expires, so requests rarely hit a 401. */
 const REFRESH_MARGIN_MS = 60_000
@@ -95,10 +84,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext)
-  if (!context) throw new Error('useAuth deve ser usado dentro de AuthProvider')
-  return context
 }

@@ -2,7 +2,8 @@ import { KeyRound, LogOut, Menu, Monitor, Moon, Search, Sun, Wrench } from 'luci
 import { Suspense, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { ChangePasswordDialog } from '@/components/shared/ChangePasswordDialog'
-import { CommandPalette, useCommandPalette } from '@/components/shared/CommandPalette'
+import { CommandPalette } from '@/components/shared/CommandPalette'
+import { useCommandPalette } from '@/hooks/useCommandPalette'
 import { PageSkeleton } from '@/components/shared/PageStates'
 import { RouteErrorBoundary } from '@/components/shared/RouteErrorBoundary'
 import { Button } from '@/components/ui/button'
@@ -16,7 +17,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
-import { useAuth } from '@/contexts/AuthContext'
+import { useAuth } from '@/contexts/useAuth'
 import { useTheme, type ThemePreference } from '@/hooks/useTheme'
 import { cn } from '@/lib/utils'
 import { RoleLabels } from '@/utils/permissions'

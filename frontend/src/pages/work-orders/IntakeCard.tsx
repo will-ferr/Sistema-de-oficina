@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Camera, ClipboardList, Trash2 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
 import { FormField } from '@/components/shared/FormField'
@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
-import { useAuth } from '@/contexts/AuthContext'
+import { useAuth } from '@/contexts/useAuth'
 import { fuelLevelLabels, intakeService, type FuelLevel, type Inspection, type Photo } from '@/services/intake'
 import type { WorkOrderDetails } from '@/types/workOrders'
 import { formatDateTime } from '@/utils/format'
@@ -139,15 +139,23 @@ export function IntakeCard({ order }: { order: WorkOrderDetails }) {
   )
 }
 
+/** Data URLs are released with the query cache, unlike object URLs that must be revoked by hand. */
+function toDataUrl(blob: Blob) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result as string)
+    reader.onerror = () => reject(reader.error)
+    reader.readAsDataURL(blob)
+  })
+}
+
 function PhotoImage({ orderId, photo, className }: { orderId: string; photo: Photo; className: string }) {
-  const blob = useQuery({ queryKey: ['photo', photo.id], queryFn: () => intakeService.photoBlob(orderId, photo.id), staleTime: Infinity })
-  const [url, setUrl] = useState<string | null>(null)
-  useEffect(() => {
-    if (!blob.data) return
-    const objectUrl = URL.createObjectURL(blob.data)
-    setUrl(objectUrl)
-    return () => URL.revokeObjectURL(objectUrl)
-  }, [blob.data])
+  const image = useQuery({
+    queryKey: ['photo', photo.id],
+    queryFn: async () => toDataUrl(await intakeService.photoBlob(orderId, photo.id)),
+    staleTime: Infinity,
+  })
+  const url = image.data
 
   if (!url) return <div className={`${className} animate-pulse bg-muted`} role="status" aria-label="Carregando foto" />
   return <img src={url} alt={photo.caption ?? 'Foto do veículo'} className={className} />

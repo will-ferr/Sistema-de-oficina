@@ -6,12 +6,13 @@ import { toast } from 'sonner'
 import { CustomerPicker, type PickedCustomer } from '@/components/shared/CustomerPicker'
 import { FormField } from '@/components/shared/FormField'
 import { NativeSelect } from '@/components/shared/NativeSelect'
-import { useWorkshop, WhatsAppButton } from '@/components/shared/WhatsAppButton'
+import { WhatsAppButton } from '@/components/shared/WhatsAppButton'
+import { useWorkshop } from '@/hooks/useWorkshop'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { useAuth } from '@/contexts/AuthContext'
+import { useAuth } from '@/contexts/useAuth'
 import { appointmentsService, appointmentStatusLabels, localDay, localTime, toInstant, type Appointment } from '@/services/appointments'
 import { customersService, employeesService } from '@/services/registry'
 import { formatDate, formatPlate, todayIso } from '@/utils/format'
@@ -129,7 +130,8 @@ export function AppointmentDetailsDialog({ appointment, onEdit, onClose }: { app
   })
   const cancel = useMutation({ mutationFn: () => appointmentsService.cancel(appointment.id, reason), onSuccess: () => done('Agendamento cancelado.'), onError: notifyError })
   const noShow = useMutation({ mutationFn: () => appointmentsService.noShow(appointment.id), onSuccess: () => done('Falta registrada.'), onError: notifyError })
-  const started = new Date(appointment.startsAt) <= new Date()
+  const [openedAt] = useState(Date.now)
+  const started = Date.parse(appointment.startsAt) <= openedAt
 
   const confirmation =
     `Olá, ${appointment.customerName.split(' ')[0]}! Aqui é da ${workshop.name}. Confirmando o horário do seu ${appointment.vehicleDescription} ` +

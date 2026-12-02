@@ -10,6 +10,7 @@ interface Props {
 
 interface State {
   error: Error | null
+  resetKey?: string
 }
 
 /**
@@ -17,18 +18,18 @@ interface State {
  * version was deployed while the tab was open, so the message asks for a reload instead of blaming the user.
  */
 export class RouteErrorBoundary extends Component<Props, State> {
-  state: State = { error: null }
+  state: State = { error: null, resetKey: this.props.resetKey }
 
-  static getDerivedStateFromError(error: Error): State {
+  static getDerivedStateFromError(error: Error): Partial<State> {
     return { error }
+  }
+
+  static getDerivedStateFromProps(props: Props, state: State): Partial<State> | null {
+    return props.resetKey !== state.resetKey ? { error: null, resetKey: props.resetKey } : null
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error('Erro ao exibir a página', error, info.componentStack)
-  }
-
-  componentDidUpdate(previous: Props) {
-    if (this.state.error && previous.resetKey !== this.props.resetKey) this.setState({ error: null })
   }
 
   render() {

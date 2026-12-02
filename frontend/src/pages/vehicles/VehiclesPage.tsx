@@ -10,7 +10,7 @@ import { EmptyState, ErrorState, LoadingRows, PageHeader } from '@/components/sh
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { useAuth } from '@/contexts/AuthContext'
+import { useAuth } from '@/contexts/useAuth'
 import { useListState } from '@/hooks/useListState'
 import { vehiclesService } from '@/services/registry'
 import { formatNumber, formatPlate } from '@/utils/format'

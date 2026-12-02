@@ -6,7 +6,7 @@ import { z } from 'zod'
 import { FormField } from '@/components/shared/FormField'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { useAuth } from '@/contexts/AuthContext'
+import { useAuth } from '@/contexts/useAuth'
 import { toApiError } from '@/services/api'
 import { emailSchema } from '@/utils/validation'
 

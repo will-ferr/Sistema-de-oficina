@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useUnsavedChanges } from '@/hooks/useUnsavedChanges'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { z } from 'zod'
@@ -117,7 +117,7 @@ function CustomerForm({ customer }: { customer?: CustomerDetails }) {
   const form = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: customer ? toForm(customer) : empty })
   const { errors } = form.formState
   const unsaved = useUnsavedChanges(form.formState.isDirty)
-  const type = form.watch('type')
+  const type = useWatch({ control: form.control, name: 'type' })
 
   const mutation = useMutation({
     mutationFn: (v: FormValues) => (customer ? customersService.update(customer.id, toInput(v)) : customersService.create(toInput(v))),
