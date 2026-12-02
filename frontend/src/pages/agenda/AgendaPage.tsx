@@ -16,9 +16,9 @@ const WEEKLY_HOURS = 44
 
 const statusStyle: Record<Appointment['status'], string> = {
   Scheduled: 'border-l-primary',
-  CheckedIn: 'border-l-emerald-600 opacity-80',
-  Canceled: 'border-l-muted-foreground opacity-50 line-through',
-  NoShow: 'border-l-destructive opacity-60',
+  CheckedIn: 'border-l-emerald-600 bg-muted/50',
+  Canceled: 'border-l-muted-foreground bg-muted/50 line-through',
+  NoShow: 'border-l-destructive bg-muted/50',
 }
 
 export function AgendaPage() {

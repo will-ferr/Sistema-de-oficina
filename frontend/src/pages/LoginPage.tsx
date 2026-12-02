@@ -57,7 +57,7 @@ export function LoginPage() {
             Ordens de serviço, estoque, financeiro e histórico de manutenção para carros e motos.
           </p>
         </div>
-        <p className="text-xs text-sidebar-foreground/50">Gestão para oficinas mecânicas</p>
+        <p className="text-xs text-sidebar-foreground/70">Gestão para oficinas mecânicas</p>
       </section>
 
       <main className="flex items-center justify-center p-6">

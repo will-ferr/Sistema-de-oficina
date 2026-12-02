@@ -84,13 +84,15 @@ export function IntakeCard({ order }: { order: WorkOrderDetails }) {
       </CardHeader>
       <CardContent className="grid gap-4 text-sm">
         {i && (i.updatedAt ? (
+          <div className="grid gap-2">
           <dl className="grid gap-2 sm:grid-cols-2">
             <div><dt className="text-xs text-muted-foreground">Combustível</dt><dd>{i.fuelLevel ? fuelLevelLabels[i.fuelLevel] : '—'}</dd></div>
             <div><dt className="text-xs text-muted-foreground">Itens presentes</dt><dd>{i.presentItems.length ? i.presentItems.join(', ') : 'Nenhum marcado'}</dd></div>
             {i.damages && <div className="sm:col-span-2"><dt className="text-xs text-muted-foreground">Avarias</dt><dd className="whitespace-pre-wrap">{i.damages}</dd></div>}
             {i.belongings && <div className="sm:col-span-2"><dt className="text-xs text-muted-foreground">Pertences do cliente</dt><dd>{i.belongings}</dd></div>}
-            <p className="text-xs text-muted-foreground sm:col-span-2">Vistoria por {i.inspectedBy ?? '—'} em {formatDateTime(i.updatedAt)}</p>
           </dl>
+          <p className="text-xs text-muted-foreground">Vistoria por {i.inspectedBy ?? '—'} em {formatDateTime(i.updatedAt)}</p>
+          </div>
         ) : (
           <p className="text-muted-foreground">Checklist de entrada ainda não preenchido.</p>
         ))}
