@@ -20,4 +20,12 @@ export const server = setupServer(
     }),
   ),
   http.get('/api/work-orders/:id/photos', () => HttpResponse.json([])),
+  // First-run guide on the dashboard counts records with pageSize=1: by default the workshop is already set up.
+  ...['/api/services', '/api/employees', '/api/products', '/api/vehicles', '/api/work-orders'].map((path) =>
+    http.get(path, ({ request }) =>
+      new URL(request.url).searchParams.get('pageSize') === '1'
+        ? HttpResponse.json({ items: [], page: 1, pageSize: 1, totalCount: 1, totalPages: 1 })
+        : undefined,
+    ),
+  ),
 )

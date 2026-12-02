@@ -10,6 +10,7 @@ import { reportsService } from '@/services/reports'
 import { formatCurrency, formatDateTime, formatNumber } from '@/utils/format'
 import { Permissions } from '@/utils/permissions'
 import { formatOrderNumber } from '@/pages/work-orders/workOrderLabels'
+import { GettingStarted } from './GettingStarted'
 
 const monthlySeries: ChartSeries[] = [
   { key: 'revenue', label: 'Receitas', color: chartColors.inflow },
@@ -55,6 +56,7 @@ export function DashboardPage() {
   return (
     <>
       <PageHeader title={`Olá, ${user?.name.split(' ')[0]}`} description="Como está a oficina hoje." />
+      <GettingStarted />
 
       {d.lowStockProducts > 0 && can(Permissions.stockView) && (
         <Link

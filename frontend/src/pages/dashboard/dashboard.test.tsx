@@ -1,7 +1,7 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import type { Dashboard, ReportTable } from '@/services/reports'
 import { adminUser, renderApp } from '@/test/render'
 import { server } from '@/test/server'
@@ -98,5 +98,68 @@ describe('reports', () => {
     expect(await screen.findByText('Sem dados no período')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Exportar PDF/ })).toBeDisabled()
     expect(screen.getByRole('button', { name: /Exportar Excel/ })).toBeDisabled()
+  })
+})
+
+describe('first steps guide', () => {
+  afterEach(() => localStorage.clear())
+
+  /** A new workshop: nothing registered except what `existing` lists. */
+  function newWorkshop(existing: string[] = []) {
+    const count = (path: string) =>
+      http.get(path, ({ request }) =>
+        new URL(request.url).searchParams.get('pageSize') === '1'
+          ? HttpResponse.json({ items: [], page: 1, pageSize: 1, totalCount: existing.includes(path) ? 3 : 0, totalPages: 1 })
+          : undefined,
+      )
+    server.use(
+      http.get('/api/dashboard', () => HttpResponse.json({ ...dashboard, recentActivity: [], topServices: [] })),
+      ...['/api/services', '/api/employees', '/api/products', '/api/vehicles', '/api/work-orders'].map(count),
+    )
+  }
+
+  it('shows what is left to set up, in order, with the next step highlighted', async () => {
+    newWorkshop(['/api/services'])
+    renderApp('/painel', adminUser)
+
+    const guide = (await screen.findByText('Primeiros passos')).closest('[data-slot="card"]') as HTMLElement
+    expect(within(guide).getByText('1 de 5 concluídos. Deixe a oficina pronta para o dia a dia.')).toBeInTheDocument()
+    expect(within(guide).getByText(/Monte o catálogo de serviços/)).toHaveTextContent('(concluído)')
+    expect(within(guide).queryByRole('link', { name: /Cadastrar serviços/ })).not.toBeInTheDocument()
+    expect(within(guide).getByRole('link', { name: /Cadastrar funcionários/ })).toHaveAttribute('href', '/funcionarios')
+    expect(within(guide).getByRole('link', { name: /Nova OS/ })).toHaveAttribute('href', '/ordens-servico/nova')
+  })
+
+  it('is not shown once the workshop is set up', async () => {
+    server.use(http.get('/api/dashboard', () => HttpResponse.json(dashboard)))
+    renderApp('/painel', adminUser)
+
+    expect(await screen.findByText('OS abertas')).toBeInTheDocument()
+    expect(screen.queryByText('Primeiros passos')).not.toBeInTheDocument()
+  })
+
+  it('can be hidden and stays hidden', async () => {
+    newWorkshop()
+    const first = renderApp('/painel', adminUser)
+    await userEvent.click(await screen.findByRole('button', { name: 'Ocultar primeiros passos' }))
+    await waitFor(() => expect(screen.queryByText('Primeiros passos')).not.toBeInTheDocument())
+    first.unmount()
+
+    newWorkshop()
+    renderApp('/painel', adminUser)
+    expect(await screen.findByText('OS abertas')).toBeInTheDocument()
+    expect(screen.queryByText('Primeiros passos')).not.toBeInTheDocument()
+  })
+
+  it('only lists the steps the user can do', async () => {
+    newWorkshop()
+    renderApp('/painel', {
+      ...adminUser,
+      permissions: [Permissions.dashboardView, Permissions.customersManage, Permissions.workOrdersManage, Permissions.workOrdersView],
+    })
+
+    expect(await screen.findByText(/0 de 2 concluídos/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Novo cliente/ })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Cadastrar serviços/ })).not.toBeInTheDocument()
   })
 })
