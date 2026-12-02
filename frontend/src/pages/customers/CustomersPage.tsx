@@ -1,4 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { CardList } from '@/components/shared/CardList'
+import { useIsPhone } from '@/hooks/useMediaQuery'
 import { Plus } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { Pagination, SearchBar } from '@/components/shared/ListControls'
@@ -15,6 +17,7 @@ import { optionsOf, personTypeLabels } from '@/utils/labels'
 import { Permissions } from '@/utils/permissions'
 
 export function CustomersPage() {
+  const isPhone = useIsPhone()
   const { can } = useAuth()
   const navigate = useNavigate()
   const list = useListState({ type: '' })
@@ -58,6 +61,9 @@ export function CustomersPage() {
 
       {query.data && query.data.totalCount > 0 && (
         <>
+          {isPhone ? (
+            <CardList label="Clientes" rows={query.data.items.map((c) => ({ id: c.id, to: `/clientes/${c.id}`, title: c.name, aside: `${c.vehicleCount} ${c.vehicleCount === 1 ? 'veículo' : 'veículos'}`, details: [formatPhone(c.phone), c.documentMasked], badge: <Badge variant="outline" className="text-[10px]">{personTypeLabels[c.type]}</Badge> }))} />
+          ) : (
           <div className="rounded-lg border bg-card">
             <Table>
               <TableHeader>
@@ -89,6 +95,7 @@ export function CustomersPage() {
               </TableBody>
             </Table>
           </div>
+          )}
           <Pagination page={query.data.page} totalPages={query.data.totalPages} totalCount={query.data.totalCount} onPageChange={list.setPage} />
         </>
       )}

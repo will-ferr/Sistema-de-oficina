@@ -55,7 +55,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
   const { can } = useAuth()
   const navigate = useNavigate()
   const [term, setTerm] = useState('')
-  const [active, setActive] = useState(0)
+  const [selected, setActive] = useState(0)
   const listRef = useRef<HTMLUListElement>(null)
   const debounced = useDebouncedValue(term.trim(), 250)
   const searching = debounced.length >= 2
@@ -104,7 +104,8 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
     return [...found, ...local]
   }, [term, searching, orders.data, vehicles.data, customers.data, can])
 
-  useEffect(() => setActive(0), [term, entries.length])
+  // Results change while typing: keep the highlight inside the list.
+  const active = Math.max(0, Math.min(selected, entries.length - 1))
   useEffect(() => {
     listRef.current?.querySelector(`[data-index="${active}"]`)?.scrollIntoView?.({ block: 'nearest' })
   }, [active])
@@ -118,10 +119,10 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (event.key === 'ArrowDown') {
       event.preventDefault()
-      setActive((i) => Math.min(i + 1, entries.length - 1))
+      setActive(Math.min(active + 1, entries.length - 1))
     } else if (event.key === 'ArrowUp') {
       event.preventDefault()
-      setActive((i) => Math.max(i - 1, 0))
+      setActive(Math.max(active - 1, 0))
     } else if (event.key === 'Enter') {
       event.preventDefault()
       go(entries[active])
@@ -145,7 +146,10 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
           placeholder="Buscar placa, OS, cliente ou página…"
           className="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
           value={term}
-          onChange={(e) => setTerm(e.target.value)}
+          onChange={(e) => {
+            setTerm(e.target.value)
+            setActive(0)
+          }}
         />
         {loading && <span className="text-xs text-muted-foreground" role="status">Buscando…</span>}
       </div>

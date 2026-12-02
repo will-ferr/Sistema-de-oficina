@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { adminUser, renderApp } from '@/test/render'
 import { server } from '@/test/server'
 import type { WorkOrderDetails, WorkOrderItem } from '@/types/workOrders'
@@ -124,3 +124,58 @@ describe('new work order', () => {
     expect(screen.getByText('Descreva o problema relatado pelo cliente.')).toBeInTheDocument()
   })
 })
+
+describe('work order progress', () => {
+  it('marks the current step and the finished ones', async () => {
+    mockOrder({ ...order, status: 'InProgress' })
+    renderApp('/ordens-servico/o1', adminUser)
+
+    const steps = await screen.findByRole('navigation', { name: 'Etapas da ordem de serviço' })
+    const current = within(steps).getByRole('listitem', { current: 'step' })
+    expect(current).toHaveTextContent('Em execução')
+    expect(within(steps).getByText('Aprovada')).toHaveTextContent('(concluída)')
+    expect(within(steps).getByText('Entregue')).not.toHaveTextContent('(')
+  })
+
+  it('shows waiting for parts as a pause in the execution step', async () => {
+    mockOrder({ ...order, status: 'WaitingParts' })
+    renderApp('/ordens-servico/o1', adminUser)
+
+    const steps = await screen.findByRole('navigation', { name: 'Etapas da ordem de serviço' })
+    expect(within(steps).getByRole('listitem', { current: 'step' })).toHaveTextContent('Aguardando peças')
+  })
+
+  it('is not shown for a canceled order', async () => {
+    mockOrder({ ...order, status: 'Canceled', canceledAt: '2026-11-18T12:00:00Z', cancelReason: 'Cliente desistiu' })
+    renderApp('/ordens-servico/o1', adminUser)
+
+    expect(await screen.findByText(/Cliente desistiu/)).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Etapas da ordem de serviço' })).not.toBeInTheDocument()
+  })
+})
+
+describe('work order list on a phone', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('shows each order as a card that opens the order', async () => {
+    const original = window.matchMedia
+    vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({ ...original(query), matches: query === '(max-width: 639px)' }))
+    server.use(http.get('/api/work-orders', () => HttpResponse.json({
+      items: [{ id: 'o1', number: 42, status: 'InProgress', customerId: 'c1', customerName: 'Maria Oliveira', vehicleId: 'v1', vehiclePlate: 'ABC1D23',
+        vehicleBrand: 'Fiat', vehicleModel: 'Uno', total: 300, createdAt: '2026-11-17T12:00:00Z', expectedDeliveryAt: null }],
+      page: 1, pageSize: 20, totalCount: 1, totalPages: 1,
+    })))
+    mockOrder(order)
+    renderApp('/ordens-servico', adminUser)
+
+    const list = await screen.findByRole('list', { name: 'Ordens de serviço' })
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    const card = within(list).getByRole('link', { name: /OS-000042/ })
+    expect(card).toHaveTextContent('ABC1D23 · Fiat Uno')
+    expect(card).toHaveTextContent('Maria Oliveira')
+
+    await userEvent.click(card)
+    expect(await screen.findByRole('heading', { name: 'OS-000042' })).toBeInTheDocument()
+  })
+})
+

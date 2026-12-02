@@ -1,4 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { CardList } from '@/components/shared/CardList'
+import { useIsPhone } from '@/hooks/useMediaQuery'
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -17,6 +19,7 @@ import { Permissions } from '@/utils/permissions'
 import { VehicleFormDialog } from './VehicleFormDialog'
 
 export function VehiclesPage() {
+  const isPhone = useIsPhone()
   const { can } = useAuth()
   const navigate = useNavigate()
   const [creating, setCreating] = useState(false)
@@ -54,6 +57,9 @@ export function VehiclesPage() {
 
       {query.data && query.data.totalCount > 0 && (
         <>
+          {isPhone ? (
+            <CardList label="Veículos" rows={query.data.items.map((v) => ({ id: v.id, to: `/veiculos/${v.id}`, title: <span className="font-mono">{formatPlate(v.plate)}</span>, aside: `${formatNumber(v.currentMileage)} km`, details: [`${v.brand} ${v.model} ${v.modelYear} · ${vehicleTypeLabels[v.type]}`, v.customerName] }))} />
+          ) : (
           <div className="rounded-lg border bg-card">
             <Table>
               <TableHeader>
@@ -83,6 +89,7 @@ export function VehiclesPage() {
               </TableBody>
             </Table>
           </div>
+          )}
           <Pagination page={query.data.page} totalPages={query.data.totalPages} totalCount={query.data.totalCount} onPageChange={list.setPage} />
         </>
       )}

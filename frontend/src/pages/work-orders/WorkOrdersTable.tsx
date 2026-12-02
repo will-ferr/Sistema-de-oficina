@@ -1,4 +1,6 @@
 import { Link, useNavigate } from 'react-router'
+import { CardList } from '@/components/shared/CardList'
+import { useIsPhone } from '@/hooks/useMediaQuery'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import type { WorkOrderListItem } from '@/types/workOrders'
 import { formatCurrency, formatDate, formatPlate } from '@/utils/format'
@@ -6,6 +8,22 @@ import { formatOrderNumber, WorkOrderStatusBadge } from './WorkOrderStatusBadge'
 
 export function WorkOrdersTable({ orders, hideCustomer }: { orders: WorkOrderListItem[]; hideCustomer?: boolean }) {
   const navigate = useNavigate()
+  const isPhone = useIsPhone()
+  if (isPhone) {
+    return (
+      <CardList
+        label="Ordens de serviço"
+        rows={orders.map((o) => ({
+          id: o.id,
+          to: `/ordens-servico/${o.id}`,
+          title: <span className="font-mono">{formatOrderNumber(o.number)}</span>,
+          aside: formatCurrency(o.total),
+          details: [`${formatPlate(o.vehiclePlate)} · ${o.vehicleBrand} ${o.vehicleModel}`, hideCustomer ? null : o.customerName],
+          badge: <WorkOrderStatusBadge status={o.status} />,
+        }))}
+      />
+    )
+  }
   return (
     <div className="rounded-lg border bg-card">
       <Table>

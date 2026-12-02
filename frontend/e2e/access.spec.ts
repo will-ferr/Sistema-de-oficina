@@ -51,4 +51,10 @@ test('the layout works on a phone', async ({ page }) => {
   await page.getByRole('button', { name: 'Abrir menu' }).click()
   await page.getByRole('link', { name: 'Clientes' }).click()
   await expect(page.getByRole('heading', { name: 'Clientes' })).toBeVisible()
+
+  // Lists become cards on a phone, without sideways scrolling.
+  await page.goto('/ordens-servico')
+  await expect(page.getByRole('heading', { name: 'Ordens de serviço' })).toBeVisible()
+  await expect(page.getByRole('table')).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
 })

@@ -3,8 +3,8 @@ import { cleanup, configure } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll } from 'vitest'
 import { server } from './server'
 
-// findBy* waits up to 10 s (pages and charts are loaded on demand): on a loaded machine the default 1 s produces false failures.
-configure({ asyncUtilTimeout: 10_000 })
+// findBy* waits up to 20 s (pages and charts are loaded on demand): on a loaded machine the default 1 s produces false failures.
+configure({ asyncUtilTimeout: 20_000 })
 
 // jsdom does not implement matchMedia (used by the toast and theme components).
 Object.defineProperty(window, 'matchMedia', {

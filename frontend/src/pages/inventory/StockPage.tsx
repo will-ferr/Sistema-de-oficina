@@ -1,4 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { CardList } from '@/components/shared/CardList'
+import { useIsPhone } from '@/hooks/useMediaQuery'
 import { AlertTriangle, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -26,6 +28,7 @@ export function StockLevelBadge({ product }: { product: Product }) {
 }
 
 export function StockPage() {
+  const isPhone = useIsPhone()
   const { can } = useAuth()
   const navigate = useNavigate()
   const [creating, setCreating] = useState(false)
@@ -90,6 +93,9 @@ export function StockPage() {
           {query.data?.totalCount === 0 && <EmptyState title="Nenhum produto encontrado" />}
           {query.data && query.data.totalCount > 0 && (
             <>
+              {isPhone ? (
+                <CardList label="Produtos" rows={query.data.items.map((p) => ({ id: p.id, to: `/estoque/${p.id}`, title: p.name, aside: `${formatNumber(p.quantityOnHand)} ${p.unit}`, details: [`${p.sku}${p.brand ? ` · ${p.brand}` : ''}`, `Venda ${formatCurrency(p.salePrice)}`], badge: <StockLevelBadge product={p} />, muted: !p.isActive }))} />
+              ) : (
               <div className="rounded-lg border bg-card">
                 <Table>
                   <TableHeader>
@@ -122,6 +128,7 @@ export function StockPage() {
                   </TableBody>
                 </Table>
               </div>
+              )}
               <Pagination page={query.data.page} totalPages={query.data.totalPages} totalCount={query.data.totalCount} onPageChange={list.setPage} />
             </>
           )}

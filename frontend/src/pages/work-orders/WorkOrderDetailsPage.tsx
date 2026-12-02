@@ -25,6 +25,7 @@ import { IntakeCard } from './IntakeCard'
 import { ItemFormDialog } from './ItemFormDialog'
 import { QuotePdfButton, SendQuoteDialog } from './QuoteActions'
 import { InvoiceDialog, WorkOrderFinancePanel } from './WorkOrderBilling'
+import { WorkOrderProgress } from './WorkOrderProgress'
 import { formatOrderNumber, WorkOrderStatusBadge } from './WorkOrderStatusBadge'
 import { MoneyInput } from '@/components/shared/MoneyInput'
 
@@ -127,6 +128,8 @@ function WorkOrderView({ order }: { order: WorkOrderDetails }) {
           )}
         </div>
       </header>
+
+      <WorkOrderProgress status={order.status} />
 
       {order.status === 'AwaitingApproval' && order.customerRejectionReason && (
         <p role="status" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100">

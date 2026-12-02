@@ -1,4 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { CardList } from '@/components/shared/CardList'
+import { useIsPhone } from '@/hooks/useMediaQuery'
 import { Plus } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { Pagination, SearchBar } from '@/components/shared/ListControls'
@@ -14,6 +16,7 @@ import { formatCurrency, formatDate } from '@/utils/format'
 import { Permissions } from '@/utils/permissions'
 
 export function PurchaseOrdersPage() {
+  const isPhone = useIsPhone()
   const { can } = useAuth()
   const navigate = useNavigate()
   const list = useListState({ status: '' })
@@ -44,6 +47,9 @@ export function PurchaseOrdersPage() {
       )}
       {query.data && query.data.totalCount > 0 && (
         <>
+          {isPhone ? (
+            <CardList label="Pedidos de compra" rows={query.data.items.map((o) => ({ id: o.id, to: `/compras/${o.id}`, title: <span className="font-mono">{formatPurchaseNumber(o.number)}</span>, aside: formatCurrency(o.total), details: [`${o.supplierName} · ${o.itemCount} ${o.itemCount === 1 ? 'produto' : 'produtos'}`, o.expectedAt ? `Previsão ${formatDate(o.expectedAt)}` : null], badge: <Badge variant={o.status === 'Canceled' ? 'outline' : 'secondary'}>{purchaseStatusLabels[o.status]}</Badge> }))} />
+          ) : (
           <div className="rounded-lg border bg-card">
             <Table>
               <TableHeader>
@@ -75,6 +81,7 @@ export function PurchaseOrdersPage() {
               </TableBody>
             </Table>
           </div>
+          )}
           <Pagination page={query.data.page} totalPages={query.data.totalPages} totalCount={query.data.totalCount} onPageChange={list.setPage} />
         </>
       )}
