@@ -12,7 +12,11 @@ const stateMessages: Record<Exclude<QuoteState, 'Pending'>, { title: string; tex
   Approved: { title: 'Orçamento aprovado', text: 'Obrigado! A oficina já foi avisada e vai dar andamento ao serviço.', tone: 'ok' },
   Rejected: { title: 'Orçamento recusado', text: 'Sua resposta foi registrada. Se mudar de ideia, fale com a oficina.', tone: 'info' },
   Expired: { title: 'Link expirado', text: 'O prazo para responder terminou. Peça um novo orçamento à oficina.', tone: 'warn' },
-  Changed: { title: 'Orçamento atualizado', text: 'A oficina alterou este orçamento depois do envio. Peça o link atualizado.', tone: 'warn' },
+  Changed: {
+    title: 'Orçamento atualizado',
+    text: 'A oficina alterou este orçamento depois do envio. Peça o link atualizado.',
+    tone: 'warn',
+  },
   Unavailable: { title: 'Orçamento indisponível', text: 'Esta ordem de serviço foi encerrada. Fale com a oficina.', tone: 'warn' },
 }
 
@@ -24,7 +28,11 @@ export function PublicQuotePage() {
   return (
     <div className="min-h-svh bg-background px-4 py-8">
       <div className="mx-auto w-full max-w-xl">
-        {query.isPending && <p role="status" className="text-center text-muted-foreground">Carregando orçamento…</p>}
+        {query.isPending && (
+          <p role="status" className="text-center text-muted-foreground">
+            Carregando orçamento…
+          </p>
+        )}
         {query.isError && (
           <div role="alert" className="rounded-lg border bg-card p-6 text-center">
             <p className="font-medium">Orçamento não encontrado</p>
@@ -66,12 +74,19 @@ function QuoteView({ token, quote }: { token: string; quote: PublicQuote }) {
 
       <h1 className="text-2xl font-semibold tracking-tight">Olá, {quote.customerFirstName}!</h1>
       <p className="mt-1 text-muted-foreground">
-        Este é o orçamento do seu {quote.vehicle} (placa {formatPlate(quote.plate)}), ordem de serviço OS-{String(quote.number).padStart(6, '0')}.
+        Este é o orçamento do seu {quote.vehicle} (placa {formatPlate(quote.plate)}), ordem de serviço OS-
+        {String(quote.number).padStart(6, '0')}.
       </p>
 
       <section className="mt-6 rounded-lg border bg-card p-4 text-sm">
-        <p><span className="text-muted-foreground">Problema relatado:</span> {quote.reportedProblem}</p>
-        {quote.diagnosis && <p className="mt-2"><span className="text-muted-foreground">Diagnóstico:</span> {quote.diagnosis}</p>}
+        <p>
+          <span className="text-muted-foreground">Problema relatado:</span> {quote.reportedProblem}
+        </p>
+        {quote.diagnosis && (
+          <p className="mt-2">
+            <span className="text-muted-foreground">Diagnóstico:</span> {quote.diagnosis}
+          </p>
+        )}
       </section>
 
       <section className="mt-4 rounded-lg border bg-card">
@@ -80,7 +95,9 @@ function QuoteView({ token, quote }: { token: string; quote: PublicQuote }) {
             <li key={index} className="flex items-start justify-between gap-3 p-4 text-sm">
               <div>
                 <p className="font-medium">{item.description}</p>
-                <p className="text-muted-foreground">{formatNumber(item.quantity)} × {formatCurrency(item.unitPrice)}</p>
+                <p className="text-muted-foreground">
+                  {formatNumber(item.quantity)} × {formatCurrency(item.unitPrice)}
+                </p>
               </div>
               <p className="font-medium tabular-nums">{formatCurrency(item.total)}</p>
             </li>
@@ -89,19 +106,35 @@ function QuoteView({ token, quote }: { token: string; quote: PublicQuote }) {
         <div className="space-y-1 border-t p-4 text-sm">
           {quote.discount > 0 && (
             <>
-              <p className="flex justify-between"><span>Subtotal</span><span className="tabular-nums">{formatCurrency(quote.subtotal)}</span></p>
-              <p className="flex justify-between"><span>Desconto</span><span className="tabular-nums">−{formatCurrency(quote.discount)}</span></p>
+              <p className="flex justify-between">
+                <span>Subtotal</span>
+                <span className="tabular-nums">{formatCurrency(quote.subtotal)}</span>
+              </p>
+              <p className="flex justify-between">
+                <span>Desconto</span>
+                <span className="tabular-nums">−{formatCurrency(quote.discount)}</span>
+              </p>
             </>
           )}
-          <p className="flex justify-between text-base font-semibold"><span>Total</span><span className="tabular-nums">{formatCurrency(quote.total)}</span></p>
+          <p className="flex justify-between text-base font-semibold">
+            <span>Total</span>
+            <span className="tabular-nums">{formatCurrency(quote.total)}</span>
+          </p>
         </div>
       </section>
 
-      <a href={quotesService.publicPdfUrl(token)} className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+      <a
+        href={quotesService.publicPdfUrl(token)}
+        className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+      >
         <FileDown className="size-4" aria-hidden /> Baixar orçamento em PDF
       </a>
 
-      {error && <p role="alert" className="mt-4 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{error}</p>}
+      {error && (
+        <p role="alert" className="mt-4 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+          {error}
+        </p>
+      )}
 
       {quote.state === 'Pending' ? (
         <section className="mt-6 grid gap-3">
@@ -119,11 +152,17 @@ function QuoteView({ token, quote }: { token: string; quote: PublicQuote }) {
             </div>
           ) : (
             <div className="grid gap-2">
-              <label htmlFor="rejectReason" className="text-sm font-medium">Conte o motivo para a oficina</label>
+              <label htmlFor="rejectReason" className="text-sm font-medium">
+                Conte o motivo para a oficina
+              </label>
               <Textarea id="rejectReason" rows={3} maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />
               <div className="grid gap-2 sm:grid-cols-2">
-                <Button variant="outline" disabled={busy} onClick={() => setRejecting(false)}>Voltar</Button>
-                <Button variant="destructive" disabled={!reason.trim() || busy} onClick={() => reject.mutate()}>Confirmar recusa</Button>
+                <Button variant="outline" disabled={busy} onClick={() => setRejecting(false)}>
+                  Voltar
+                </Button>
+                <Button variant="destructive" disabled={!reason.trim() || busy} onClick={() => reject.mutate()}>
+                  Confirmar recusa
+                </Button>
               </div>
             </div>
           )}

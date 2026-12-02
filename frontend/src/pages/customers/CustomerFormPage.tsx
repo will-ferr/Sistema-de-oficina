@@ -52,7 +52,8 @@ const schema = z
     // The address is optional, but once started it must be complete.
     const fields = ['street', 'number', 'district', 'city', 'state', 'zipCode'] as const
     if (fields.some((f) => v[f].trim() !== '') || v.complement.trim() !== '') {
-      for (const f of fields) if (v[f].trim() === '') ctx.addIssue({ code: 'custom', path: [f], message: 'Obrigatório para completar o endereço.' })
+      for (const f of fields)
+        if (v[f].trim() === '') ctx.addIssue({ code: 'custom', path: [f], message: 'Obrigatório para completar o endereço.' })
       if (v.zipCode && onlyDigits(v.zipCode).length !== 8) ctx.addIssue({ code: 'custom', path: ['zipCode'], message: 'CEP inválido.' })
     }
   })
@@ -60,8 +61,21 @@ const schema = z
 type FormValues = z.infer<typeof schema>
 
 const empty: FormValues = {
-  type: 'Individual', name: '', tradeName: '', document: '', phone: '', whatsApp: '', email: '',
-  street: '', number: '', complement: '', district: '', city: '', state: '', zipCode: '', notes: '',
+  type: 'Individual',
+  name: '',
+  tradeName: '',
+  document: '',
+  phone: '',
+  whatsApp: '',
+  email: '',
+  street: '',
+  number: '',
+  complement: '',
+  district: '',
+  city: '',
+  state: '',
+  zipCode: '',
+  notes: '',
 }
 
 function toForm(c: CustomerDetails): FormValues {
@@ -96,7 +110,15 @@ function toInput(v: FormValues): CustomerInput {
     whatsApp: nullable(onlyDigits(v.whatsApp)),
     email: nullable(v.email),
     address: v.street.trim()
-      ? { street: v.street, number: v.number, complement: nullable(v.complement), district: v.district, city: v.city, state: v.state, zipCode: onlyDigits(v.zipCode) }
+      ? {
+          street: v.street,
+          number: v.number,
+          complement: nullable(v.complement),
+          district: v.district,
+          city: v.city,
+          state: v.state,
+          zipCode: onlyDigits(v.zipCode),
+        }
       : null,
     notes: nullable(v.notes),
   }
@@ -142,16 +164,35 @@ function CustomerForm({ customer }: { customer?: CustomerDetails }) {
           <div className="grid gap-4 sm:grid-cols-3">
             <FormField label="Tipo" htmlFor="type" required>
               <NativeSelect {...field('type')}>
-                {optionsOf(personTypeLabels).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                {optionsOf(personTypeLabels).map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
               </NativeSelect>
             </FormField>
-            <FormField label={type === 'Individual' ? 'CPF' : 'CNPJ'} htmlFor="document" error={errors.document?.message} required className="sm:col-span-2">
-              <Input inputMode="numeric" placeholder={type === 'Individual' ? '000.000.000-00' : '00.000.000/0000-00'} {...withMask(field('document'), maskDocument)}
-                onBlur={(e) => form.setValue('document', formatDocument(e.target.value))} />
+            <FormField
+              label={type === 'Individual' ? 'CPF' : 'CNPJ'}
+              htmlFor="document"
+              error={errors.document?.message}
+              required
+              className="sm:col-span-2"
+            >
+              <Input
+                inputMode="numeric"
+                placeholder={type === 'Individual' ? '000.000.000-00' : '00.000.000/0000-00'}
+                {...withMask(field('document'), maskDocument)}
+                onBlur={(e) => form.setValue('document', formatDocument(e.target.value))}
+              />
             </FormField>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField label={type === 'Individual' ? 'Nome completo' : 'Razão social'} htmlFor="name" error={errors.name?.message} required>
+            <FormField
+              label={type === 'Individual' ? 'Nome completo' : 'Razão social'}
+              htmlFor="name"
+              error={errors.name?.message}
+              required
+            >
               <Input {...field('name')} />
             </FormField>
             {type === 'Company' && (
@@ -165,10 +206,19 @@ function CustomerForm({ customer }: { customer?: CustomerDetails }) {
         <FormSection title="Contato">
           <div className="grid gap-4 sm:grid-cols-3">
             <FormField label="Telefone" htmlFor="phone" error={errors.phone?.message} required>
-              <Input inputMode="tel" placeholder="(11) 98765-4321" {...withMask(field('phone'), maskPhone)} onBlur={(e) => form.setValue('phone', formatPhone(e.target.value))} />
+              <Input
+                inputMode="tel"
+                placeholder="(11) 98765-4321"
+                {...withMask(field('phone'), maskPhone)}
+                onBlur={(e) => form.setValue('phone', formatPhone(e.target.value))}
+              />
             </FormField>
             <FormField label="WhatsApp" htmlFor="whatsApp" error={errors.whatsApp?.message}>
-              <Input inputMode="tel" {...withMask(field('whatsApp'), maskPhone)} onBlur={(e) => form.setValue('whatsApp', formatPhone(e.target.value))} />
+              <Input
+                inputMode="tel"
+                {...withMask(field('whatsApp'), maskPhone)}
+                onBlur={(e) => form.setValue('whatsApp', formatPhone(e.target.value))}
+              />
             </FormField>
             <FormField label="E-mail" htmlFor="email" error={errors.email?.message}>
               <Input type="email" {...field('email')} />
@@ -179,7 +229,11 @@ function CustomerForm({ customer }: { customer?: CustomerDetails }) {
         <FormSection title="Endereço" description="Opcional. Se preenchido, deve estar completo.">
           <div className="grid gap-4 sm:grid-cols-6">
             <FormField label="CEP" htmlFor="zipCode" error={errors.zipCode?.message} className="sm:col-span-2">
-              <Input inputMode="numeric" {...withMask(field('zipCode'), maskCep)} onBlur={(e) => form.setValue('zipCode', formatCep(e.target.value))} />
+              <Input
+                inputMode="numeric"
+                {...withMask(field('zipCode'), maskCep)}
+                onBlur={(e) => form.setValue('zipCode', formatCep(e.target.value))}
+              />
             </FormField>
             <FormField label="Rua" htmlFor="street" error={errors.street?.message} className="sm:col-span-4">
               <Input {...field('street')} />
@@ -199,7 +253,11 @@ function CustomerForm({ customer }: { customer?: CustomerDetails }) {
             <FormField label="UF" htmlFor="state" error={errors.state?.message}>
               <NativeSelect {...field('state')}>
                 <option value="">—</option>
-                {UFS.map((uf) => <option key={uf} value={uf}>{uf}</option>)}
+                {UFS.map((uf) => (
+                  <option key={uf} value={uf}>
+                    {uf}
+                  </option>
+                ))}
               </NativeSelect>
             </FormField>
           </div>
@@ -212,8 +270,12 @@ function CustomerForm({ customer }: { customer?: CustomerDetails }) {
         </FormSection>
 
         <div className="flex justify-end gap-2">
-          <Button variant="outline" render={<Link to={customer ? `/clientes/${customer.id}` : '/clientes'} />}>Cancelar</Button>
-          <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? 'Salvando…' : 'Salvar cliente'}</Button>
+          <Button variant="outline" render={<Link to={customer ? `/clientes/${customer.id}` : '/clientes'} />}>
+            Cancelar
+          </Button>
+          <Button type="submit" disabled={mutation.isPending}>
+            {mutation.isPending ? 'Salvando…' : 'Salvar cliente'}
+          </Button>
         </div>
       </form>
     </>

@@ -64,13 +64,17 @@ export function VehicleDetailsPage() {
       />
 
       <Card>
-        <CardHeader><CardTitle>Dados do veículo</CardTitle></CardHeader>
+        <CardHeader>
+          <CardTitle>Dados do veículo</CardTitle>
+        </CardHeader>
         <CardContent>
           <dl className="grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
             <div>
               <dt className="text-xs text-muted-foreground">Proprietário</dt>
               <dd className="mt-0.5">
-                <Link to={`/clientes/${v.customerId}`} className="font-medium hover:underline">{v.customerName}</Link>
+                <Link to={`/clientes/${v.customerId}`} className="font-medium hover:underline">
+                  {v.customerName}
+                </Link>
                 <span className="block text-muted-foreground">{formatPhone(v.customerPhone)}</span>
               </dd>
             </div>

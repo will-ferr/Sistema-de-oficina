@@ -69,7 +69,9 @@ describe('customers', () => {
         const created: CustomerDetails = { ...sent, id: 'new-id', createdAt: '2026-11-17T10:00:00Z', updatedAt: null, vehicles: [] }
         return HttpResponse.json(created, { status: 201 })
       }),
-      http.get('/api/customers/new-id', () => HttpResponse.json({ ...sent, id: 'new-id', createdAt: '2026-11-17T10:00:00Z', updatedAt: null, vehicles: [] })),
+      http.get('/api/customers/new-id', () =>
+        HttpResponse.json({ ...sent, id: 'new-id', createdAt: '2026-11-17T10:00:00Z', updatedAt: null, vehicles: [] }),
+      ),
     )
     renderApp('/clientes/novo', adminUser)
 
@@ -85,7 +87,10 @@ describe('customers', () => {
   it('shows the API conflict next to the form', async () => {
     server.use(
       http.post('/api/customers', () =>
-        HttpResponse.json({ detail: 'Já existe um cliente cadastrado com este CPF/CNPJ.', code: 'conflict', traceId: 't-1' }, { status: 409 }),
+        HttpResponse.json(
+          { detail: 'Já existe um cliente cadastrado com este CPF/CNPJ.', code: 'conflict', traceId: 't-1' },
+          { status: 409 },
+        ),
       ),
     )
     renderApp('/clientes/novo', adminUser)
@@ -127,4 +132,3 @@ describe('unsaved changes', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 })
-

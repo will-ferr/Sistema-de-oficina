@@ -39,7 +39,9 @@ export function ResetPasswordDialog({ user, open, onOpenChange }: { user: User; 
           </FormField>
         </form>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            Cancelar
+          </Button>
           <Button type="submit" form="reset-password" disabled={mutation.isPending}>
             {mutation.isPending ? 'Salvando…' : 'Redefinir'}
           </Button>

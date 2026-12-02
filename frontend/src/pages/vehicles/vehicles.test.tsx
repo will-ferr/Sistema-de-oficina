@@ -7,8 +7,19 @@ import { server } from '@/test/server'
 import type { VehicleInput } from '@/types/registry'
 
 const customer = {
-  id: 'c1', type: 'Individual', name: 'Maria Oliveira', tradeName: null, document: '52998224725', phone: '11987654321',
-  whatsApp: null, email: null, address: null, notes: null, createdAt: '2026-11-01T10:00:00Z', updatedAt: null, vehicles: [],
+  id: 'c1',
+  type: 'Individual',
+  name: 'Maria Oliveira',
+  tradeName: null,
+  document: '52998224725',
+  phone: '11987654321',
+  whatsApp: null,
+  email: null,
+  address: null,
+  notes: null,
+  createdAt: '2026-11-01T10:00:00Z',
+  updatedAt: null,
+  vehicles: [],
 }
 
 describe('vehicles', () => {
@@ -18,7 +29,10 @@ describe('vehicles', () => {
       http.get('/api/customers/c1', () => HttpResponse.json(customer)),
       http.post('/api/vehicles', async ({ request }) => {
         sent = (await request.json()) as VehicleInput
-        return HttpResponse.json({ ...sent, id: 'v1', customerName: 'Maria Oliveira', customerPhone: '11987654321', createdAt: '2026-11-17T00:00:00Z' }, { status: 201 })
+        return HttpResponse.json(
+          { ...sent, id: 'v1', customerName: 'Maria Oliveira', customerPhone: '11987654321', createdAt: '2026-11-17T00:00:00Z' },
+          { status: 201 },
+        )
       }),
     )
     renderApp('/clientes/c1', adminUser)

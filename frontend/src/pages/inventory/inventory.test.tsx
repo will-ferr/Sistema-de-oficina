@@ -10,8 +10,22 @@ import { Permissions } from '@/utils/permissions'
 const page = <T,>(items: T[]) => ({ items, page: 1, pageSize: 20, totalCount: items.length, totalPages: 1 })
 
 const product: Product = {
-  id: 'p1', sku: 'FIL-001', name: 'Filtro de óleo', description: null, categoryId: 'cat', categoryName: 'Filtros', brand: 'Tecfil',
-  supplierId: null, supplierName: null, unit: 'UN', quantityOnHand: 1, minimumStock: 2, costPrice: 20, salePrice: 45, isActive: true, isLowStock: true,
+  id: 'p1',
+  sku: 'FIL-001',
+  name: 'Filtro de óleo',
+  description: null,
+  categoryId: 'cat',
+  categoryName: 'Filtros',
+  brand: 'Tecfil',
+  supplierId: null,
+  supplierName: null,
+  unit: 'UN',
+  quantityOnHand: 1,
+  minimumStock: 2,
+  costPrice: 20,
+  salePrice: 45,
+  isActive: true,
+  isLowStock: true,
 }
 
 function mockDetails() {
@@ -38,7 +52,10 @@ describe('stock', () => {
     mockDetails()
     server.use(
       http.post('/api/products/p1/stock/exit', () =>
-        HttpResponse.json({ detail: 'Estoque insuficiente de Filtro de óleo: disponível 1 UN, necessário 5 UN.', code: 'insufficient_stock' }, { status: 422 }),
+        HttpResponse.json(
+          { detail: 'Estoque insuficiente de Filtro de óleo: disponível 1 UN, necessário 5 UN.', code: 'insufficient_stock' },
+          { status: 422 },
+        ),
       ),
     )
     renderApp('/estoque/p1', adminUser)

@@ -36,8 +36,9 @@ export function UsersPage() {
       {query.isError && <ErrorState error={query.error} onRetry={() => query.refetch()} />}
       {query.data?.length === 0 && <EmptyState title="Nenhum usuário cadastrado" />}
 
-      {query.data && query.data.length > 0 && (
-        isPhone ? (
+      {query.data &&
+        query.data.length > 0 &&
+        (isPhone ? (
           <CardList
             label="Usuários"
             rows={query.data.map((user) => ({
@@ -46,71 +47,81 @@ export function UsersPage() {
               details: [user.email, `Último acesso: ${user.lastLoginAt ? formatDateTime(user.lastLoginAt) : 'nunca'}`],
               badge: (
                 <>
-                  {user.roles.map((role) => <Badge key={role} variant="secondary">{RoleLabels[role] ?? role}</Badge>)}
+                  {user.roles.map((role) => (
+                    <Badge key={role} variant="secondary">
+                      {RoleLabels[role] ?? role}
+                    </Badge>
+                  ))}
                   {!user.isActive && <Badge variant="destructive">Inativo</Badge>}
                 </>
               ),
               muted: !user.isActive,
               actions: (
                 <>
-                  <Button variant="ghost" size="icon-sm" aria-label={`Editar ${user.name}`} onClick={() => setEditing(user)}><Pencil /></Button>
-                  <Button variant="ghost" size="icon-sm" aria-label={`Redefinir senha de ${user.name}`} onClick={() => setResetting(user)}><KeyRound /></Button>
+                  <Button variant="ghost" size="icon-sm" aria-label={`Editar ${user.name}`} onClick={() => setEditing(user)}>
+                    <Pencil />
+                  </Button>
+                  <Button variant="ghost" size="icon-sm" aria-label={`Redefinir senha de ${user.name}`} onClick={() => setResetting(user)}>
+                    <KeyRound />
+                  </Button>
                 </>
               ),
             }))}
           />
         ) : (
-        <div className="rounded-lg border bg-card">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Nome</TableHead>
-                <TableHead className="hidden md:table-cell">E-mail</TableHead>
-                <TableHead>Perfis</TableHead>
-                <TableHead className="hidden sm:table-cell">Situação</TableHead>
-                <TableHead className="hidden lg:table-cell">Último acesso</TableHead>
-                <TableHead className="w-24 text-right">Ações</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {query.data.map((user) => (
-                <TableRow key={user.id}>
-                  <TableCell className="font-medium">{user.name}</TableCell>
-                  <TableCell className="hidden text-muted-foreground md:table-cell">{user.email}</TableCell>
-                  <TableCell>
-                    <div className="flex flex-wrap gap-1">
-                      {user.roles.map((role) => (
-                        <Badge key={role} variant="secondary">
-                          {RoleLabels[role] ?? role}
-                        </Badge>
-                      ))}
-                    </div>
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell">
-                    <Badge variant={user.isActive ? 'outline' : 'destructive'}>{user.isActive ? 'Ativo' : 'Inativo'}</Badge>
-                  </TableCell>
-                  <TableCell className="hidden text-muted-foreground lg:table-cell">
-                    {user.lastLoginAt ? formatDateTime(user.lastLoginAt) : 'Nunca'}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button variant="ghost" size="icon-sm" aria-label={`Editar ${user.name}`} onClick={() => setEditing(user)}>
-                      <Pencil />
-                    </Button>
-                    <Button variant="ghost" size="icon-sm" aria-label={`Redefinir senha de ${user.name}`} onClick={() => setResetting(user)}>
-                      <KeyRound />
-                    </Button>
-                  </TableCell>
+          <div className="rounded-lg border bg-card">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Nome</TableHead>
+                  <TableHead className="hidden md:table-cell">E-mail</TableHead>
+                  <TableHead>Perfis</TableHead>
+                  <TableHead className="hidden sm:table-cell">Situação</TableHead>
+                  <TableHead className="hidden lg:table-cell">Último acesso</TableHead>
+                  <TableHead className="w-24 text-right">Ações</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-        )
-      )}
+              </TableHeader>
+              <TableBody>
+                {query.data.map((user) => (
+                  <TableRow key={user.id}>
+                    <TableCell className="font-medium">{user.name}</TableCell>
+                    <TableCell className="hidden text-muted-foreground md:table-cell">{user.email}</TableCell>
+                    <TableCell>
+                      <div className="flex flex-wrap gap-1">
+                        {user.roles.map((role) => (
+                          <Badge key={role} variant="secondary">
+                            {RoleLabels[role] ?? role}
+                          </Badge>
+                        ))}
+                      </div>
+                    </TableCell>
+                    <TableCell className="hidden sm:table-cell">
+                      <Badge variant={user.isActive ? 'outline' : 'destructive'}>{user.isActive ? 'Ativo' : 'Inativo'}</Badge>
+                    </TableCell>
+                    <TableCell className="hidden text-muted-foreground lg:table-cell">
+                      {user.lastLoginAt ? formatDateTime(user.lastLoginAt) : 'Nunca'}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="ghost" size="icon-sm" aria-label={`Editar ${user.name}`} onClick={() => setEditing(user)}>
+                        <Pencil />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`Redefinir senha de ${user.name}`}
+                        onClick={() => setResetting(user)}
+                      >
+                        <KeyRound />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        ))}
 
-      {editing && (
-        <UserFormDialog user={editing === 'new' ? null : editing} open onOpenChange={(open) => !open && setEditing(null)} />
-      )}
+      {editing && <UserFormDialog user={editing === 'new' ? null : editing} open onOpenChange={(open) => !open && setEditing(null)} />}
       {resetting && <ResetPasswordDialog user={resetting} open onOpenChange={(open) => !open && setResetting(null)} />}
     </>
   )

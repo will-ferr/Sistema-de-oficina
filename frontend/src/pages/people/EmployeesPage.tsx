@@ -60,12 +60,22 @@ export function EmployeesPage() {
       <PageHeader
         title="Funcionários"
         description="Equipe da oficina. Mecânicos ativos podem ser vinculados às ordens de serviço."
-        actions={canManage && <Button onClick={() => setEditing('new')}><Plus aria-hidden /> Novo funcionário</Button>}
+        actions={
+          canManage && (
+            <Button onClick={() => setEditing('new')}>
+              <Plus aria-hidden /> Novo funcionário
+            </Button>
+          )
+        }
       />
       <SearchBar value={list.search} onChange={list.setSearch} placeholder="Buscar por nome, cargo ou especialidade">
         <NativeSelect aria-label="Situação" value={list.filters.status} onChange={(e) => list.setFilter('status', e.target.value)}>
           <option value="">Todas as situações</option>
-          {optionsOf(employeeStatusLabels).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          {optionsOf(employeeStatusLabels).map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
         </NativeSelect>
       </SearchBar>
 
@@ -84,51 +94,64 @@ export function EmployeesPage() {
                 badge: <Badge variant={e.status === 'Active' ? 'outline' : 'secondary'}>{employeeStatusLabels[e.status]}</Badge>,
                 actions: canManage ? (
                   <>
-                    <Button variant="ghost" size="icon-sm" aria-label={`Editar ${e.name}`} onClick={() => setEditing(e)}><Pencil /></Button>
-                    <Button variant="ghost" size="icon-sm" aria-label={`Excluir ${e.name}`} onClick={() => setDeleting(e)}><Trash2 /></Button>
+                    <Button variant="ghost" size="icon-sm" aria-label={`Editar ${e.name}`} onClick={() => setEditing(e)}>
+                      <Pencil />
+                    </Button>
+                    <Button variant="ghost" size="icon-sm" aria-label={`Excluir ${e.name}`} onClick={() => setDeleting(e)}>
+                      <Trash2 />
+                    </Button>
                   </>
                 ) : undefined,
               }))}
             />
           ) : (
-          <div className="rounded-lg border bg-card">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Nome</TableHead>
-                  <TableHead>Cargo</TableHead>
-                  <TableHead className="hidden md:table-cell">Telefone</TableHead>
-                  <TableHead className="hidden lg:table-cell">Contratação</TableHead>
-                  <TableHead className="hidden sm:table-cell">Situação</TableHead>
-                  {canManage && <TableHead className="w-24 text-right">Ações</TableHead>}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {query.data.items.map((e) => (
-                  <TableRow key={e.id}>
-                    <TableCell className="font-medium">{e.name}</TableCell>
-                    <TableCell>
-                      {e.position}
-                      {e.specialty && <span className="block text-xs text-muted-foreground">{e.specialty}</span>}
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell">{formatPhone(e.phone)}</TableCell>
-                    <TableCell className="hidden lg:table-cell">{formatDate(e.hireDate)}</TableCell>
-                    <TableCell className="hidden sm:table-cell">
-                      <Badge variant={e.status === 'Active' ? 'outline' : 'secondary'}>{employeeStatusLabels[e.status]}</Badge>
-                    </TableCell>
-                    {canManage && (
-                      <TableCell className="text-right">
-                        <Button variant="ghost" size="icon-sm" aria-label={`Editar ${e.name}`} onClick={() => setEditing(e)}><Pencil /></Button>
-                        <Button variant="ghost" size="icon-sm" aria-label={`Excluir ${e.name}`} onClick={() => setDeleting(e)}><Trash2 /></Button>
-                      </TableCell>
-                    )}
+            <div className="rounded-lg border bg-card">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Nome</TableHead>
+                    <TableHead>Cargo</TableHead>
+                    <TableHead className="hidden md:table-cell">Telefone</TableHead>
+                    <TableHead className="hidden lg:table-cell">Contratação</TableHead>
+                    <TableHead className="hidden sm:table-cell">Situação</TableHead>
+                    {canManage && <TableHead className="w-24 text-right">Ações</TableHead>}
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                </TableHeader>
+                <TableBody>
+                  {query.data.items.map((e) => (
+                    <TableRow key={e.id}>
+                      <TableCell className="font-medium">{e.name}</TableCell>
+                      <TableCell>
+                        {e.position}
+                        {e.specialty && <span className="block text-xs text-muted-foreground">{e.specialty}</span>}
+                      </TableCell>
+                      <TableCell className="hidden md:table-cell">{formatPhone(e.phone)}</TableCell>
+                      <TableCell className="hidden lg:table-cell">{formatDate(e.hireDate)}</TableCell>
+                      <TableCell className="hidden sm:table-cell">
+                        <Badge variant={e.status === 'Active' ? 'outline' : 'secondary'}>{employeeStatusLabels[e.status]}</Badge>
+                      </TableCell>
+                      {canManage && (
+                        <TableCell className="text-right">
+                          <Button variant="ghost" size="icon-sm" aria-label={`Editar ${e.name}`} onClick={() => setEditing(e)}>
+                            <Pencil />
+                          </Button>
+                          <Button variant="ghost" size="icon-sm" aria-label={`Excluir ${e.name}`} onClick={() => setDeleting(e)}>
+                            <Trash2 />
+                          </Button>
+                        </TableCell>
+                      )}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           )}
-          <Pagination page={query.data.page} totalPages={query.data.totalPages} totalCount={query.data.totalCount} onPageChange={list.setPage} />
+          <Pagination
+            page={query.data.page}
+            totalPages={query.data.totalPages}
+            totalCount={query.data.totalCount}
+            onPageChange={list.setPage}
+          />
         </>
       )}
 
@@ -156,7 +179,10 @@ const schema = z.object({
   specialty: z.string().max(120),
   hireDate: z.string().min(1, 'Informe a data de contratação.'),
   status: z.enum(['Active', 'OnLeave', 'Terminated']),
-  commissionPercent: z.coerce.number<number>().min(0, 'A comissão deve estar entre 0% e 100%.').max(100, 'A comissão deve estar entre 0% e 100%.'),
+  commissionPercent: z.coerce
+    .number<number>()
+    .min(0, 'A comissão deve estar entre 0% e 100%.')
+    .max(100, 'A comissão deve estar entre 0% e 100%.'),
 })
 type FormValues = z.infer<typeof schema>
 
@@ -165,14 +191,36 @@ function EmployeeFormDialog({ employee, onClose }: { employee: Employee | null; 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: employee
-      ? { ...employee, cpf: formatDocument(employee.cpf), phone: formatPhone(employee.phone), email: employee.email ?? '', specialty: employee.specialty ?? '' }
-      : { name: '', cpf: '', phone: '', email: '', position: 'Mecânico', specialty: '', hireDate: todayIso(), status: 'Active', commissionPercent: 0 },
+      ? {
+          ...employee,
+          cpf: formatDocument(employee.cpf),
+          phone: formatPhone(employee.phone),
+          email: employee.email ?? '',
+          specialty: employee.specialty ?? '',
+        }
+      : {
+          name: '',
+          cpf: '',
+          phone: '',
+          email: '',
+          position: 'Mecânico',
+          specialty: '',
+          hireDate: todayIso(),
+          status: 'Active',
+          commissionPercent: 0,
+        },
   })
   const { errors } = form.formState
 
   const mutation = useMutation({
     mutationFn: (v: FormValues) => {
-      const input = { ...v, cpf: onlyDigits(v.cpf), phone: onlyDigits(v.phone), email: v.email.trim() || null, specialty: v.specialty.trim() || null }
+      const input = {
+        ...v,
+        cpf: onlyDigits(v.cpf),
+        phone: onlyDigits(v.phone),
+        email: v.email.trim() || null,
+        specialty: v.specialty.trim() || null,
+      }
       return employee ? employeesService.update(employee.id, input) : employeesService.create(input)
     },
     onSuccess: () => {
@@ -187,31 +235,64 @@ function EmployeeFormDialog({ employee, onClose }: { employee: Employee | null; 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-lg">
-        <DialogHeader><DialogTitle>{employee ? 'Editar funcionário' : 'Novo funcionário'}</DialogTitle></DialogHeader>
+        <DialogHeader>
+          <DialogTitle>{employee ? 'Editar funcionário' : 'Novo funcionário'}</DialogTitle>
+        </DialogHeader>
         <form id="employee-form" className="grid gap-4 sm:grid-cols-2" onSubmit={form.handleSubmit((v) => mutation.mutate(v))} noValidate>
-          <FormField label="Nome" htmlFor="name" error={errors.name?.message} required className="sm:col-span-2"><Input {...field('name')} /></FormField>
+          <FormField label="Nome" htmlFor="name" error={errors.name?.message} required className="sm:col-span-2">
+            <Input {...field('name')} />
+          </FormField>
           <FormField label="CPF" htmlFor="cpf" error={errors.cpf?.message} required>
-            <Input inputMode="numeric" {...withMask(field('cpf'), maskDocument)} onBlur={(e) => form.setValue('cpf', formatDocument(e.target.value))} />
+            <Input
+              inputMode="numeric"
+              {...withMask(field('cpf'), maskDocument)}
+              onBlur={(e) => form.setValue('cpf', formatDocument(e.target.value))}
+            />
           </FormField>
           <FormField label="Telefone" htmlFor="phone" error={errors.phone?.message} required>
-            <Input inputMode="tel" {...withMask(field('phone'), maskPhone)} onBlur={(e) => form.setValue('phone', formatPhone(e.target.value))} />
+            <Input
+              inputMode="tel"
+              {...withMask(field('phone'), maskPhone)}
+              onBlur={(e) => form.setValue('phone', formatPhone(e.target.value))}
+            />
           </FormField>
-          <FormField label="E-mail" htmlFor="email" error={errors.email?.message} className="sm:col-span-2"><Input type="email" {...field('email')} /></FormField>
-          <FormField label="Cargo" htmlFor="position" error={errors.position?.message} required><Input {...field('position')} /></FormField>
-          <FormField label="Especialidade" htmlFor="specialty" error={errors.specialty?.message}><Input placeholder="Ex.: injeção eletrônica" {...field('specialty')} /></FormField>
-          <FormField label="Data de contratação" htmlFor="hireDate" error={errors.hireDate?.message} required><Input type="date" {...field('hireDate')} /></FormField>
+          <FormField label="E-mail" htmlFor="email" error={errors.email?.message} className="sm:col-span-2">
+            <Input type="email" {...field('email')} />
+          </FormField>
+          <FormField label="Cargo" htmlFor="position" error={errors.position?.message} required>
+            <Input {...field('position')} />
+          </FormField>
+          <FormField label="Especialidade" htmlFor="specialty" error={errors.specialty?.message}>
+            <Input placeholder="Ex.: injeção eletrônica" {...field('specialty')} />
+          </FormField>
+          <FormField label="Data de contratação" htmlFor="hireDate" error={errors.hireDate?.message} required>
+            <Input type="date" {...field('hireDate')} />
+          </FormField>
           <FormField label="Situação" htmlFor="status" required>
             <NativeSelect {...field('status')}>
-              {optionsOf(employeeStatusLabels).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              {optionsOf(employeeStatusLabels).map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
             </NativeSelect>
           </FormField>
-          <FormField label="Comissão (%)" htmlFor="commissionPercent" error={errors.commissionPercent?.message} hint="Sobre serviços e mão de obra executados. Use 0 se não houver.">
+          <FormField
+            label="Comissão (%)"
+            htmlFor="commissionPercent"
+            error={errors.commissionPercent?.message}
+            hint="Sobre serviços e mão de obra executados. Use 0 se não houver."
+          >
             <Input type="number" step="0.01" min={0} max={100} inputMode="decimal" {...field('commissionPercent')} />
           </FormField>
         </form>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button type="submit" form="employee-form" disabled={mutation.isPending}>{mutation.isPending ? 'Salvando…' : 'Salvar'}</Button>
+          <Button variant="outline" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button type="submit" form="employee-form" disabled={mutation.isPending}>
+            {mutation.isPending ? 'Salvando…' : 'Salvar'}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -12,7 +12,12 @@ export interface ChartSeries {
   color: string
 }
 
-const compactCurrency = new Intl.NumberFormat('pt-BR', { notation: 'compact', style: 'currency', currency: 'BRL', maximumFractionDigits: 1 })
+const compactCurrency = new Intl.NumberFormat('pt-BR', {
+  notation: 'compact',
+  style: 'currency',
+  currency: 'BRL',
+  maximumFractionDigits: 1,
+})
 
 const axisTick = { fill: 'var(--muted-foreground)', fontSize: 12 }
 
@@ -23,7 +28,17 @@ interface TooltipPayload {
   name?: string
 }
 
-function ChartTooltip({ active, label, payload, format }: { active?: boolean; label?: string | number; payload?: TooltipPayload[]; format: (v: number) => string }) {
+function ChartTooltip({
+  active,
+  label,
+  payload,
+  format,
+}: {
+  active?: boolean
+  label?: string | number
+  payload?: TooltipPayload[]
+  format: (v: number) => string
+}) {
   if (!active || !payload?.length) return null
   return (
     <div className="rounded-lg border bg-popover px-3 py-2 text-xs shadow-md">
@@ -68,7 +83,12 @@ export function ChartCard({
           {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
         </div>
         {rows.length > 0 && (
-          <Button variant="ghost" size="icon-sm" aria-label={showTable ? 'Ver gráfico' : 'Ver tabela'} onClick={() => setShowTable(!showTable)}>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={showTable ? 'Ver gráfico' : 'Ver tabela'}
+            onClick={() => setShowTable(!showTable)}
+          >
             {showTable ? <BarChart3 /> : <Table2 />}
           </Button>
         )}
@@ -82,14 +102,22 @@ export function ChartCard({
               <TableHeader>
                 <TableRow>
                   <TableHead>{categoryLabel}</TableHead>
-                  {series.map((s) => <TableHead key={s.key} className="text-right">{s.label}</TableHead>)}
+                  {series.map((s) => (
+                    <TableHead key={s.key} className="text-right">
+                      {s.label}
+                    </TableHead>
+                  ))}
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {rows.map((row) => (
                   <TableRow key={row.label}>
                     <TableCell>{row.label}</TableCell>
-                    {series.map((s) => <TableCell key={s.key} className="text-right tabular-nums">{format(Number(row[s.key]))}</TableCell>)}
+                    {series.map((s) => (
+                      <TableCell key={s.key} className="text-right tabular-nums">
+                        {format(Number(row[s.key]))}
+                      </TableCell>
+                    ))}
                   </TableRow>
                 ))}
               </TableBody>
@@ -116,7 +144,11 @@ export function ChartCard({
 }
 
 /** Vertical bars grouped by category (time series). */
-export function ColumnChart({ rows, series, format = formatCurrency }: {
+export function ColumnChart({
+  rows,
+  series,
+  format = formatCurrency,
+}: {
   rows: (Record<string, string | number> & { label: string })[]
   series: ChartSeries[]
   format?: (value: number) => string
@@ -130,7 +162,15 @@ export function ColumnChart({ rows, series, format = formatCurrency }: {
           <YAxis tick={axisTick} tickLine={false} axisLine={false} width={64} tickFormatter={(v: number) => compactCurrency.format(v)} />
           <Tooltip cursor={{ fill: 'var(--muted)', opacity: 0.6 }} content={<ChartTooltip format={format} />} />
           {series.map((s) => (
-            <Bar key={s.key} dataKey={s.key} name={s.label} fill={s.color} maxBarSize={24} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+            <Bar
+              key={s.key}
+              dataKey={s.key}
+              name={s.label}
+              fill={s.color}
+              maxBarSize={24}
+              radius={[4, 4, 0, 0]}
+              isAnimationActive={false}
+            />
           ))}
         </BarChart>
       </ResponsiveContainer>
@@ -139,7 +179,11 @@ export function ColumnChart({ rows, series, format = formatCurrency }: {
 }
 
 /** Horizontal bars for rankings, with long names readable on the left. */
-export function RankingChart({ rows, series, format = formatCurrency }: {
+export function RankingChart({
+  rows,
+  series,
+  format = formatCurrency,
+}: {
   rows: (Record<string, string | number> & { label: string })[]
   series: ChartSeries
   format?: (value: number) => string
@@ -152,7 +196,14 @@ export function RankingChart({ rows, series, format = formatCurrency }: {
           <XAxis type="number" hide />
           <YAxis type="category" dataKey="label" tick={axisTick} tickLine={false} axisLine={{ stroke: 'var(--border)' }} width={150} />
           <Tooltip cursor={{ fill: 'var(--muted)', opacity: 0.6 }} content={<ChartTooltip format={format} />} />
-          <Bar dataKey={series.key} name={series.label} fill={series.color} maxBarSize={20} radius={[0, 4, 4, 0]} isAnimationActive={false} />
+          <Bar
+            dataKey={series.key}
+            name={series.label}
+            fill={series.color}
+            maxBarSize={20}
+            radius={[0, 4, 4, 0]}
+            isAnimationActive={false}
+          />
         </BarChart>
       </ResponsiveContainer>
     </div>

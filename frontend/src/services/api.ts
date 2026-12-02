@@ -10,13 +10,7 @@ export class ApiError extends Error {
   readonly traceId?: string
   readonly fieldErrors: Record<string, string[]>
 
-  constructor(params: {
-    status: number
-    message: string
-    code: string
-    traceId?: string
-    fieldErrors?: Record<string, string[]>
-  }) {
+  constructor(params: { status: number; message: string; code: string; traceId?: string; fieldErrors?: Record<string, string[]> }) {
     super(params.message)
     this.name = 'ApiError'
     this.status = params.status

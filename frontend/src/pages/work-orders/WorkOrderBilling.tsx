@@ -44,8 +44,20 @@ export function InvoiceDialog({ order, onClose }: { order: WorkOrderDetails; onC
           <DialogDescription>Total de {formatCurrency(order.total)}. As parcelas vencem mês a mês.</DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 sm:grid-cols-2">
-          <FormField label="Parcelas" htmlFor="invoiceInstallments" required hint={count > 1 ? `${count}x de aprox. ${formatCurrency(order.total / count)}` : undefined}>
-            <Input id="invoiceInstallments" type="number" min={1} max={48} value={installments} onChange={(e) => setInstallments(e.target.value)} />
+          <FormField
+            label="Parcelas"
+            htmlFor="invoiceInstallments"
+            required
+            hint={count > 1 ? `${count}x de aprox. ${formatCurrency(order.total / count)}` : undefined}
+          >
+            <Input
+              id="invoiceInstallments"
+              type="number"
+              min={1}
+              max={48}
+              value={installments}
+              onChange={(e) => setInstallments(e.target.value)}
+            />
           </FormField>
           <FormField label="Primeiro vencimento" htmlFor="invoiceDue" required>
             <Input id="invoiceDue" type="date" value={firstDueDate} onChange={(e) => setFirstDueDate(e.target.value)} />
@@ -53,13 +65,21 @@ export function InvoiceDialog({ order, onClose }: { order: WorkOrderDetails; onC
           <FormField label="Receber a primeira parcela agora" htmlFor="invoiceReceive" className="sm:col-span-2">
             <NativeSelect id="invoiceReceive" value={receive} onChange={(e) => setReceive(e.target.value as PaymentMethod | '')}>
               <option value="">Não, receber depois</option>
-              {Object.entries(paymentMethodLabels).map(([v, l]) => <option key={v} value={v}>Sim, via {l}</option>)}
+              {Object.entries(paymentMethodLabels).map(([v, l]) => (
+                <option key={v} value={v}>
+                  Sim, via {l}
+                </option>
+              ))}
             </NativeSelect>
           </FormField>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button disabled={!valid || save.isPending} onClick={() => save.mutate()}>{save.isPending ? 'Faturando…' : 'Faturar'}</Button>
+          <Button variant="outline" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button disabled={!valid || save.isPending} onClick={() => save.mutate()}>
+            {save.isPending ? 'Faturando…' : 'Faturar'}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -97,14 +117,24 @@ export function WorkOrderFinancePanel({ order }: { order: WorkOrderDetails }) {
 
   return (
     <Card>
-      <CardHeader><CardTitle>Financeiro</CardTitle></CardHeader>
+      <CardHeader>
+        <CardTitle>Financeiro</CardTitle>
+      </CardHeader>
       <CardContent className="grid gap-3 text-sm">
-        <p>Recebido: <strong className="tabular-nums">{formatCurrency(received)}</strong> de {formatCurrency(order.total)}</p>
+        <p>
+          Recebido: <strong className="tabular-nums">{formatCurrency(received)}</strong> de {formatCurrency(order.total)}
+        </p>
         <ul className="divide-y rounded-lg border">
           {query.data.items.map((t) => (
             <li key={t.id}>
-              <button type="button" className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-muted/50" onClick={() => setSelected(t.id)}>
-                <span className="flex-1 tabular-nums">{t.installmentNumber}/{t.installmentCount} · {formatDate(t.dueDate)}</span>
+              <button
+                type="button"
+                className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-muted/50"
+                onClick={() => setSelected(t.id)}
+              >
+                <span className="flex-1 tabular-nums">
+                  {t.installmentNumber}/{t.installmentCount} · {formatDate(t.dueDate)}
+                </span>
                 <span className="font-medium tabular-nums">{formatCurrency(t.amount)}</span>
                 <TransactionStatusBadge transaction={t} />
               </button>
@@ -112,7 +142,9 @@ export function WorkOrderFinancePanel({ order }: { order: WorkOrderDetails }) {
           ))}
         </ul>
         {order.invoicedAt && received === 0 && can(Permissions.financeManage) && !canceling && (
-          <Button size="sm" variant="outline" onClick={() => setCanceling(true)}>Cancelar faturamento</Button>
+          <Button size="sm" variant="outline" onClick={() => setCanceling(true)}>
+            Cancelar faturamento
+          </Button>
         )}
         {canceling && (
           <div className="grid gap-2">
@@ -120,8 +152,12 @@ export function WorkOrderFinancePanel({ order }: { order: WorkOrderDetails }) {
               <Input id="invoiceCancelReason" value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
             </FormField>
             <div className="flex justify-end gap-2">
-              <Button size="sm" variant="outline" onClick={() => setCanceling(false)}>Voltar</Button>
-              <Button size="sm" variant="destructive" disabled={!reason.trim() || cancel.isPending} onClick={() => cancel.mutate()}>Confirmar</Button>
+              <Button size="sm" variant="outline" onClick={() => setCanceling(false)}>
+                Voltar
+              </Button>
+              <Button size="sm" variant="destructive" disabled={!reason.trim() || cancel.isPending} onClick={() => cancel.mutate()}>
+                Confirmar
+              </Button>
             </div>
           </div>
         )}

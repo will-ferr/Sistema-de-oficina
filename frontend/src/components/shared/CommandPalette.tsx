@@ -63,8 +63,12 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
   const entries = useMemo<Entry[]>(() => {
     const query = normalize(term.trim())
     const actions: Entry[] = [
-      ...(can(Permissions.workOrdersManage) ? [{ id: 'new-order', group: 'Ações', label: 'Nova ordem de serviço', icon: Plus, to: '/ordens-servico/nova' }] : []),
-      ...(can(Permissions.customersManage) ? [{ id: 'new-customer', group: 'Ações', label: 'Novo cliente', icon: Plus, to: '/clientes/novo' }] : []),
+      ...(can(Permissions.workOrdersManage)
+        ? [{ id: 'new-order', group: 'Ações', label: 'Nova ordem de serviço', icon: Plus, to: '/ordens-servico/nova' }]
+        : []),
+      ...(can(Permissions.customersManage)
+        ? [{ id: 'new-customer', group: 'Ações', label: 'Novo cliente', icon: Plus, to: '/clientes/novo' }]
+        : []),
     ]
     const pages: Entry[] = visibleNavigation(can).flatMap((g) =>
       g.items.map((i) => ({ id: `page-${i.to}`, group: 'Páginas', label: i.label, detail: g.label, icon: i.icon, to: i.to })),
@@ -74,14 +78,28 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
     const found: Entry[] = searching
       ? [
           ...(orders.data?.items ?? []).map((o) => ({
-            id: `wo-${o.id}`, group: 'Ordens de serviço', label: `${formatOrderNumber(o.number)} · ${formatPlate(o.vehiclePlate)}`,
-            detail: `${o.customerName} · ${statusLabels[o.status]}`, icon: ClipboardList, to: `/ordens-servico/${o.id}`,
+            id: `wo-${o.id}`,
+            group: 'Ordens de serviço',
+            label: `${formatOrderNumber(o.number)} · ${formatPlate(o.vehiclePlate)}`,
+            detail: `${o.customerName} · ${statusLabels[o.status]}`,
+            icon: ClipboardList,
+            to: `/ordens-servico/${o.id}`,
           })),
           ...(vehicles.data?.items ?? []).map((v) => ({
-            id: `v-${v.id}`, group: 'Veículos', label: `${formatPlate(v.plate)} · ${v.brand} ${v.model}`, detail: v.customerName, icon: Car, to: `/veiculos/${v.id}`,
+            id: `v-${v.id}`,
+            group: 'Veículos',
+            label: `${formatPlate(v.plate)} · ${v.brand} ${v.model}`,
+            detail: v.customerName,
+            icon: Car,
+            to: `/veiculos/${v.id}`,
           })),
           ...(customers.data?.items ?? []).map((c) => ({
-            id: `c-${c.id}`, group: 'Clientes', label: c.name, detail: c.documentMasked, icon: User, to: `/clientes/${c.id}`,
+            id: `c-${c.id}`,
+            group: 'Clientes',
+            label: c.name,
+            detail: c.documentMasked,
+            icon: User,
+            to: `/clientes/${c.id}`,
           })),
         ]
       : []
@@ -135,7 +153,11 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
             setActive(0)
           }}
         />
-        {loading && <span className="text-xs text-muted-foreground" role="status">Buscando…</span>}
+        {loading && (
+          <span className="text-xs text-muted-foreground" role="status">
+            Buscando…
+          </span>
+        )}
       </div>
 
       <ul id="palette-results" role="listbox" ref={listRef} className="max-h-[min(60svh,420px)] overflow-y-auto p-1.5">
@@ -149,7 +171,9 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
           lastGroup = entry.group
           return (
             <li key={entry.id} role="presentation">
-              {header && <p className="px-2.5 pt-2.5 pb-1 text-[11px] font-medium tracking-wider text-muted-foreground uppercase">{header}</p>}
+              {header && (
+                <p className="px-2.5 pt-2.5 pb-1 text-[11px] font-medium tracking-wider text-muted-foreground uppercase">{header}</p>
+              )}
               <div
                 id={`palette-${entry.id}`}
                 role="option"
@@ -157,14 +181,21 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
                 data-index={index}
                 onMouseMove={() => setActive(index)}
                 onClick={() => go(entry)}
-                className={cn('flex cursor-pointer items-center gap-3 rounded-md px-2.5 py-2 text-sm', index === active && 'bg-accent text-accent-foreground')}
+                className={cn(
+                  'flex cursor-pointer items-center gap-3 rounded-md px-2.5 py-2 text-sm',
+                  index === active && 'bg-accent text-accent-foreground',
+                )}
               >
                 <entry.icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{entry.label}</span>
                   {entry.detail && <span className="block truncate text-xs text-muted-foreground">{entry.detail}</span>}
                 </span>
-                {index === active ? <CornerDownLeft className="size-3.5 text-muted-foreground" aria-hidden /> : <ArrowRight className="size-3.5 opacity-0" aria-hidden />}
+                {index === active ? (
+                  <CornerDownLeft className="size-3.5 text-muted-foreground" aria-hidden />
+                ) : (
+                  <ArrowRight className="size-3.5 opacity-0" aria-hidden />
+                )}
               </div>
             </li>
           )
@@ -172,8 +203,8 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
       </ul>
 
       <p className="border-t px-3 py-2 text-[11px] text-muted-foreground">
-        <kbd className="rounded border px-1">↑</kbd> <kbd className="rounded border px-1">↓</kbd> navegar · <kbd className="rounded border px-1">Enter</kbd> abrir ·{' '}
-        <kbd className="rounded border px-1">Esc</kbd> fechar
+        <kbd className="rounded border px-1">↑</kbd> <kbd className="rounded border px-1">↓</kbd> navegar ·{' '}
+        <kbd className="rounded border px-1">Enter</kbd> abrir · <kbd className="rounded border px-1">Esc</kbd> fechar
       </p>
     </div>
   )

@@ -1,5 +1,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Ban, Check, CheckCheck, FileDown, FileText, MessageCircle, PackageCheck, PackageSearch, Pencil, Play, Plus, RotateCcw, Send, Trash2, Truck } from 'lucide-react'
+import {
+  Ban,
+  Check,
+  CheckCheck,
+  FileDown,
+  FileText,
+  MessageCircle,
+  PackageCheck,
+  PackageSearch,
+  Pencil,
+  Play,
+  Plus,
+  RotateCcw,
+  Send,
+  Trash2,
+  Truck,
+} from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { toast } from 'sonner'
@@ -75,61 +91,112 @@ function WorkOrderView({ order }: { order: WorkOrderDetails }) {
   const [sendingQuote, setSendingQuote] = useState(false)
 
   const act = useOrderMutation(order, (action: WorkOrderAction) => workOrdersService.act(order.id, action), 'Status atualizado.')
-  const apply = useOrderMutation(order, (itemId: string) => workOrdersService.applyPart(order.id, itemId), 'Peça aplicada e baixada do estoque.')
+  const apply = useOrderMutation(
+    order,
+    (itemId: string) => workOrdersService.applyPart(order.id, itemId),
+    'Peça aplicada e baixada do estoque.',
+  )
   const remove = useOrderMutation(order, (itemId: string) => workOrdersService.removeItem(order.id, itemId), 'Item removido.')
 
   const canManage = can(Permissions.workOrdersManage)
   const canExecute = can(Permissions.workOrdersExecute)
   const itemsEditable = canManage && editableStatuses.includes(order.status)
   const busy = act.isPending
-  const canInvoice = (order.status === 'Completed' || order.status === 'Delivered') && !order.invoicedAt && order.total > 0
-    && (can(Permissions.financeManage) || canManage)
+  const canInvoice =
+    (order.status === 'Completed' || order.status === 'Delivered') &&
+    !order.invoicedAt &&
+    order.total > 0 &&
+    (can(Permissions.financeManage) || canManage)
 
   const isPhone = useIsPhone()
   const pdf = useQuotePdf(order)
   const status = order.status
   const contactPhone = order.customerWhatsApp ?? order.customerPhone
-  const step = (action: WorkOrderAction, label: string, icon: ReactNode, primary = true): OrderAction =>
-    ({ key: action, label, icon, primary, disabled: busy, run: () => act.mutate(action) })
+  const step = (action: WorkOrderAction, label: string, icon: ReactNode, primary = true): OrderAction => ({
+    key: action,
+    label,
+    icon,
+    primary,
+    disabled: busy,
+    run: () => act.mutate(action),
+  })
 
   // In the order the buttons appear; the first "primary" one is the step's main action.
   const actions: OrderAction[] = [
-    order.items.length > 0 && { key: 'pdf', label: 'Orçamento (PDF)', icon: <FileDown aria-hidden />, disabled: pdf.isPending, run: () => pdf.mutate() },
-    status === 'AwaitingApproval' && canManage && order.items.length > 0 &&
-      { key: 'send-quote', label: 'Enviar para aprovação', icon: <Send aria-hidden />, run: () => setSendingQuote(true) },
+    order.items.length > 0 && {
+      key: 'pdf',
+      label: 'Orçamento (PDF)',
+      icon: <FileDown aria-hidden />,
+      disabled: pdf.isPending,
+      run: () => pdf.mutate(),
+    },
+    status === 'AwaitingApproval' &&
+      canManage &&
+      order.items.length > 0 && {
+        key: 'send-quote',
+        label: 'Enviar para aprovação',
+        icon: <Send aria-hidden />,
+        run: () => setSendingQuote(true),
+      },
     status === 'AwaitingApproval' && can(Permissions.workOrdersApprove) && step('approve', 'Aprovar', <Check aria-hidden />),
     status === 'Approved' && canExecute && step('start', 'Iniciar execução', <Play aria-hidden />),
     status === 'WaitingParts' && canExecute && step('start', 'Retomar execução', <Play aria-hidden />),
     status === 'InProgress' && canExecute && step('complete', 'Concluir', <CheckCheck aria-hidden />),
     status === 'InProgress' && canExecute && step('wait-parts', 'Aguardar peças', <PackageSearch aria-hidden />, false),
     canInvoice && { key: 'invoice', label: 'Faturar', icon: <FileText aria-hidden />, primary: true, run: () => setInvoicing(true) },
-    status === 'Completed' && !!contactPhone && {
-      key: 'notify',
-      label: 'Avisar cliente',
-      icon: <MessageCircle aria-hidden />,
-      href: whatsAppUrl(contactPhone, messages.vehicleReady({
-        workshop: workshop.name, customer: order.customerName, brand: order.vehicleBrand, model: order.vehicleModel,
-        plate: order.vehiclePlate, order: formatOrderNumber(order.number), total: order.total,
-      })),
-    },
+    status === 'Completed' &&
+      !!contactPhone && {
+        key: 'notify',
+        label: 'Avisar cliente',
+        icon: <MessageCircle aria-hidden />,
+        href: whatsAppUrl(
+          contactPhone,
+          messages.vehicleReady({
+            workshop: workshop.name,
+            customer: order.customerName,
+            brand: order.vehicleBrand,
+            model: order.vehicleModel,
+            plate: order.vehiclePlate,
+            order: formatOrderNumber(order.number),
+            total: order.total,
+          }),
+        ),
+      },
     status === 'Completed' && canManage && step('deliver', 'Entregar veículo', <Truck aria-hidden />),
-    status === 'Completed' && can(Permissions.workOrdersReopen) && !order.invoicedAt &&
-      { key: 'reopen', label: 'Reabrir', icon: <RotateCcw aria-hidden />, run: () => setReasonDialog('reopen') },
-    cancelableStatuses.includes(status) && can(Permissions.workOrdersCancel) &&
-      { key: 'cancel', label: 'Cancelar OS', icon: <Ban aria-hidden />, destructive: true, run: () => setReasonDialog('cancel') },
+    status === 'Completed' &&
+      can(Permissions.workOrdersReopen) &&
+      !order.invoicedAt && { key: 'reopen', label: 'Reabrir', icon: <RotateCcw aria-hidden />, run: () => setReasonDialog('reopen') },
+    cancelableStatuses.includes(status) &&
+      can(Permissions.workOrdersCancel) && {
+        key: 'cancel',
+        label: 'Cancelar OS',
+        icon: <Ban aria-hidden />,
+        destructive: true,
+        run: () => setReasonDialog('cancel'),
+      },
   ].filter((a): a is OrderAction => !!a)
 
   const itemActions = (item: WorkOrderItem) => (
     <>
       {item.stockStatus === 'Pending' && order.status === 'InProgress' && canExecute && (
-        <Button variant="ghost" size="icon-sm" aria-label={`Aplicar ${item.description}`} disabled={apply.isPending} onClick={() => apply.mutate(item.id)}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={`Aplicar ${item.description}`}
+          disabled={apply.isPending}
+          onClick={() => apply.mutate(item.id)}
+        >
           <PackageCheck />
         </Button>
       )}
       {itemsEditable && (
         <>
-          <Button variant="ghost" size="icon-sm" aria-label={`Editar ${item.description}`} onClick={() => setItemDialog(item)}><Pencil /></Button>
-          <Button variant="ghost" size="icon-sm" aria-label={`Remover ${item.description}`} onClick={() => setRemoving(item)}><Trash2 /></Button>
+          <Button variant="ghost" size="icon-sm" aria-label={`Editar ${item.description}`} onClick={() => setItemDialog(item)}>
+            <Pencil />
+          </Button>
+          <Button variant="ghost" size="icon-sm" aria-label={`Remover ${item.description}`} onClick={() => setRemoving(item)}>
+            <Trash2 />
+          </Button>
         </>
       )}
     </>
@@ -154,7 +221,10 @@ function WorkOrderView({ order }: { order: WorkOrderDetails }) {
       <WorkOrderProgress status={order.status} />
 
       {order.status === 'AwaitingApproval' && order.customerRejectionReason && (
-        <p role="status" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100">
+        <p
+          role="status"
+          className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-100"
+        >
           O cliente recusou o orçamento pelo link. Motivo: {order.customerRejectionReason}
         </p>
       )}
@@ -174,7 +244,11 @@ function WorkOrderView({ order }: { order: WorkOrderDetails }) {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle>Serviços e peças</CardTitle>
-              {itemsEditable && <Button size="sm" onClick={() => setItemDialog('new')}><Plus aria-hidden /> Adicionar item</Button>}
+              {itemsEditable && (
+                <Button size="sm" onClick={() => setItemDialog('new')}>
+                  <Plus aria-hidden /> Adicionar item
+                </Button>
+              )}
             </CardHeader>
             <CardContent>
               {order.items.length === 0 ? (
@@ -189,7 +263,9 @@ function WorkOrderView({ order }: { order: WorkOrderDetails }) {
                       <TableHead className="text-right">Qtd.</TableHead>
                       <TableHead className="hidden text-right sm:table-cell">Unitário</TableHead>
                       <TableHead className="text-right">Total</TableHead>
-                      <TableHead className="w-24 text-right"><span className="sr-only">Ações</span></TableHead>
+                      <TableHead className="w-24 text-right">
+                        <span className="sr-only">Ações</span>
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -203,22 +279,45 @@ function WorkOrderView({ order }: { order: WorkOrderDetails }) {
                             <PartStatus item={item} />
                           </div>
                         </TableCell>
-                        <TableCell className="text-right tabular-nums">{formatNumber(item.quantity)}{item.unit ? ` ${item.unit}` : ''}</TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {formatNumber(item.quantity)}
+                          {item.unit ? ` ${item.unit}` : ''}
+                        </TableCell>
                         <TableCell className="hidden text-right tabular-nums sm:table-cell">{formatCurrency(item.unitPrice)}</TableCell>
                         <TableCell className="text-right font-medium tabular-nums">
                           {formatCurrency(item.total)}
-                          {item.discount > 0 && <span className="block text-xs font-normal text-muted-foreground">desc. {formatCurrency(item.discount)}</span>}
+                          {item.discount > 0 && (
+                            <span className="block text-xs font-normal text-muted-foreground">desc. {formatCurrency(item.discount)}</span>
+                          )}
                         </TableCell>
                         <TableCell className="text-right whitespace-nowrap">{itemActions(item)}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
                   <TableFooter>
-                    <TableRow><TableCell colSpan={3} className="text-right">Subtotal</TableCell><TableCell className="text-right tabular-nums">{formatCurrency(order.subtotal)}</TableCell><TableCell /></TableRow>
+                    <TableRow>
+                      <TableCell colSpan={3} className="text-right">
+                        Subtotal
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">{formatCurrency(order.subtotal)}</TableCell>
+                      <TableCell />
+                    </TableRow>
                     {order.discount > 0 && (
-                      <TableRow><TableCell colSpan={3} className="text-right">Desconto</TableCell><TableCell className="text-right tabular-nums">−{formatCurrency(order.discount)}</TableCell><TableCell /></TableRow>
+                      <TableRow>
+                        <TableCell colSpan={3} className="text-right">
+                          Desconto
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">−{formatCurrency(order.discount)}</TableCell>
+                        <TableCell />
+                      </TableRow>
                     )}
-                    <TableRow className="text-base"><TableCell colSpan={3} className="text-right font-semibold">Total</TableCell><TableCell className="text-right font-semibold tabular-nums">{formatCurrency(order.total)}</TableCell><TableCell /></TableRow>
+                    <TableRow className="text-base">
+                      <TableCell colSpan={3} className="text-right font-semibold">
+                        Total
+                      </TableCell>
+                      <TableCell className="text-right font-semibold tabular-nums">{formatCurrency(order.total)}</TableCell>
+                      <TableCell />
+                    </TableRow>
                   </TableFooter>
                 </Table>
               )}
@@ -232,29 +331,41 @@ function WorkOrderView({ order }: { order: WorkOrderDetails }) {
         <div className="grid content-start gap-4">
           <WorkOrderFinancePanel order={order} />
           <Card>
-            <CardHeader><CardTitle>Cliente e veículo</CardTitle></CardHeader>
+            <CardHeader>
+              <CardTitle>Cliente e veículo</CardTitle>
+            </CardHeader>
             <CardContent className="grid gap-3 text-sm">
               <div>
-                <Link to={`/clientes/${order.customerId}`} className="font-medium hover:underline">{order.customerName}</Link>
+                <Link to={`/clientes/${order.customerId}`} className="font-medium hover:underline">
+                  {order.customerName}
+                </Link>
                 <p className="text-muted-foreground">{formatPhone(order.customerPhone)}</p>
               </div>
               <div>
-                <Link to={`/veiculos/${order.vehicleId}`} className="font-mono font-semibold hover:underline">{formatPlate(order.vehiclePlate)}</Link>
-                <p className="text-muted-foreground">{order.vehicleBrand} {order.vehicleModel} {order.vehicleModelYear}</p>
+                <Link to={`/veiculos/${order.vehicleId}`} className="font-mono font-semibold hover:underline">
+                  {formatPlate(order.vehiclePlate)}
+                </Link>
+                <p className="text-muted-foreground">
+                  {order.vehicleBrand} {order.vehicleModel} {order.vehicleModelYear}
+                </p>
                 <p className="text-muted-foreground">Entrada com {formatNumber(order.entryMileage)} km</p>
               </div>
             </CardContent>
           </Card>
 
           <Card>
-            <CardHeader><CardTitle>Histórico</CardTitle></CardHeader>
+            <CardHeader>
+              <CardTitle>Histórico</CardTitle>
+            </CardHeader>
             <CardContent>
               <ol className="relative grid gap-4 border-l pl-4">
                 {order.history.map((h) => (
                   <li key={h.id} className="relative text-sm">
                     <span className="absolute top-1.5 -left-[1.3rem] size-2 rounded-full bg-primary" aria-hidden />
                     <p>{h.description}</p>
-                    <p className="text-xs text-muted-foreground">{h.userName ?? 'Sistema'} · {formatDateTime(h.createdAt)}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {h.userName ?? 'Sistema'} · {formatDateTime(h.createdAt)}
+                    </p>
                   </li>
                 ))}
               </ol>
@@ -271,7 +382,11 @@ function WorkOrderView({ order }: { order: WorkOrderDetails }) {
         open={!!removing}
         onOpenChange={(open) => !open && setRemoving(null)}
         title="Remover item?"
-        description={removing?.stockStatus === 'Applied' ? 'Esta peça já foi aplicada e será devolvida ao estoque.' : `"${removing?.description}" sairá da ordem de serviço.`}
+        description={
+          removing?.stockStatus === 'Applied'
+            ? 'Esta peça já foi aplicada e será devolvida ao estoque.'
+            : `"${removing?.description}" sairá da ordem de serviço.`
+        }
         confirmLabel="Remover"
         destructive
         pending={remove.isPending}
@@ -298,7 +413,8 @@ function ItemCards({ order, actions }: { order: WorkOrderDetails; actions: (item
               </div>
               <div className="mt-1 flex items-baseline justify-between gap-2 text-sm tabular-nums">
                 <span className="text-muted-foreground">
-                  {formatNumber(item.quantity)}{item.unit ? ` ${item.unit}` : ''} × {formatCurrency(item.unitPrice)}
+                  {formatNumber(item.quantity)}
+                  {item.unit ? ` ${item.unit}` : ''} × {formatCurrency(item.unitPrice)}
                   {item.discount > 0 && ` − ${formatCurrency(item.discount)}`}
                 </span>
                 <span className="font-medium">{formatCurrency(item.total)}</span>
@@ -309,19 +425,44 @@ function ItemCards({ order, actions }: { order: WorkOrderDetails; actions: (item
         ))}
       </ul>
       <dl className="mt-1 grid gap-1 rounded-lg bg-muted/50 px-3 py-2.5 text-sm tabular-nums">
-        <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatCurrency(order.subtotal)}</dd></div>
-        {order.discount > 0 && <div className="flex justify-between"><dt>Desconto</dt><dd>−{formatCurrency(order.discount)}</dd></div>}
-        <div className="flex justify-between text-base font-semibold"><dt>Total</dt><dd>{formatCurrency(order.total)}</dd></div>
+        <div className="flex justify-between">
+          <dt>Subtotal</dt>
+          <dd>{formatCurrency(order.subtotal)}</dd>
+        </div>
+        {order.discount > 0 && (
+          <div className="flex justify-between">
+            <dt>Desconto</dt>
+            <dd>−{formatCurrency(order.discount)}</dd>
+          </div>
+        )}
+        <div className="flex justify-between text-base font-semibold">
+          <dt>Total</dt>
+          <dd>{formatCurrency(order.total)}</dd>
+        </div>
       </dl>
     </div>
   )
 }
 
 function PartStatus({ item }: { item: WorkOrderItem }) {
-  if (item.stockStatus === 'Applied') return <Badge variant="outline" className="text-[10px]">Aplicada</Badge>
-  if (item.stockStatus === 'Returned') return <Badge variant="outline" className="text-[10px]">Devolvida ao estoque</Badge>
+  if (item.stockStatus === 'Applied')
+    return (
+      <Badge variant="outline" className="text-[10px]">
+        Aplicada
+      </Badge>
+    )
+  if (item.stockStatus === 'Returned')
+    return (
+      <Badge variant="outline" className="text-[10px]">
+        Devolvida ao estoque
+      </Badge>
+    )
   if (item.stockStatus === 'Pending' && item.availableStock !== null && item.availableStock < item.quantity)
-    return <Badge variant="destructive" className="text-[10px]">Estoque insuficiente ({formatNumber(item.availableStock)})</Badge>
+    return (
+      <Badge variant="destructive" className="text-[10px]">
+        Estoque insuficiente ({formatNumber(item.availableStock)})
+      </Badge>
+    )
   return null
 }
 
@@ -339,7 +480,9 @@ function AttendanceCard({ order }: { order: WorkOrderDetails }) {
       <CardHeader className="flex flex-row items-center justify-between">
         <CardTitle>Atendimento</CardTitle>
         {open && can(Permissions.workOrdersManage) && (
-          <Button size="sm" variant="outline" onClick={() => setDetails(true)}><Pencil aria-hidden /> Editar dados</Button>
+          <Button size="sm" variant="outline" onClick={() => setDetails(true)}>
+            <Pencil aria-hidden /> Editar dados
+          </Button>
         )}
       </CardHeader>
       <CardContent className="grid gap-4 text-sm">
@@ -350,14 +493,32 @@ function AttendanceCard({ order }: { order: WorkOrderDetails }) {
         <div>
           <div className="flex items-center justify-between">
             <h3 className="text-xs text-muted-foreground">Diagnóstico técnico</h3>
-            {canDiagnose && !editing && <Button size="xs" variant="ghost" onClick={() => setEditing(true)}>{order.diagnosis ? 'Editar' : 'Registrar'}</Button>}
+            {canDiagnose && !editing && (
+              <Button size="xs" variant="ghost" onClick={() => setEditing(true)}>
+                {order.diagnosis ? 'Editar' : 'Registrar'}
+              </Button>
+            )}
           </div>
           {editing ? (
             <div className="mt-1 grid gap-2">
-              <Textarea aria-label="Diagnóstico técnico" rows={4} value={diagnosis} onChange={(e) => setDiagnosis(e.target.value)} maxLength={4000} />
+              <Textarea
+                aria-label="Diagnóstico técnico"
+                rows={4}
+                value={diagnosis}
+                onChange={(e) => setDiagnosis(e.target.value)}
+                maxLength={4000}
+              />
               <div className="flex justify-end gap-2">
-                <Button size="sm" variant="outline" onClick={() => setEditing(false)}>Cancelar</Button>
-                <Button size="sm" disabled={!diagnosis.trim() || save.isPending} onClick={() => save.mutate(diagnosis, { onSuccess: () => setEditing(false) })}>Salvar diagnóstico</Button>
+                <Button size="sm" variant="outline" onClick={() => setEditing(false)}>
+                  Cancelar
+                </Button>
+                <Button
+                  size="sm"
+                  disabled={!diagnosis.trim() || save.isPending}
+                  onClick={() => save.mutate(diagnosis, { onSuccess: () => setEditing(false) })}
+                >
+                  Salvar diagnóstico
+                </Button>
               </div>
             </div>
           ) : (
@@ -383,14 +544,22 @@ function DetailsDialog({ order, onClose }: { order: WorkOrderDetails; onClose: (
   const [discount, setDiscount] = useState(String(order.discount))
   const save = useOrderMutation(
     order,
-    () => workOrdersService.update(order.id, { reportedProblem: problem, expectedDeliveryAt: expected || null, internalNotes: notes.trim() || null, discount: Number(discount) || 0 }),
+    () =>
+      workOrdersService.update(order.id, {
+        reportedProblem: problem,
+        expectedDeliveryAt: expected || null,
+        internalNotes: notes.trim() || null,
+        discount: Number(discount) || 0,
+      }),
     'Dados atualizados.',
   )
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-lg">
-        <DialogHeader><DialogTitle>Editar dados da OS</DialogTitle></DialogHeader>
+        <DialogHeader>
+          <DialogTitle>Editar dados da OS</DialogTitle>
+        </DialogHeader>
         <div className="grid gap-4">
           <FormField label="Problema relatado" htmlFor="problem" required>
             <Textarea id="problem" rows={3} value={problem} onChange={(e) => setProblem(e.target.value)} />
@@ -408,8 +577,12 @@ function DetailsDialog({ order, onClose }: { order: WorkOrderDetails; onClose: (
           </FormField>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button disabled={!problem.trim() || save.isPending} onClick={() => save.mutate(undefined, { onSuccess: onClose })}>Salvar</Button>
+          <Button variant="outline" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button disabled={!problem.trim() || save.isPending} onClick={() => save.mutate(undefined, { onSuccess: onClose })}>
+            Salvar
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -438,8 +611,14 @@ function ReasonDialog({ order, kind, onClose }: { order: WorkOrderDetails; kind:
           <Textarea id="reason" rows={3} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />
         </FormField>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Voltar</Button>
-          <Button variant={isCancel ? 'destructive' : 'default'} disabled={!reason.trim() || save.isPending} onClick={() => save.mutate(reason, { onSuccess: onClose })}>
+          <Button variant="outline" onClick={onClose}>
+            Voltar
+          </Button>
+          <Button
+            variant={isCancel ? 'destructive' : 'default'}
+            disabled={!reason.trim() || save.isPending}
+            onClick={() => save.mutate(reason, { onSuccess: onClose })}
+          >
             {isCancel ? 'Cancelar OS' : 'Reabrir'}
           </Button>
         </DialogFooter>

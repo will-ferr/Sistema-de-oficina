@@ -41,11 +41,7 @@ describe('api client', () => {
   })
 
   it('falls back to the X-Trace-Id header when the body has no trace id', async () => {
-    server.use(
-      http.get('/api/anything', () =>
-        HttpResponse.text('boom', { status: 502, headers: { 'X-Trace-Id': 'from-header' } }),
-      ),
-    )
+    server.use(http.get('/api/anything', () => HttpResponse.text('boom', { status: 502, headers: { 'X-Trace-Id': 'from-header' } })))
 
     const error = await captureError(api.get('/api/anything'))
 
@@ -72,9 +68,7 @@ describe('api client', () => {
     configureAuth({ refresh, onSessionExpired: vi.fn() })
     server.use(
       http.get('/api/protected', ({ request }) =>
-        request.headers.get('Authorization') === 'Bearer fresh'
-          ? HttpResponse.json({ ok: true })
-          : new HttpResponse(null, { status: 401 }),
+        request.headers.get('Authorization') === 'Bearer fresh' ? HttpResponse.json({ ok: true }) : new HttpResponse(null, { status: 401 }),
       ),
     )
 

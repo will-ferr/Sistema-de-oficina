@@ -23,7 +23,8 @@ import { ProductFormDialog } from './ProductFormDialog'
 
 export function StockLevelBadge({ product }: { product: Product }) {
   if (product.quantityOnHand === 0) return <Badge variant="destructive">Sem estoque</Badge>
-  if (product.isLowStock) return <Badge className="bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">Estoque baixo</Badge>
+  if (product.isLowStock)
+    return <Badge className="bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">Estoque baixo</Badge>
   return null
 }
 
@@ -51,7 +52,13 @@ export function StockPage() {
       <PageHeader
         title="Estoque"
         description="Peças e produtos, saldos e movimentações."
-        actions={can(Permissions.stockManage) && <Button onClick={() => setCreating(true)}><Plus aria-hidden /> Novo produto</Button>}
+        actions={
+          can(Permissions.stockManage) && (
+            <Button onClick={() => setCreating(true)}>
+              <Plus aria-hidden /> Novo produto
+            </Button>
+          )
+        }
       />
 
       {lowCount > 0 && list.filters.lowStock !== 'true' && (
@@ -66,7 +73,9 @@ export function StockPage() {
       )}
       {lowCount > 0 && can(Permissions.stockManage) && (
         <p className="-mt-2 mb-4 text-sm">
-          <Link to="/compras/novo" className="font-medium text-primary hover:underline">Gerar pedido de compra com os itens em falta</Link>
+          <Link to="/compras/novo" className="font-medium text-primary hover:underline">
+            Gerar pedido de compra com os itens em falta
+          </Link>
         </p>
       )}
 
@@ -78,11 +87,23 @@ export function StockPage() {
 
         <TabsContent value="produtos">
           <SearchBar value={list.search} onChange={list.setSearch} placeholder="Buscar por nome, SKU ou marca">
-            <NativeSelect aria-label="Categoria" value={list.filters.categoryId} onChange={(e) => list.setFilter('categoryId', e.target.value)}>
+            <NativeSelect
+              aria-label="Categoria"
+              value={list.filters.categoryId}
+              onChange={(e) => list.setFilter('categoryId', e.target.value)}
+            >
               <option value="">Todas as categorias</option>
-              {categories.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              {categories.data?.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
             </NativeSelect>
-            <NativeSelect aria-label="Nível de estoque" value={list.filters.lowStock} onChange={(e) => list.setFilter('lowStock', e.target.value)}>
+            <NativeSelect
+              aria-label="Nível de estoque"
+              value={list.filters.lowStock}
+              onChange={(e) => list.setFilter('lowStock', e.target.value)}
+            >
               <option value="">Todos os níveis</option>
               <option value="true">Estoque baixo</option>
             </NativeSelect>
@@ -107,45 +128,65 @@ export function StockPage() {
                   }))}
                 />
               ) : (
-              <div className="rounded-lg border bg-card">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Produto</TableHead>
-                      <TableHead className="hidden md:table-cell">Categoria</TableHead>
-                      <TableHead className="text-right">Saldo</TableHead>
-                      <TableHead className="hidden text-right sm:table-cell">Mínimo</TableHead>
-                      <TableHead className="hidden text-right lg:table-cell">Custo</TableHead>
-                      <TableHead className="hidden text-right sm:table-cell">Venda</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {query.data.items.map((p) => (
-                      <TableRow key={p.id} className={p.isActive ? 'cursor-pointer' : 'cursor-pointer opacity-60'} onClick={() => navigate(`/estoque/${p.id}`)}>
-                        <TableCell>
-                          <Link to={`/estoque/${p.id}`} className="font-medium hover:underline" onClick={(e) => e.stopPropagation()}>{p.name}</Link>
-                          <span className="block font-mono text-xs text-muted-foreground">{p.sku}{p.brand ? ` · ${p.brand}` : ''}</span>
-                        </TableCell>
-                        <TableCell className="hidden md:table-cell">{p.categoryName}</TableCell>
-                        <TableCell className="text-right">
-                          <span className="font-medium tabular-nums">{formatNumber(p.quantityOnHand)} {p.unit}</span>
-                          <div className="mt-0.5"><StockLevelBadge product={p} /></div>
-                        </TableCell>
-                        <TableCell className="hidden text-right tabular-nums sm:table-cell">{formatNumber(p.minimumStock)}</TableCell>
-                        <TableCell className="hidden text-right tabular-nums lg:table-cell">{formatCurrency(p.costPrice)}</TableCell>
-                        <TableCell className="hidden text-right tabular-nums sm:table-cell">{formatCurrency(p.salePrice)}</TableCell>
+                <div className="rounded-lg border bg-card">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Produto</TableHead>
+                        <TableHead className="hidden md:table-cell">Categoria</TableHead>
+                        <TableHead className="text-right">Saldo</TableHead>
+                        <TableHead className="hidden text-right sm:table-cell">Mínimo</TableHead>
+                        <TableHead className="hidden text-right lg:table-cell">Custo</TableHead>
+                        <TableHead className="hidden text-right sm:table-cell">Venda</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
+                    </TableHeader>
+                    <TableBody>
+                      {query.data.items.map((p) => (
+                        <TableRow
+                          key={p.id}
+                          className={p.isActive ? 'cursor-pointer' : 'cursor-pointer opacity-60'}
+                          onClick={() => navigate(`/estoque/${p.id}`)}
+                        >
+                          <TableCell>
+                            <Link to={`/estoque/${p.id}`} className="font-medium hover:underline" onClick={(e) => e.stopPropagation()}>
+                              {p.name}
+                            </Link>
+                            <span className="block font-mono text-xs text-muted-foreground">
+                              {p.sku}
+                              {p.brand ? ` · ${p.brand}` : ''}
+                            </span>
+                          </TableCell>
+                          <TableCell className="hidden md:table-cell">{p.categoryName}</TableCell>
+                          <TableCell className="text-right">
+                            <span className="font-medium tabular-nums">
+                              {formatNumber(p.quantityOnHand)} {p.unit}
+                            </span>
+                            <div className="mt-0.5">
+                              <StockLevelBadge product={p} />
+                            </div>
+                          </TableCell>
+                          <TableCell className="hidden text-right tabular-nums sm:table-cell">{formatNumber(p.minimumStock)}</TableCell>
+                          <TableCell className="hidden text-right tabular-nums lg:table-cell">{formatCurrency(p.costPrice)}</TableCell>
+                          <TableCell className="hidden text-right tabular-nums sm:table-cell">{formatCurrency(p.salePrice)}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
               )}
-              <Pagination page={query.data.page} totalPages={query.data.totalPages} totalCount={query.data.totalCount} onPageChange={list.setPage} />
+              <Pagination
+                page={query.data.page}
+                totalPages={query.data.totalPages}
+                totalCount={query.data.totalCount}
+                onPageChange={list.setPage}
+              />
             </>
           )}
         </TabsContent>
 
-        <TabsContent value="movimentacoes"><MovementsTable /></TabsContent>
+        <TabsContent value="movimentacoes">
+          <MovementsTable />
+        </TabsContent>
       </Tabs>
 
       {creating && <ProductFormDialog product={null} onClose={() => setCreating(false)} />}

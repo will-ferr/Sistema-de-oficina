@@ -41,7 +41,7 @@ export const appointmentStatusLabels: Record<AppointmentStatus, string> = {
 }
 
 const base = '/api/appointments'
-const data = <T,>(r: { data: T }) => r.data
+const data = <T>(r: { data: T }) => r.data
 
 export const appointmentsService = {
   list: (from: string, to: string, mechanicId?: string) =>

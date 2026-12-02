@@ -19,7 +19,10 @@ import { formatNumber, formatPlate } from '@/utils/format'
 import { handleFormError } from '@/utils/form'
 
 const schema = z.object({
-  customer: z.object({ id: z.string(), name: z.string() }).nullable().refine((c) => c !== null, 'Selecione o cliente.'),
+  customer: z
+    .object({ id: z.string(), name: z.string() })
+    .nullable()
+    .refine((c) => c !== null, 'Selecione o cliente.'),
   vehicleId: z.string().min(1, 'Selecione o veículo.'),
   entryMileage: z.coerce.number<number>().int('Informe um número inteiro.').min(0, 'A quilometragem não pode ser negativa.'),
   reportedProblem: z.string().trim().min(1, 'Descreva o problema relatado pelo cliente.').max(2000),
@@ -103,9 +106,18 @@ export function NewWorkOrderPage() {
               htmlFor="vehicleId"
               error={errors.vehicleId?.message}
               required
-              hint={customer && details.data && vehicles.length === 0 ? 'Este cliente não tem veículos. Cadastre um na página do cliente.' : undefined}
+              hint={
+                customer && details.data && vehicles.length === 0
+                  ? 'Este cliente não tem veículos. Cadastre um na página do cliente.'
+                  : undefined
+              }
             >
-              <NativeSelect id="vehicleId" disabled={!customer || vehicles.length === 0} aria-invalid={!!errors.vehicleId} {...form.register('vehicleId')}>
+              <NativeSelect
+                id="vehicleId"
+                disabled={!customer || vehicles.length === 0}
+                aria-invalid={!!errors.vehicleId}
+                {...form.register('vehicleId')}
+              >
                 <option value="">{customer ? 'Selecione…' : 'Selecione o cliente primeiro'}</option>
                 {vehicles.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -115,7 +127,14 @@ export function NewWorkOrderPage() {
               </NativeSelect>
             </FormField>
             <FormField label="Quilometragem de entrada" htmlFor="entryMileage" error={errors.entryMileage?.message} required>
-              <Input id="entryMileage" type="number" min={0} inputMode="numeric" aria-invalid={!!errors.entryMileage} {...form.register('entryMileage')} />
+              <Input
+                id="entryMileage"
+                type="number"
+                min={0}
+                inputMode="numeric"
+                aria-invalid={!!errors.entryMileage}
+                {...form.register('entryMileage')}
+              />
             </FormField>
             <FormField label="Previsão de entrega" htmlFor="expectedDeliveryAt" error={errors.expectedDeliveryAt?.message}>
               <Input id="expectedDeliveryAt" type="date" {...form.register('expectedDeliveryAt')} />
@@ -127,14 +146,23 @@ export function NewWorkOrderPage() {
           <FormField label="Problema relatado pelo cliente" htmlFor="reportedProblem" error={errors.reportedProblem?.message} required>
             <Textarea id="reportedProblem" rows={4} aria-invalid={!!errors.reportedProblem} {...form.register('reportedProblem')} />
           </FormField>
-          <FormField label="Observações internas" htmlFor="internalNotes" error={errors.internalNotes?.message} hint="Visíveis somente para a equipe.">
+          <FormField
+            label="Observações internas"
+            htmlFor="internalNotes"
+            error={errors.internalNotes?.message}
+            hint="Visíveis somente para a equipe."
+          >
             <Textarea id="internalNotes" rows={2} {...form.register('internalNotes')} />
           </FormField>
         </FormSection>
 
         <div className="flex justify-end gap-2">
-          <Button variant="outline" render={<Link to="/ordens-servico" />}>Cancelar</Button>
-          <Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? 'Abrindo…' : 'Abrir ordem de serviço'}</Button>
+          <Button variant="outline" render={<Link to="/ordens-servico" />}>
+            Cancelar
+          </Button>
+          <Button type="submit" disabled={mutation.isPending}>
+            {mutation.isPending ? 'Abrindo…' : 'Abrir ordem de serviço'}
+          </Button>
         </div>
       </form>
     </>

@@ -10,10 +10,23 @@ import { todayIso } from '@/utils/format'
 const monday = startOfWeek(todayIso())
 
 const appointment: Appointment = {
-  id: 'a1', customerId: 'c1', customerName: 'Maria Oliveira', customerPhone: '11987654321', customerWhatsApp: null,
-  vehicleId: 'v1', vehiclePlate: 'ABC1D23', vehicleDescription: 'Fiat Argo', mechanicId: 'm1', mechanicName: 'Carlos Souza',
-  startsAt: toInstant(addDays(monday, 2), '09:00'), endsAt: toInstant(addDays(monday, 2), '11:00'), durationMinutes: 120,
-  description: 'Revisão dos 30 mil', status: 'Scheduled', workOrderId: null, cancelReason: null,
+  id: 'a1',
+  customerId: 'c1',
+  customerName: 'Maria Oliveira',
+  customerPhone: '11987654321',
+  customerWhatsApp: null,
+  vehicleId: 'v1',
+  vehiclePlate: 'ABC1D23',
+  vehicleDescription: 'Fiat Argo',
+  mechanicId: 'm1',
+  mechanicName: 'Carlos Souza',
+  startsAt: toInstant(addDays(monday, 2), '09:00'),
+  endsAt: toInstant(addDays(monday, 2), '11:00'),
+  durationMinutes: 120,
+  description: 'Revisão dos 30 mil',
+  status: 'Scheduled',
+  workOrderId: null,
+  cancelReason: null,
 }
 
 describe('agenda', () => {

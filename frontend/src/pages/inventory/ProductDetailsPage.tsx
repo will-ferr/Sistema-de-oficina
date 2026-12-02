@@ -53,11 +53,31 @@ export function ProductDetailsPage() {
         description={`SKU ${p.sku}${p.isActive ? '' : ' · inativo'}`}
         actions={
           <>
-            {canManage && <Button onClick={() => setAction('entry')}><ArrowDownToLine aria-hidden /> Entrada</Button>}
-            {canManage && <Button variant="outline" onClick={() => setAction('exit')}><ArrowUpFromLine aria-hidden /> Saída</Button>}
-            {can(Permissions.stockAdjust) && <Button variant="outline" onClick={() => setAction('adjust')}><ClipboardCheck aria-hidden /> Ajustar</Button>}
-            {canManage && <Button variant="outline" size="icon" aria-label="Editar produto" onClick={() => setEditing(true)}><Pencil /></Button>}
-            {canManage && <Button variant="outline" size="icon" aria-label="Excluir produto" onClick={() => setDeleting(true)}><Trash2 /></Button>}
+            {canManage && (
+              <Button onClick={() => setAction('entry')}>
+                <ArrowDownToLine aria-hidden /> Entrada
+              </Button>
+            )}
+            {canManage && (
+              <Button variant="outline" onClick={() => setAction('exit')}>
+                <ArrowUpFromLine aria-hidden /> Saída
+              </Button>
+            )}
+            {can(Permissions.stockAdjust) && (
+              <Button variant="outline" onClick={() => setAction('adjust')}>
+                <ClipboardCheck aria-hidden /> Ajustar
+              </Button>
+            )}
+            {canManage && (
+              <Button variant="outline" size="icon" aria-label="Editar produto" onClick={() => setEditing(true)}>
+                <Pencil />
+              </Button>
+            )}
+            {canManage && (
+              <Button variant="outline" size="icon" aria-label="Excluir produto" onClick={() => setDeleting(true)}>
+                <Trash2 />
+              </Button>
+            )}
           </>
         }
       />

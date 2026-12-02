@@ -12,20 +12,61 @@ describe('purchase orders', () => {
   it('fills the order with the low stock suggestion and creates it', async () => {
     let sent: { supplierId: string; items: { productId: string; quantity: number; unitCost: number }[] } | undefined
     server.use(
-      http.get('/api/suppliers', () => HttpResponse.json(page([{ id: 's1', name: 'Distribuidora Sul', document: null, contactName: 'Carlos', phone: '1133334444', email: null, notes: null }]))),
+      http.get('/api/suppliers', () =>
+        HttpResponse.json(
+          page([
+            { id: 's1', name: 'Distribuidora Sul', document: null, contactName: 'Carlos', phone: '1133334444', email: null, notes: null },
+          ]),
+        ),
+      ),
       http.get('/api/products', () => HttpResponse.json(page([]))),
       http.get('/api/purchase-orders/suggestions', () =>
-        HttpResponse.json([{ productId: 'p1', sku: 'FIL-1', name: 'Filtro de óleo', unit: 'UN', quantityOnHand: 1, minimumStock: 3, suggestedQuantity: 5, unitCost: 20 }]),
+        HttpResponse.json([
+          {
+            productId: 'p1',
+            sku: 'FIL-1',
+            name: 'Filtro de óleo',
+            unit: 'UN',
+            quantityOnHand: 1,
+            minimumStock: 3,
+            suggestedQuantity: 5,
+            unitCost: 20,
+          },
+        ]),
       ),
       http.post('/api/purchase-orders', async ({ request }) => {
         sent = (await request.json()) as typeof sent
         return HttpResponse.json({ id: 'po1' }, { status: 201 })
       }),
-      http.get('/api/purchase-orders/po1', () => HttpResponse.json({
-        id: 'po1', number: 7, status: 'Draft', supplierId: 's1', supplierName: 'Distribuidora Sul', supplierContact: 'Carlos', supplierPhone: '1133334444',
-        expectedAt: null, notes: null, total: 100, createdAt: '2026-11-19T12:00:00Z', sentAt: null, receivedAt: null, canceledAt: null,
-        items: [{ productId: 'p1', description: 'Filtro de óleo (FIL-1)', unit: 'UN', quantity: 5, unitCost: 20, total: 100, receivedQuantity: null }],
-      } satisfies PurchaseOrderDetails)),
+      http.get('/api/purchase-orders/po1', () =>
+        HttpResponse.json({
+          id: 'po1',
+          number: 7,
+          status: 'Draft',
+          supplierId: 's1',
+          supplierName: 'Distribuidora Sul',
+          supplierContact: 'Carlos',
+          supplierPhone: '1133334444',
+          expectedAt: null,
+          notes: null,
+          total: 100,
+          createdAt: '2026-11-19T12:00:00Z',
+          sentAt: null,
+          receivedAt: null,
+          canceledAt: null,
+          items: [
+            {
+              productId: 'p1',
+              description: 'Filtro de óleo (FIL-1)',
+              unit: 'UN',
+              quantity: 5,
+              unitCost: 20,
+              total: 100,
+              receivedQuantity: null,
+            },
+          ],
+        } satisfies PurchaseOrderDetails),
+      ),
     )
     renderApp('/compras/novo', adminUser)
 

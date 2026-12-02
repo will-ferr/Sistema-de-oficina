@@ -80,7 +80,11 @@ export function ServicesPage() {
       <SearchBar value={list.search} onChange={list.setSearch} placeholder="Buscar serviço ou categoria">
         <NativeSelect aria-label="Categoria" value={list.filters.categoryId} onChange={(e) => list.setFilter('categoryId', e.target.value)}>
           <option value="">Todas as categorias</option>
-          {categories.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          {categories.data?.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
         </NativeSelect>
         <NativeSelect aria-label="Situação" value={list.filters.isActive} onChange={(e) => list.setFilter('isActive', e.target.value)}>
           <option value="">Ativos e inativos</option>
@@ -107,50 +111,67 @@ export function ServicesPage() {
                 muted: !s.isActive,
                 actions: canManage ? (
                   <>
-                    <Button variant="ghost" size="icon-sm" aria-label={`Editar ${s.name}`} onClick={() => setEditing(s)}><Pencil /></Button>
-                    <Button variant="ghost" size="icon-sm" aria-label={`Excluir ${s.name}`} onClick={() => setDeleting(s)}><Trash2 /></Button>
+                    <Button variant="ghost" size="icon-sm" aria-label={`Editar ${s.name}`} onClick={() => setEditing(s)}>
+                      <Pencil />
+                    </Button>
+                    <Button variant="ghost" size="icon-sm" aria-label={`Excluir ${s.name}`} onClick={() => setDeleting(s)}>
+                      <Trash2 />
+                    </Button>
                   </>
                 ) : undefined,
               }))}
             />
           ) : (
-          <div className="rounded-lg border bg-card">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Serviço</TableHead>
-                  <TableHead className="hidden md:table-cell">Categoria</TableHead>
-                  <TableHead className="hidden lg:table-cell">Aplicação</TableHead>
-                  <TableHead className="hidden sm:table-cell">Tempo</TableHead>
-                  <TableHead className="text-right">Valor padrão</TableHead>
-                  {canManage && <TableHead className="w-24 text-right">Ações</TableHead>}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {query.data.items.map((s) => (
-                  <TableRow key={s.id} className={s.isActive ? '' : 'opacity-60'}>
-                    <TableCell>
-                      <span className="font-medium">{s.name}</span>
-                      {!s.isActive && <Badge variant="outline" className="ml-2">Inativo</Badge>}
-                      {s.description && <p className="max-w-md truncate text-xs text-muted-foreground">{s.description}</p>}
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell">{s.categoryName}</TableCell>
-                    <TableCell className="hidden lg:table-cell">{applicabilityLabels[s.applicability]}</TableCell>
-                    <TableCell className="hidden sm:table-cell">{formatMinutes(s.estimatedMinutes)}</TableCell>
-                    <TableCell className="text-right tabular-nums">{formatCurrency(s.defaultPrice)}</TableCell>
-                    {canManage && (
-                      <TableCell className="text-right">
-                        <Button variant="ghost" size="icon-sm" aria-label={`Editar ${s.name}`} onClick={() => setEditing(s)}><Pencil /></Button>
-                        <Button variant="ghost" size="icon-sm" aria-label={`Excluir ${s.name}`} onClick={() => setDeleting(s)}><Trash2 /></Button>
-                      </TableCell>
-                    )}
+            <div className="rounded-lg border bg-card">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Serviço</TableHead>
+                    <TableHead className="hidden md:table-cell">Categoria</TableHead>
+                    <TableHead className="hidden lg:table-cell">Aplicação</TableHead>
+                    <TableHead className="hidden sm:table-cell">Tempo</TableHead>
+                    <TableHead className="text-right">Valor padrão</TableHead>
+                    {canManage && <TableHead className="w-24 text-right">Ações</TableHead>}
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                </TableHeader>
+                <TableBody>
+                  {query.data.items.map((s) => (
+                    <TableRow key={s.id} className={s.isActive ? '' : 'opacity-60'}>
+                      <TableCell>
+                        <span className="font-medium">{s.name}</span>
+                        {!s.isActive && (
+                          <Badge variant="outline" className="ml-2">
+                            Inativo
+                          </Badge>
+                        )}
+                        {s.description && <p className="max-w-md truncate text-xs text-muted-foreground">{s.description}</p>}
+                      </TableCell>
+                      <TableCell className="hidden md:table-cell">{s.categoryName}</TableCell>
+                      <TableCell className="hidden lg:table-cell">{applicabilityLabels[s.applicability]}</TableCell>
+                      <TableCell className="hidden sm:table-cell">{formatMinutes(s.estimatedMinutes)}</TableCell>
+                      <TableCell className="text-right tabular-nums">{formatCurrency(s.defaultPrice)}</TableCell>
+                      {canManage && (
+                        <TableCell className="text-right">
+                          <Button variant="ghost" size="icon-sm" aria-label={`Editar ${s.name}`} onClick={() => setEditing(s)}>
+                            <Pencil />
+                          </Button>
+                          <Button variant="ghost" size="icon-sm" aria-label={`Excluir ${s.name}`} onClick={() => setDeleting(s)}>
+                            <Trash2 />
+                          </Button>
+                        </TableCell>
+                      )}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           )}
-          <Pagination page={query.data.page} totalPages={query.data.totalPages} totalCount={query.data.totalCount} onPageChange={list.setPage} />
+          <Pagination
+            page={query.data.page}
+            totalPages={query.data.totalPages}
+            totalCount={query.data.totalCount}
+            onPageChange={list.setPage}
+          />
         </>
       )}
 
@@ -178,8 +199,12 @@ const schema = z.object({
   estimatedMinutes: z.coerce.number<number>().int().min(1, 'Informe o tempo em minutos.'),
   applicability: z.enum(['Car', 'Motorcycle', 'Both']),
   isActive: z.boolean(),
-  recommendedIntervalKm: z.string().refine((v) => v === '' || (Number.isInteger(Number(v)) && Number(v) >= 100), 'Informe ao menos 100 km.'),
-  recommendedIntervalMonths: z.string().refine((v) => v === '' || (Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= 120), 'De 1 a 120 meses.'),
+  recommendedIntervalKm: z
+    .string()
+    .refine((v) => v === '' || (Number.isInteger(Number(v)) && Number(v) >= 100), 'Informe ao menos 100 km.'),
+  recommendedIntervalMonths: z
+    .string()
+    .refine((v) => v === '' || (Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= 120), 'De 1 a 120 meses.'),
 })
 type FormValues = z.infer<typeof schema>
 
@@ -195,7 +220,17 @@ function ServiceFormDialog({ service, onClose }: { service: ServiceOffering | nu
           recommendedIntervalKm: service.recommendedIntervalKm?.toString() ?? '',
           recommendedIntervalMonths: service.recommendedIntervalMonths?.toString() ?? '',
         }
-      : { name: '', description: '', categoryId: '', defaultPrice: 0, estimatedMinutes: 60, applicability: 'Both', isActive: true, recommendedIntervalKm: '', recommendedIntervalMonths: '' },
+      : {
+          name: '',
+          description: '',
+          categoryId: '',
+          defaultPrice: 0,
+          estimatedMinutes: 60,
+          applicability: 'Both',
+          isActive: true,
+          recommendedIntervalKm: '',
+          recommendedIntervalMonths: '',
+        },
   })
   const { errors } = form.formState
 
@@ -220,7 +255,9 @@ function ServiceFormDialog({ service, onClose }: { service: ServiceOffering | nu
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-lg">
-        <DialogHeader><DialogTitle>{service ? 'Editar serviço' : 'Novo serviço'}</DialogTitle></DialogHeader>
+        <DialogHeader>
+          <DialogTitle>{service ? 'Editar serviço' : 'Novo serviço'}</DialogTitle>
+        </DialogHeader>
         <form id="service-form" className="grid gap-4 sm:grid-cols-2" onSubmit={form.handleSubmit((v) => mutation.mutate(v))} noValidate>
           <FormField label="Nome" htmlFor="name" error={errors.name?.message} required className="sm:col-span-2">
             <Input id="name" aria-invalid={!!errors.name} {...form.register('name')} />
@@ -228,12 +265,20 @@ function ServiceFormDialog({ service, onClose }: { service: ServiceOffering | nu
           <FormField label="Categoria" htmlFor="categoryId" error={errors.categoryId?.message} required>
             <NativeSelect id="categoryId" aria-invalid={!!errors.categoryId} {...form.register('categoryId')}>
               <option value="">Selecione…</option>
-              {categories.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              {categories.data?.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
             </NativeSelect>
           </FormField>
           <FormField label="Aplicação" htmlFor="applicability" required>
             <NativeSelect id="applicability" {...form.register('applicability')}>
-              {optionsOf(applicabilityLabels).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              {optionsOf(applicabilityLabels).map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
             </NativeSelect>
           </FormField>
           <FormField label="Valor padrão" htmlFor="defaultPrice" error={errors.defaultPrice?.message} required>
@@ -245,19 +290,48 @@ function ServiceFormDialog({ service, onClose }: { service: ServiceOffering | nu
           <FormField label="Descrição" htmlFor="description" error={errors.description?.message} className="sm:col-span-2">
             <Textarea id="description" rows={2} {...form.register('description')} />
           </FormField>
-          <FormField label="Repetir a cada (km)" htmlFor="recommendedIntervalKm" error={errors.recommendedIntervalKm?.message} hint="Opcional. Gera lembrete de revisão.">
-            <Input id="recommendedIntervalKm" type="number" min={100} step={500} inputMode="numeric" {...form.register('recommendedIntervalKm')} />
+          <FormField
+            label="Repetir a cada (km)"
+            htmlFor="recommendedIntervalKm"
+            error={errors.recommendedIntervalKm?.message}
+            hint="Opcional. Gera lembrete de revisão."
+          >
+            <Input
+              id="recommendedIntervalKm"
+              type="number"
+              min={100}
+              step={500}
+              inputMode="numeric"
+              {...form.register('recommendedIntervalKm')}
+            />
           </FormField>
-          <FormField label="Repetir a cada (meses)" htmlFor="recommendedIntervalMonths" error={errors.recommendedIntervalMonths?.message} hint="Opcional. O que vencer primeiro vale.">
-            <Input id="recommendedIntervalMonths" type="number" min={1} max={120} inputMode="numeric" {...form.register('recommendedIntervalMonths')} />
+          <FormField
+            label="Repetir a cada (meses)"
+            htmlFor="recommendedIntervalMonths"
+            error={errors.recommendedIntervalMonths?.message}
+            hint="Opcional. O que vencer primeiro vale."
+          >
+            <Input
+              id="recommendedIntervalMonths"
+              type="number"
+              min={1}
+              max={120}
+              inputMode="numeric"
+              {...form.register('recommendedIntervalMonths')}
+            />
           </FormField>
           <label className="flex items-center gap-2 text-sm sm:col-span-2">
-            <input type="checkbox" className="accent-primary" {...form.register('isActive')} /> Serviço ativo (aparece ao montar ordens de serviço)
+            <input type="checkbox" className="accent-primary" {...form.register('isActive')} /> Serviço ativo (aparece ao montar ordens de
+            serviço)
           </label>
         </form>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button type="submit" form="service-form" disabled={mutation.isPending}>{mutation.isPending ? 'Salvando…' : 'Salvar'}</Button>
+          <Button variant="outline" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button type="submit" form="service-form" disabled={mutation.isPending}>
+            {mutation.isPending ? 'Salvando…' : 'Salvar'}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

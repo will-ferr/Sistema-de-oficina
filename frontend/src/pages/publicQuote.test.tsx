@@ -7,10 +7,20 @@ import { renderApp } from '@/test/render'
 import { server } from '@/test/server'
 
 const quote: PublicQuote = {
-  workshopName: 'Oficina do João', workshopPhone: '1133334444', number: 42, customerFirstName: 'Joana', vehicle: 'Fiat Argo 2022',
-  plate: 'ABC1D23', reportedProblem: 'Ruído no motor', diagnosis: null,
+  workshopName: 'Oficina do João',
+  workshopPhone: '1133334444',
+  number: 42,
+  customerFirstName: 'Joana',
+  vehicle: 'Fiat Argo 2022',
+  plate: 'ABC1D23',
+  reportedProblem: 'Ruído no motor',
+  diagnosis: null,
   items: [{ description: 'Regulagem', quantity: 1, unitPrice: 300, discount: 0, total: 300 }],
-  subtotal: 300, discount: 0, total: 300, expiresAt: '2026-11-26T12:00:00Z', state: 'Pending',
+  subtotal: 300,
+  discount: 0,
+  total: 300,
+  expiresAt: '2026-11-26T12:00:00Z',
+  state: 'Pending',
 }
 
 describe('customer quote page', () => {

@@ -38,10 +38,17 @@ export const maskPhone = (value: string) =>
 export const maskCep = (value: string) => applyPattern(digits(value), '00000-000')
 
 /** Old (ABC-1234) and Mercosul (ABC1D23) plates: letters and digits only, uppercase, 7 characters. */
-export const maskPlate = (value: string) => value.replace(/[^0-9a-zA-Z]/g, '').toUpperCase().slice(0, 7)
+export const maskPlate = (value: string) =>
+  value
+    .replace(/[^0-9a-zA-Z]/g, '')
+    .toUpperCase()
+    .slice(0, 7)
 
 /** Wraps react-hook-form register() props so the field is masked while typing. */
-export function withMask<P extends { onChange: (event: ChangeEvent<HTMLInputElement>) => unknown }>(props: P, mask: (value: string) => string): P {
+export function withMask<P extends { onChange: (event: ChangeEvent<HTMLInputElement>) => unknown }>(
+  props: P,
+  mask: (value: string) => string,
+): P {
   return {
     ...props,
     onChange: (event: ChangeEvent<HTMLInputElement>) => {

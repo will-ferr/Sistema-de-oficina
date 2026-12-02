@@ -41,10 +41,8 @@ export const suppliersService = crud<Supplier, Supplier, SupplierInput>('/api/su
 export const serviceOfferingsService = crud<ServiceOffering, ServiceOffering, ServiceOfferingInput>('/api/services')
 
 export const categoriesService = {
-  list: (kind?: CategoryKind) =>
-    api.get<Category[]>('/api/categories', { params: cleanParams({ kind }) }).then((r) => r.data),
+  list: (kind?: CategoryKind) => api.get<Category[]>('/api/categories', { params: cleanParams({ kind }) }).then((r) => r.data),
   create: (kind: CategoryKind, name: string) => api.post<Category>('/api/categories', { kind, name }).then((r) => r.data),
-  rename: (id: string, kind: CategoryKind, name: string) =>
-    api.put<Category>(`/api/categories/${id}`, { kind, name }).then((r) => r.data),
+  rename: (id: string, kind: CategoryKind, name: string) => api.put<Category>(`/api/categories/${id}`, { kind, name }).then((r) => r.data),
   remove: (id: string) => api.delete(`/api/categories/${id}`),
 }

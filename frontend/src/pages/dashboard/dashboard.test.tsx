@@ -8,15 +8,35 @@ import { server } from '@/test/server'
 import { Permissions } from '@/utils/permissions'
 
 const dashboard: Dashboard = {
-  servicesPerformed: 37, vehiclesRegistered: 12, openOrders: 4, inProgressOrders: 3, completedOrders: 20, lowStockProducts: 2,
-  monthRevenue: 15400, monthlyResults: [{ month: '2026-11', revenue: 15400, expenses: 6200 }],
+  servicesPerformed: 37,
+  vehiclesRegistered: 12,
+  openOrders: 4,
+  inProgressOrders: 3,
+  completedOrders: 20,
+  lowStockProducts: 2,
+  monthRevenue: 15400,
+  monthlyResults: [{ month: '2026-11', revenue: 15400, expenses: 6200 }],
   topServices: [{ name: 'Troca de óleo', quantity: 15 }],
-  recentActivity: [{ workOrderId: 'o1', workOrderNumber: 42, description: 'Ordem de serviço aberta.', userName: 'Ana Admin', createdAt: '2026-11-17T12:00:00Z' }],
+  recentActivity: [
+    {
+      workOrderId: 'o1',
+      workOrderNumber: 42,
+      description: 'Ordem de serviço aberta.',
+      userName: 'Ana Admin',
+      createdAt: '2026-11-17T12:00:00Z',
+    },
+  ],
 }
 
 const report: ReportTable = {
-  title: 'Faturamento por período', from: '2026-11-01', to: '2026-11-18',
-  columns: [{ label: 'Mês', type: 'Text' }, { label: 'Recebimentos', type: 'Number' }, { label: 'Valor recebido', type: 'Money' }],
+  title: 'Faturamento por período',
+  from: '2026-11-01',
+  to: '2026-11-18',
+  columns: [
+    { label: 'Mês', type: 'Text' },
+    { label: 'Recebimentos', type: 'Number' },
+    { label: 'Valor recebido', type: 'Money' },
+  ],
   rows: [['11/2026', 8, 15400]],
 }
 

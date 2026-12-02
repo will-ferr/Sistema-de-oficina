@@ -32,7 +32,8 @@ const schema = z
   .superRefine((v, ctx) => {
     if (v.type !== 'Labor' && !v.catalogId) ctx.addIssue({ code: 'custom', path: ['catalogId'], message: 'Selecione um item do catálogo.' })
     if (v.type === 'Labor' && !v.description) ctx.addIssue({ code: 'custom', path: ['description'], message: 'Descreva a mão de obra.' })
-    if (v.discount > v.quantity * v.unitPrice) ctx.addIssue({ code: 'custom', path: ['discount'], message: 'O desconto não pode ser maior que o valor do item.' })
+    if (v.discount > v.quantity * v.unitPrice)
+      ctx.addIssue({ code: 'custom', path: ['discount'], message: 'O desconto não pode ser maior que o valor do item.' })
   })
 type FormValues = z.infer<typeof schema>
 
@@ -44,8 +45,13 @@ export function ItemFormDialog({ order, item, onClose }: { order: WorkOrderDetai
     resolver: zodResolver(schema),
     defaultValues: item
       ? {
-          type: item.type, catalogId: item.serviceOfferingId ?? item.productId ?? '', description: item.description,
-          quantity: item.quantity, unitPrice: item.unitPrice, discount: item.discount, mechanicId: item.mechanicId ?? '',
+          type: item.type,
+          catalogId: item.serviceOfferingId ?? item.productId ?? '',
+          description: item.description,
+          quantity: item.quantity,
+          unitPrice: item.unitPrice,
+          discount: item.discount,
+          mechanicId: item.mechanicId ?? '',
         }
       : { type: 'Service', catalogId: '', description: '', quantity: 1, unitPrice: 0, discount: 0, mechanicId: '' },
   })
@@ -86,7 +92,11 @@ export function ItemFormDialog({ order, item, onClose }: { order: WorkOrderDetai
       const mechanicId = v.type === 'Product' ? null : v.mechanicId || null
       if (item) {
         return workOrdersService.updateItem(order.id, item.id, {
-          description: v.description, quantity: v.quantity, unitPrice: v.unitPrice, discount: v.discount, mechanicId,
+          description: v.description,
+          quantity: v.quantity,
+          unitPrice: v.unitPrice,
+          discount: v.discount,
+          mechanicId,
         })
       }
       return workOrdersService.addItem(order.id, {
@@ -114,7 +124,9 @@ export function ItemFormDialog({ order, item, onClose }: { order: WorkOrderDetai
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-lg">
-        <DialogHeader><DialogTitle>{item ? 'Editar item' : 'Adicionar item'}</DialogTitle></DialogHeader>
+        <DialogHeader>
+          <DialogTitle>{item ? 'Editar item' : 'Adicionar item'}</DialogTitle>
+        </DialogHeader>
         <form id="item-form" className="grid gap-4 sm:grid-cols-6" onSubmit={form.handleSubmit((v) => mutation.mutate(v))} noValidate>
           {!item && (
             <FormField label="Tipo" htmlFor="type" required className="sm:col-span-6">
@@ -138,7 +150,11 @@ export function ItemFormDialog({ order, item, onClose }: { order: WorkOrderDetai
             <FormField label="Serviço" htmlFor="catalogId" error={errors.catalogId?.message} required className="sm:col-span-6">
               <NativeSelect id="catalogId" aria-invalid={!!errors.catalogId} {...form.register('catalogId')}>
                 <option value="">Selecione…</option>
-                {services.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name} · {formatCurrency(s.defaultPrice)}</option>)}
+                {services.data?.items.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} · {formatCurrency(s.defaultPrice)}
+                  </option>
+                ))}
               </NativeSelect>
             </FormField>
           )}
@@ -150,12 +166,18 @@ export function ItemFormDialog({ order, item, onClose }: { order: WorkOrderDetai
               error={errors.catalogId?.message}
               required
               className="sm:col-span-6"
-              hint={selectedProduct ? `Disponível em estoque: ${formatNumber(selectedProduct.quantityOnHand)} ${selectedProduct.unit}` : undefined}
+              hint={
+                selectedProduct
+                  ? `Disponível em estoque: ${formatNumber(selectedProduct.quantityOnHand)} ${selectedProduct.unit}`
+                  : undefined
+              }
             >
               <NativeSelect id="catalogId" aria-invalid={!!errors.catalogId} {...form.register('catalogId')}>
                 <option value="">Selecione…</option>
                 {products.data?.items.map((p) => (
-                  <option key={p.id} value={p.id}>{p.name} ({p.sku}) · {formatNumber(p.quantityOnHand)} {p.unit}</option>
+                  <option key={p.id} value={p.id}>
+                    {p.name} ({p.sku}) · {formatNumber(p.quantityOnHand)} {p.unit}
+                  </option>
                 ))}
               </NativeSelect>
             </FormField>
@@ -168,7 +190,15 @@ export function ItemFormDialog({ order, item, onClose }: { order: WorkOrderDetai
           )}
 
           <FormField label="Quantidade" htmlFor="quantity" error={errors.quantity?.message} required className="sm:col-span-2">
-            <Input id="quantity" type="number" step="0.001" min={0} inputMode="decimal" aria-invalid={!!errors.quantity} {...form.register('quantity')} />
+            <Input
+              id="quantity"
+              type="number"
+              step="0.001"
+              min={0}
+              inputMode="decimal"
+              aria-invalid={!!errors.quantity}
+              {...form.register('quantity')}
+            />
           </FormField>
           <FormField label="Valor unitário" htmlFor="unitPrice" error={errors.unitPrice?.message} required className="sm:col-span-2">
             <MoneyInput id="unitPrice" aria-invalid={!!errors.unitPrice} {...form.register('unitPrice')} />
@@ -181,14 +211,22 @@ export function ItemFormDialog({ order, item, onClose }: { order: WorkOrderDetai
             <FormField label="Mecânico responsável" htmlFor="mechanicId" className="sm:col-span-6">
               <NativeSelect id="mechanicId" {...form.register('mechanicId')}>
                 <option value="">Não definido</option>
-                {mechanics.data?.items.map((m) => <option key={m.id} value={m.id}>{m.name} · {m.position}</option>)}
+                {mechanics.data?.items.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name} · {m.position}
+                  </option>
+                ))}
               </NativeSelect>
             </FormField>
           )}
         </form>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button type="submit" form="item-form" disabled={mutation.isPending}>{mutation.isPending ? 'Salvando…' : item ? 'Salvar item' : 'Adicionar'}</Button>
+          <Button variant="outline" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button type="submit" form="item-form" disabled={mutation.isPending}>
+            {mutation.isPending ? 'Salvando…' : item ? 'Salvar item' : 'Adicionar'}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

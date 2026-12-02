@@ -18,7 +18,12 @@ export function FormField({ label, htmlFor, error, hint, required, className, ch
     <div className={cn('grid gap-1.5', className)}>
       <Label htmlFor={htmlFor}>
         {label}
-        {required && <span className="text-destructive" aria-hidden> *</span>}
+        {required && (
+          <span className="text-destructive" aria-hidden>
+            {' '}
+            *
+          </span>
+        )}
       </Label>
       {children}
       {error ? (

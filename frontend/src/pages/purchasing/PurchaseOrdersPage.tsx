@@ -31,12 +31,22 @@ export function PurchaseOrdersPage() {
       <PageHeader
         title="Pedidos de compra"
         description="Pedidos aos fornecedores. O recebimento dá entrada no estoque e pode gerar a conta a pagar."
-        actions={can(Permissions.stockManage) && <Button render={<Link to="/compras/novo" />}><Plus aria-hidden /> Novo pedido</Button>}
+        actions={
+          can(Permissions.stockManage) && (
+            <Button render={<Link to="/compras/novo" />}>
+              <Plus aria-hidden /> Novo pedido
+            </Button>
+          )
+        }
       />
       <SearchBar value={list.search} onChange={list.setSearch} placeholder="Buscar por número ou fornecedor">
         <NativeSelect aria-label="Situação" value={list.filters.status} onChange={(e) => list.setFilter('status', e.target.value)}>
           <option value="">Todas as situações</option>
-          {Object.entries(purchaseStatusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          {Object.entries(purchaseStatusLabels).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
         </NativeSelect>
       </SearchBar>
 
@@ -55,44 +65,60 @@ export function PurchaseOrdersPage() {
                 to: `/compras/${o.id}`,
                 title: <span className="font-mono">{formatPurchaseNumber(o.number)}</span>,
                 aside: formatCurrency(o.total),
-                details: [`${o.supplierName} · ${o.itemCount} ${o.itemCount === 1 ? 'produto' : 'produtos'}`, o.expectedAt ? `Previsão ${formatDate(o.expectedAt)}` : null],
+                details: [
+                  `${o.supplierName} · ${o.itemCount} ${o.itemCount === 1 ? 'produto' : 'produtos'}`,
+                  o.expectedAt ? `Previsão ${formatDate(o.expectedAt)}` : null,
+                ],
                 badge: <Badge variant={o.status === 'Canceled' ? 'outline' : 'secondary'}>{purchaseStatusLabels[o.status]}</Badge>,
               }))}
             />
           ) : (
-          <div className="rounded-lg border bg-card">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Número</TableHead>
-                  <TableHead>Fornecedor</TableHead>
-                  <TableHead>Situação</TableHead>
-                  <TableHead className="hidden md:table-cell">Previsão</TableHead>
-                  <TableHead className="text-right">Total</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {query.data.items.map((o) => (
-                  <TableRow key={o.id} className="cursor-pointer" onClick={() => navigate(`/compras/${o.id}`)}>
-                    <TableCell>
-                      <Link to={`/compras/${o.id}`} className="font-mono text-sm font-semibold hover:underline" onClick={(e) => e.stopPropagation()}>
-                        {formatPurchaseNumber(o.number)}
-                      </Link>
-                    </TableCell>
-                    <TableCell>
-                      {o.supplierName}
-                      <span className="block text-xs text-muted-foreground">{o.itemCount} {o.itemCount === 1 ? 'produto' : 'produtos'}</span>
-                    </TableCell>
-                    <TableCell><Badge variant={o.status === 'Canceled' ? 'outline' : 'secondary'}>{purchaseStatusLabels[o.status]}</Badge></TableCell>
-                    <TableCell className="hidden md:table-cell">{o.expectedAt ? formatDate(o.expectedAt) : '—'}</TableCell>
-                    <TableCell className="text-right tabular-nums">{formatCurrency(o.total)}</TableCell>
+            <div className="rounded-lg border bg-card">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Número</TableHead>
+                    <TableHead>Fornecedor</TableHead>
+                    <TableHead>Situação</TableHead>
+                    <TableHead className="hidden md:table-cell">Previsão</TableHead>
+                    <TableHead className="text-right">Total</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                </TableHeader>
+                <TableBody>
+                  {query.data.items.map((o) => (
+                    <TableRow key={o.id} className="cursor-pointer" onClick={() => navigate(`/compras/${o.id}`)}>
+                      <TableCell>
+                        <Link
+                          to={`/compras/${o.id}`}
+                          className="font-mono text-sm font-semibold hover:underline"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {formatPurchaseNumber(o.number)}
+                        </Link>
+                      </TableCell>
+                      <TableCell>
+                        {o.supplierName}
+                        <span className="block text-xs text-muted-foreground">
+                          {o.itemCount} {o.itemCount === 1 ? 'produto' : 'produtos'}
+                        </span>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={o.status === 'Canceled' ? 'outline' : 'secondary'}>{purchaseStatusLabels[o.status]}</Badge>
+                      </TableCell>
+                      <TableCell className="hidden md:table-cell">{o.expectedAt ? formatDate(o.expectedAt) : '—'}</TableCell>
+                      <TableCell className="text-right tabular-nums">{formatCurrency(o.total)}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           )}
-          <Pagination page={query.data.page} totalPages={query.data.totalPages} totalCount={query.data.totalCount} onPageChange={list.setPage} />
+          <Pagination
+            page={query.data.page}
+            totalPages={query.data.totalPages}
+            totalCount={query.data.totalCount}
+            onPageChange={list.setPage}
+          />
         </>
       )}
     </>

@@ -14,16 +14,42 @@ let openedVehicle = false
 function mockSearch() {
   openedVehicle = false
   server.use(
-    http.get('/api/dashboard', () => HttpResponse.json({
-      servicesPerformed: 0, vehiclesRegistered: 0, openOrders: 0, inProgressOrders: 0, completedOrders: 0, lowStockProducts: 0,
-      monthRevenue: null, monthlyResults: null, topServices: [], recentActivity: [],
-    })),
+    http.get('/api/dashboard', () =>
+      HttpResponse.json({
+        servicesPerformed: 0,
+        vehiclesRegistered: 0,
+        openOrders: 0,
+        inProgressOrders: 0,
+        completedOrders: 0,
+        lowStockProducts: 0,
+        monthRevenue: null,
+        monthlyResults: null,
+        topServices: [],
+        recentActivity: [],
+      }),
+    ),
     http.get('/api/work-orders', () => HttpResponse.json(none)),
     http.get('/api/customers', () => HttpResponse.json(none)),
     http.get('/api/vehicles', ({ request }) =>
       new URL(request.url).searchParams.get('search') === 'abc1'
-        ? HttpResponse.json(page([{ id: 'v1', type: 'Car', brand: 'Fiat', model: 'Argo', modelYear: 2022, plate: 'ABC1D23', color: null, currentMileage: 1, customerId: 'c1', customerName: 'Maria' }]))
-        : HttpResponse.json(none)),
+        ? HttpResponse.json(
+            page([
+              {
+                id: 'v1',
+                type: 'Car',
+                brand: 'Fiat',
+                model: 'Argo',
+                modelYear: 2022,
+                plate: 'ABC1D23',
+                color: null,
+                currentMileage: 1,
+                customerId: 'c1',
+                customerName: 'Maria',
+              },
+            ]),
+          )
+        : HttpResponse.json(none),
+    ),
     http.get('/api/vehicles/v1', () => {
       openedVehicle = true
       return HttpResponse.json({ detail: 'x' }, { status: 404 })

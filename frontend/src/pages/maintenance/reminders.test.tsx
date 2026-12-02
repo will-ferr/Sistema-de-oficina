@@ -8,9 +8,21 @@ import type { MaintenanceReminder } from '@/types/workOrders'
 import { whatsAppUrl } from '@/utils/whatsapp'
 
 const reminder: MaintenanceReminder = {
-  vehicleId: 'v1', plate: 'ABC1D23', brand: 'Fiat', model: 'Argo', currentMileage: 60200, customerId: 'c1',
-  customerName: 'Maria Oliveira', contactPhone: '11987654321', serviceOfferingId: 's1', serviceName: 'Troca de óleo',
-  lastDate: '2026-03-10', lastMileage: 50100, dueMileage: 60100, dueDate: '2026-09-10', status: 'Due',
+  vehicleId: 'v1',
+  plate: 'ABC1D23',
+  brand: 'Fiat',
+  model: 'Argo',
+  currentMileage: 60200,
+  customerId: 'c1',
+  customerName: 'Maria Oliveira',
+  contactPhone: '11987654321',
+  serviceOfferingId: 's1',
+  serviceName: 'Troca de óleo',
+  lastDate: '2026-03-10',
+  lastMileage: 50100,
+  dueMileage: 60100,
+  dueDate: '2026-09-10',
+  status: 'Due',
 }
 
 describe('maintenance reminders', () => {

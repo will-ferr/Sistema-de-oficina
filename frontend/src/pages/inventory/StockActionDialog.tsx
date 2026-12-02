@@ -46,8 +46,22 @@ export function StockActionDialog({ product, action, onClose }: { product: Produ
   const mutation = useMutation({
     mutationFn: (v: FormValues) => {
       if (action === 'entry' && generateBill)
-        return productsService.purchase(product.id, { quantity: v.quantity, unitCost: v.unitCost, supplierId: null, reason: v.reason.trim() || null, expenseCategoryId, dueDate, installments: 1 })
-      if (action === 'entry') return productsService.entry(product.id, { quantity: v.quantity, unitCost: v.unitCost, supplierId: null, reason: v.reason.trim() || null })
+        return productsService.purchase(product.id, {
+          quantity: v.quantity,
+          unitCost: v.unitCost,
+          supplierId: null,
+          reason: v.reason.trim() || null,
+          expenseCategoryId,
+          dueDate,
+          installments: 1,
+        })
+      if (action === 'entry')
+        return productsService.entry(product.id, {
+          quantity: v.quantity,
+          unitCost: v.unitCost,
+          supplierId: null,
+          reason: v.reason.trim() || null,
+        })
       if (action === 'exit') return productsService.exit(product.id, { quantity: v.quantity, reason: v.reason })
       return productsService.adjust(product.id, { newQuantity: v.quantity, reason: v.reason })
     },
@@ -74,23 +88,54 @@ export function StockActionDialog({ product, action, onClose }: { product: Produ
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{titles[action]}</DialogTitle>
-          <DialogDescription>{product.name} · saldo atual: {formatNumber(product.quantityOnHand)} {product.unit}</DialogDescription>
+          <DialogDescription>
+            {product.name} · saldo atual: {formatNumber(product.quantityOnHand)} {product.unit}
+          </DialogDescription>
         </DialogHeader>
         <form id="stock-action" className="grid gap-4" onSubmit={submit} noValidate>
-          <FormField label={action === 'adjust' ? `Quantidade contada (${product.unit})` : `Quantidade (${product.unit})`} htmlFor="quantity" error={errors.quantity?.message} required>
-            <Input id="quantity" type="number" step="0.001" min={0} inputMode="decimal" aria-invalid={!!errors.quantity} {...form.register('quantity')} />
+          <FormField
+            label={action === 'adjust' ? `Quantidade contada (${product.unit})` : `Quantidade (${product.unit})`}
+            htmlFor="quantity"
+            error={errors.quantity?.message}
+            required
+          >
+            <Input
+              id="quantity"
+              type="number"
+              step="0.001"
+              min={0}
+              inputMode="decimal"
+              aria-invalid={!!errors.quantity}
+              {...form.register('quantity')}
+            />
           </FormField>
           {action === 'entry' && (
-            <FormField label="Custo unitário" htmlFor="unitCost" error={errors.unitCost?.message} required hint="O custo do produto é recalculado pela média ponderada.">
+            <FormField
+              label="Custo unitário"
+              htmlFor="unitCost"
+              error={errors.unitCost?.message}
+              required
+              hint="O custo do produto é recalculado pela média ponderada."
+            >
               <MoneyInput id="unitCost" {...form.register('unitCost')} />
             </FormField>
           )}
           <FormField label="Motivo" htmlFor="reason" error={errors.reason?.message} required={action !== 'entry'}>
-            <Input id="reason" placeholder={action === 'entry' ? 'Ex.: NF 1234' : action === 'exit' ? 'Ex.: peça danificada' : 'Ex.: contagem mensal'} aria-invalid={!!errors.reason} {...form.register('reason')} />
+            <Input
+              id="reason"
+              placeholder={action === 'entry' ? 'Ex.: NF 1234' : action === 'exit' ? 'Ex.: peça danificada' : 'Ex.: contagem mensal'}
+              aria-invalid={!!errors.reason}
+              {...form.register('reason')}
+            />
           </FormField>
           {action === 'entry' && (
             <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" className="accent-primary" checked={generateBill} onChange={(e) => setGenerateBill(e.target.checked)} />
+              <input
+                type="checkbox"
+                className="accent-primary"
+                checked={generateBill}
+                onChange={(e) => setGenerateBill(e.target.checked)}
+              />
               Gerar conta a pagar desta compra
             </label>
           )}
@@ -99,7 +144,11 @@ export function StockActionDialog({ product, action, onClose }: { product: Produ
               <FormField label="Categoria da despesa" htmlFor="expenseCategory" error={errors.root?.message} required>
                 <NativeSelect id="expenseCategory" value={expenseCategoryId} onChange={(e) => setExpenseCategoryId(e.target.value)}>
                   <option value="">Selecione…</option>
-                  {expenseCategories.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  {expenseCategories.data?.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
                 </NativeSelect>
               </FormField>
               <FormField label="Vencimento" htmlFor="billDue" required>
@@ -109,8 +158,12 @@ export function StockActionDialog({ product, action, onClose }: { product: Produ
           )}
         </form>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button type="submit" form="stock-action" disabled={mutation.isPending}>{mutation.isPending ? 'Registrando…' : 'Registrar'}</Button>
+          <Button variant="outline" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button type="submit" form="stock-action" disabled={mutation.isPending}>
+            {mutation.isPending ? 'Registrando…' : 'Registrar'}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -47,9 +47,15 @@ export function NewPurchaseOrderPage() {
         const present = new Set(current.map((l) => l.productId))
         return [
           ...current,
-          ...suggestions.filter((s) => !present.has(s.productId)).map((s) => ({
-            productId: s.productId, name: `${s.name} (${s.sku})`, unit: s.unit, quantity: String(s.suggestedQuantity), unitCost: String(s.unitCost),
-          })),
+          ...suggestions
+            .filter((s) => !present.has(s.productId))
+            .map((s) => ({
+              productId: s.productId,
+              name: `${s.name} (${s.sku})`,
+              unit: s.unit,
+              quantity: String(s.suggestedQuantity),
+              unitCost: String(s.unitCost),
+            })),
         ]
       })
     },
@@ -59,7 +65,16 @@ export function NewPurchaseOrderPage() {
   const addProduct = () => {
     const product = products.data?.items.find((p) => p.id === productToAdd)
     if (!product || lines.some((l) => l.productId === product.id)) return
-    setLines([...lines, { productId: product.id, name: `${product.name} (${product.sku})`, unit: product.unit, quantity: '1', unitCost: String(product.costPrice) }])
+    setLines([
+      ...lines,
+      {
+        productId: product.id,
+        name: `${product.name} (${product.sku})`,
+        unit: product.unit,
+        quantity: '1',
+        unitCost: String(product.costPrice),
+      },
+    ])
     setProductToAdd('')
   }
 
@@ -96,7 +111,11 @@ export function NewPurchaseOrderPage() {
             <FormField label="Fornecedor" htmlFor="supplier" required className="sm:col-span-2">
               <NativeSelect id="supplier" value={supplierId} onChange={(e) => setSupplierId(e.target.value)}>
                 <option value="">Selecione…</option>
-                {suppliers.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                {suppliers.data?.items.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
               </NativeSelect>
             </FormField>
             <FormField label="Entrega prevista" htmlFor="expectedAt">
@@ -113,9 +132,15 @@ export function NewPurchaseOrderPage() {
             <div className="flex flex-1 gap-2">
               <NativeSelect aria-label="Adicionar produto" value={productToAdd} onChange={(e) => setProductToAdd(e.target.value)}>
                 <option value="">Adicionar outro produto…</option>
-                {products.data?.items.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.sku}) · {formatNumber(p.quantityOnHand)} {p.unit}</option>)}
+                {products.data?.items.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} ({p.sku}) · {formatNumber(p.quantityOnHand)} {p.unit}
+                  </option>
+                ))}
               </NativeSelect>
-              <Button variant="outline" disabled={!productToAdd} onClick={addProduct}>Adicionar</Button>
+              <Button variant="outline" disabled={!productToAdd} onClick={addProduct}>
+                Adicionar
+              </Button>
             </div>
           </div>
 
@@ -127,7 +152,9 @@ export function NewPurchaseOrderPage() {
                   <TableHead className="w-32">Quantidade</TableHead>
                   <TableHead className="w-36">Custo unitário</TableHead>
                   <TableHead className="text-right">Total</TableHead>
-                  <TableHead className="w-10"><span className="sr-only">Remover</span></TableHead>
+                  <TableHead className="w-10">
+                    <span className="sr-only">Remover</span>
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -135,21 +162,43 @@ export function NewPurchaseOrderPage() {
                   <TableRow key={l.productId}>
                     <TableCell className="whitespace-normal">{l.name}</TableCell>
                     <TableCell>
-                      <Input aria-label={`Quantidade de ${l.name}`} type="number" min={0} step="0.001" value={l.quantity} onChange={(e) => update(l.productId, { quantity: e.target.value })} />
+                      <Input
+                        aria-label={`Quantidade de ${l.name}`}
+                        type="number"
+                        min={0}
+                        step="0.001"
+                        value={l.quantity}
+                        onChange={(e) => update(l.productId, { quantity: e.target.value })}
+                      />
                     </TableCell>
                     <TableCell>
-                      <MoneyInput aria-label={`Custo de ${l.name}`} value={l.unitCost} onChange={(e) => update(l.productId, { unitCost: e.target.value })} />
+                      <MoneyInput
+                        aria-label={`Custo de ${l.name}`}
+                        value={l.unitCost}
+                        onChange={(e) => update(l.productId, { unitCost: e.target.value })}
+                      />
                     </TableCell>
-                    <TableCell className="text-right tabular-nums">{formatCurrency((Number(l.quantity) || 0) * (Number(l.unitCost) || 0))}</TableCell>
+                    <TableCell className="text-right tabular-nums">
+                      {formatCurrency((Number(l.quantity) || 0) * (Number(l.unitCost) || 0))}
+                    </TableCell>
                     <TableCell>
-                      <Button variant="ghost" size="icon-sm" aria-label={`Remover ${l.name}`} onClick={() => setLines(lines.filter((x) => x.productId !== l.productId))}><Trash2 /></Button>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`Remover ${l.name}`}
+                        onClick={() => setLines(lines.filter((x) => x.productId !== l.productId))}
+                      >
+                        <Trash2 />
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
           )}
-          <p className="text-right font-medium">Total estimado: <span className="tabular-nums">{formatCurrency(total)}</span></p>
+          <p className="text-right font-medium">
+            Total estimado: <span className="tabular-nums">{formatCurrency(total)}</span>
+          </p>
         </FormSection>
 
         <FormSection title="Observações">
@@ -159,8 +208,12 @@ export function NewPurchaseOrderPage() {
         </FormSection>
 
         <div className="flex justify-end gap-2">
-          <Button variant="outline" render={<Link to="/compras" />}>Cancelar</Button>
-          <Button disabled={!valid || save.isPending} onClick={() => save.mutate()}>{save.isPending ? 'Salvando…' : 'Criar pedido'}</Button>
+          <Button variant="outline" render={<Link to="/compras" />}>
+            Cancelar
+          </Button>
+          <Button disabled={!valid || save.isPending} onClick={() => save.mutate()}>
+            {save.isPending ? 'Salvando…' : 'Criar pedido'}
+          </Button>
         </div>
       </div>
     </>

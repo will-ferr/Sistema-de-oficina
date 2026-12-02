@@ -60,22 +60,31 @@ export function SendQuoteDialog({ order, onClose }: { order: WorkOrderDetails; o
           <div className="grid gap-3">
             <div className="flex gap-2">
               <Input readOnly value={url} aria-label="Link do orçamento" onFocus={(e) => e.target.select()} />
-              <Button variant="outline" size="icon" aria-label="Copiar link" onClick={() => void copy()}><Copy /></Button>
+              <Button variant="outline" size="icon" aria-label="Copiar link" onClick={() => void copy()}>
+                <Copy />
+              </Button>
             </div>
             <WhatsAppButton
               variant="default"
               phone={order.customerWhatsApp ?? order.customerPhone}
               label="Enviar pelo WhatsApp"
               message={messages.quoteLink({
-                workshop: workshop.name, customer: order.customerName, brand: order.vehicleBrand, model: order.vehicleModel,
-                order: formatOrderNumber(order.number), total: order.total, url,
+                workshop: workshop.name,
+                customer: order.customerName,
+                brand: order.vehicleBrand,
+                model: order.vehicleModel,
+                order: formatOrderNumber(order.number),
+                total: order.total,
+                url,
               })}
             />
           </div>
         )}
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Fechar</Button>
+          <Button variant="outline" onClick={onClose}>
+            Fechar
+          </Button>
           {!url && (
             <Button disabled={issue.isPending} onClick={() => issue.mutate()}>
               <Send aria-hidden /> {issue.isPending ? 'Gerando…' : 'Gerar link'}

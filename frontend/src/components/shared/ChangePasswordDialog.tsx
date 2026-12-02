@@ -46,17 +46,42 @@ export function ChangePasswordDialog({ open, onOpenChange }: { open: boolean; on
         </DialogHeader>
         <form id="change-password" className="grid gap-4" onSubmit={form.handleSubmit((v) => mutation.mutate(v))} noValidate>
           <FormField label="Senha atual" htmlFor="currentPassword" error={errors.currentPassword?.message}>
-            <Input id="currentPassword" type="password" autoComplete="current-password" aria-invalid={!!errors.currentPassword} {...form.register('currentPassword')} />
+            <Input
+              id="currentPassword"
+              type="password"
+              autoComplete="current-password"
+              aria-invalid={!!errors.currentPassword}
+              {...form.register('currentPassword')}
+            />
           </FormField>
-          <FormField label="Nova senha" htmlFor="newPassword" error={errors.newPassword?.message} hint="Mínimo de 8 caracteres, com maiúscula, minúscula e número.">
-            <Input id="newPassword" type="password" autoComplete="new-password" aria-invalid={!!errors.newPassword} {...form.register('newPassword')} />
+          <FormField
+            label="Nova senha"
+            htmlFor="newPassword"
+            error={errors.newPassword?.message}
+            hint="Mínimo de 8 caracteres, com maiúscula, minúscula e número."
+          >
+            <Input
+              id="newPassword"
+              type="password"
+              autoComplete="new-password"
+              aria-invalid={!!errors.newPassword}
+              {...form.register('newPassword')}
+            />
           </FormField>
           <FormField label="Confirmar nova senha" htmlFor="confirmation" error={errors.confirmation?.message}>
-            <Input id="confirmation" type="password" autoComplete="new-password" aria-invalid={!!errors.confirmation} {...form.register('confirmation')} />
+            <Input
+              id="confirmation"
+              type="password"
+              autoComplete="new-password"
+              aria-invalid={!!errors.confirmation}
+              {...form.register('confirmation')}
+            />
           </FormField>
         </form>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            Cancelar
+          </Button>
           <Button type="submit" form="change-password" disabled={mutation.isPending}>
             {mutation.isPending ? 'Salvando…' : 'Alterar senha'}
           </Button>

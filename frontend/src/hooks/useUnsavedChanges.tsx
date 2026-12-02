@@ -15,8 +15,7 @@ export function useUnsavedChanges(dirty: boolean) {
   }, [dirty])
 
   const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      dirtyRef.current && !leavingRef.current && currentLocation.pathname !== nextLocation.pathname,
+    ({ currentLocation, nextLocation }) => dirtyRef.current && !leavingRef.current && currentLocation.pathname !== nextLocation.pathname,
   )
 
   useEffect(() => {

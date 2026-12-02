@@ -44,17 +44,38 @@ const guarded = (permission: string, element: ReactNode) => <RequirePermission p
 /** Pages outside the app layout (login, customer quote) get their own loading and error handling. */
 const standalone = (element: ReactNode) => (
   <RouteErrorBoundary>
-    <Suspense fallback={<div className="p-6"><PageSkeleton /></div>}>{element}</Suspense>
+    <Suspense
+      fallback={
+        <div className="p-6">
+          <PageSkeleton />
+        </div>
+      }
+    >
+      {element}
+    </Suspense>
   </RouteErrorBoundary>
 )
 
 export function AppRoutes() {
   return (
     <Routes>
-      <Route path="/login" element={standalone(<RedirectIfAuthenticated><LoginPage /></RedirectIfAuthenticated>)} />
+      <Route
+        path="/login"
+        element={standalone(
+          <RedirectIfAuthenticated>
+            <LoginPage />
+          </RedirectIfAuthenticated>,
+        )}
+      />
       {/* Opened by the customer from the WhatsApp link: no login. */}
       <Route path="/orcamento/:token" element={standalone(<PublicQuotePage />)} />
-      <Route element={<RequireAuth><AppLayout /></RequireAuth>}>
+      <Route
+        element={
+          <RequireAuth>
+            <AppLayout />
+          </RequireAuth>
+        }
+      >
         <Route index element={<HomeRedirect />} />
 
         <Route path="painel" element={guarded(Permissions.dashboardView, <DashboardPage />)} />

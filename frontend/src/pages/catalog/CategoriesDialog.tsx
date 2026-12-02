@@ -11,7 +11,15 @@ import { notifyError } from '@/utils/form'
 import { categoryKindLabels } from '@/utils/labels'
 
 /** Inline management of the categories of one kind (create, rename, remove when unused). */
-export function CategoriesDialog({ kind, open, onOpenChange }: { kind: CategoryKind; open: boolean; onOpenChange: (open: boolean) => void }) {
+export function CategoriesDialog({
+  kind,
+  open,
+  onOpenChange,
+}: {
+  kind: CategoryKind
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}) {
   const queryClient = useQueryClient()
   const [newName, setNewName] = useState('')
   const [editing, setEditing] = useState<{ id: string; name: string } | null>(null)
@@ -57,7 +65,13 @@ export function CategoriesDialog({ kind, open, onOpenChange }: { kind: CategoryK
             if (newName.trim()) create.mutate()
           }}
         >
-          <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Nova categoria" aria-label="Nova categoria" maxLength={80} />
+          <Input
+            value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            placeholder="Nova categoria"
+            aria-label="Nova categoria"
+            maxLength={80}
+          />
           <Button type="submit" size="icon" aria-label="Adicionar categoria" disabled={!newName.trim() || create.isPending}>
             <Plus />
           </Button>
@@ -67,15 +81,39 @@ export function CategoriesDialog({ kind, open, onOpenChange }: { kind: CategoryK
             <li key={c.id} className="flex items-center gap-2 py-1.5">
               {editing?.id === c.id ? (
                 <>
-                  <Input value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} aria-label="Nome da categoria" autoFocus />
-                  <Button size="icon-sm" variant="ghost" aria-label="Salvar" disabled={!editing.name.trim()} onClick={() => rename.mutate(editing)}><Check /></Button>
-                  <Button size="icon-sm" variant="ghost" aria-label="Cancelar" onClick={() => setEditing(null)}><X /></Button>
+                  <Input
+                    value={editing.name}
+                    onChange={(e) => setEditing({ ...editing, name: e.target.value })}
+                    aria-label="Nome da categoria"
+                    autoFocus
+                  />
+                  <Button
+                    size="icon-sm"
+                    variant="ghost"
+                    aria-label="Salvar"
+                    disabled={!editing.name.trim()}
+                    onClick={() => rename.mutate(editing)}
+                  >
+                    <Check />
+                  </Button>
+                  <Button size="icon-sm" variant="ghost" aria-label="Cancelar" onClick={() => setEditing(null)}>
+                    <X />
+                  </Button>
                 </>
               ) : (
                 <>
                   <span className="flex-1 text-sm">{c.name}</span>
-                  <Button size="icon-sm" variant="ghost" aria-label={`Renomear ${c.name}`} onClick={() => setEditing({ id: c.id, name: c.name })}><Pencil /></Button>
-                  <Button size="icon-sm" variant="ghost" aria-label={`Remover ${c.name}`} onClick={() => remove.mutate(c)}><Trash2 /></Button>
+                  <Button
+                    size="icon-sm"
+                    variant="ghost"
+                    aria-label={`Renomear ${c.name}`}
+                    onClick={() => setEditing({ id: c.id, name: c.name })}
+                  >
+                    <Pencil />
+                  </Button>
+                  <Button size="icon-sm" variant="ghost" aria-label={`Remover ${c.name}`} onClick={() => remove.mutate(c)}>
+                    <Trash2 />
+                  </Button>
                 </>
               )}
             </li>

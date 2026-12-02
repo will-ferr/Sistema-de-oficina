@@ -47,7 +47,11 @@ export function VehiclesPage() {
       <SearchBar value={list.search} onChange={list.setSearch} placeholder="Buscar por placa, marca, modelo ou cliente">
         <NativeSelect aria-label="Tipo de veículo" value={list.filters.type} onChange={(e) => list.setFilter('type', e.target.value)}>
           <option value="">Carros e motos</option>
-          {optionsOf(vehicleTypeLabels).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          {optionsOf(vehicleTypeLabels).map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
         </NativeSelect>
       </SearchBar>
 
@@ -69,37 +73,48 @@ export function VehiclesPage() {
               }))}
             />
           ) : (
-          <div className="rounded-lg border bg-card">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Placa</TableHead>
-                  <TableHead>Veículo</TableHead>
-                  <TableHead className="hidden md:table-cell">Cliente</TableHead>
-                  <TableHead className="hidden text-right sm:table-cell">Quilometragem</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {query.data.items.map((v) => (
-                  <TableRow key={v.id} className="cursor-pointer" onClick={() => navigate(`/veiculos/${v.id}`)}>
-                    <TableCell>
-                      <Link to={`/veiculos/${v.id}`} className="font-mono font-semibold hover:underline" onClick={(e) => e.stopPropagation()}>
-                        {formatPlate(v.plate)}
-                      </Link>
-                    </TableCell>
-                    <TableCell>
-                      {v.brand} {v.model} {v.modelYear}
-                      <Badge variant="outline" className="ml-2 text-[10px]">{vehicleTypeLabels[v.type]}</Badge>
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell">{v.customerName}</TableCell>
-                    <TableCell className="hidden text-right tabular-nums sm:table-cell">{formatNumber(v.currentMileage)} km</TableCell>
+            <div className="rounded-lg border bg-card">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Placa</TableHead>
+                    <TableHead>Veículo</TableHead>
+                    <TableHead className="hidden md:table-cell">Cliente</TableHead>
+                    <TableHead className="hidden text-right sm:table-cell">Quilometragem</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                </TableHeader>
+                <TableBody>
+                  {query.data.items.map((v) => (
+                    <TableRow key={v.id} className="cursor-pointer" onClick={() => navigate(`/veiculos/${v.id}`)}>
+                      <TableCell>
+                        <Link
+                          to={`/veiculos/${v.id}`}
+                          className="font-mono font-semibold hover:underline"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {formatPlate(v.plate)}
+                        </Link>
+                      </TableCell>
+                      <TableCell>
+                        {v.brand} {v.model} {v.modelYear}
+                        <Badge variant="outline" className="ml-2 text-[10px]">
+                          {vehicleTypeLabels[v.type]}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="hidden md:table-cell">{v.customerName}</TableCell>
+                      <TableCell className="hidden text-right tabular-nums sm:table-cell">{formatNumber(v.currentMileage)} km</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           )}
-          <Pagination page={query.data.page} totalPages={query.data.totalPages} totalCount={query.data.totalCount} onPageChange={list.setPage} />
+          <Pagination
+            page={query.data.page}
+            totalPages={query.data.totalPages}
+            totalCount={query.data.totalCount}
+            onPageChange={list.setPage}
+          />
         </>
       )}
 

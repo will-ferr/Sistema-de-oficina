@@ -26,7 +26,13 @@ export function WorkOrdersPage() {
       <PageHeader
         title="Ordens de serviço"
         description="Acompanhe cada veículo da entrada à entrega."
-        actions={can(Permissions.workOrdersManage) && <Button render={<Link to="/ordens-servico/nova" />}><Plus aria-hidden /> Nova OS</Button>}
+        actions={
+          can(Permissions.workOrdersManage) && (
+            <Button render={<Link to="/ordens-servico/nova" />}>
+              <Plus aria-hidden /> Nova OS
+            </Button>
+          )
+        }
       />
       <SearchBar value={list.search} onChange={list.setSearch} placeholder="Buscar por número, placa ou cliente">
         <NativeSelect
@@ -39,7 +45,11 @@ export function WorkOrdersPage() {
         >
           <option value="open">Em aberto</option>
           <option value="">Todos os status</option>
-          {Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          {Object.entries(statusLabels).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
         </NativeSelect>
       </SearchBar>
 
@@ -49,7 +59,12 @@ export function WorkOrdersPage() {
       {query.data && query.data.totalCount > 0 && (
         <>
           <WorkOrdersTable orders={query.data.items} />
-          <Pagination page={query.data.page} totalPages={query.data.totalPages} totalCount={query.data.totalCount} onPageChange={list.setPage} />
+          <Pagination
+            page={query.data.page}
+            totalPages={query.data.totalPages}
+            totalCount={query.data.totalCount}
+            onPageChange={list.setPage}
+          />
         </>
       )}
     </>

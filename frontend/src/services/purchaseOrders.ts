@@ -49,7 +49,15 @@ export interface PurchaseOrderDetails {
   sentAt: string | null
   receivedAt: string | null
   canceledAt: string | null
-  items: { productId: string; description: string; unit: string; quantity: number; unitCost: number; total: number; receivedQuantity: number | null }[]
+  items: {
+    productId: string
+    description: string
+    unit: string
+    quantity: number
+    unitCost: number
+    total: number
+    receivedQuantity: number | null
+  }[]
 }
 
 export const purchaseStatusLabels: Record<PurchaseOrderStatus, string> = {
@@ -62,7 +70,7 @@ export const purchaseStatusLabels: Record<PurchaseOrderStatus, string> = {
 export const formatPurchaseNumber = (n: number) => `PC-${String(n).padStart(6, '0')}`
 
 const base = '/api/purchase-orders'
-const data = <T,>(r: { data: T }) => r.data
+const data = <T>(r: { data: T }) => r.data
 
 export const purchaseOrdersService = {
   list: (params: ListParams) => api.get<Paged<PurchaseOrderListItem>>(base, { params: cleanParams(params) }).then(data),
@@ -73,7 +81,9 @@ export const purchaseOrdersService = {
     api.post<PurchaseOrderDetails>(base, input).then(data),
   send: (id: string) => api.post<PurchaseOrderDetails>(`${base}/${id}/send`).then(data),
   cancel: (id: string) => api.post<PurchaseOrderDetails>(`${base}/${id}/cancel`).then(data),
-  receive: (id: string, input: { items: PurchaseOrderItemInput[]; expenseCategoryId: string | null; dueDate: string | null; installments: number }) =>
-    api.post<PurchaseOrderDetails>(`${base}/${id}/receive`, input).then(data),
+  receive: (
+    id: string,
+    input: { items: PurchaseOrderItemInput[]; expenseCategoryId: string | null; dueDate: string | null; installments: number },
+  ) => api.post<PurchaseOrderDetails>(`${base}/${id}/receive`, input).then(data),
   downloadPdf: (id: string, number: number) => downloadFile(`${base}/${id}/pdf`, `${formatPurchaseNumber(number)}.pdf`),
 }

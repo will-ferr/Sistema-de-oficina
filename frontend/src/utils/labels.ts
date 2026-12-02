@@ -1,11 +1,4 @@
-import type {
-  CategoryKind,
-  EmployeeStatus,
-  FuelType,
-  PersonType,
-  ServiceApplicability,
-  VehicleType,
-} from '@/types/registry'
+import type { CategoryKind, EmployeeStatus, FuelType, PersonType, ServiceApplicability, VehicleType } from '@/types/registry'
 
 export const personTypeLabels: Record<PersonType, string> = {
   Individual: 'Pessoa física',

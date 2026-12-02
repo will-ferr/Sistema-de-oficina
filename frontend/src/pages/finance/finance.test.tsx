@@ -10,20 +10,49 @@ import { Permissions } from '@/utils/permissions'
 import { fillCashFlowDays } from './cashFlow'
 
 const summary: FinancialSummary = {
-  from: '2026-11-01', to: '2026-11-18', forecast: 1000, approved: 2000, receivableOpen: 3000, receivableOverdue: 500, payableOpen: 400,
-  payableOverdue: 0, received: 5000, paid: 1500, operatingExpenses: 1000, partsCost: 800, estimatedProfit: 3200,
+  from: '2026-11-01',
+  to: '2026-11-18',
+  forecast: 1000,
+  approved: 2000,
+  receivableOpen: 3000,
+  receivableOverdue: 500,
+  payableOpen: 400,
+  payableOverdue: 0,
+  received: 5000,
+  paid: 1500,
+  operatingExpenses: 1000,
+  partsCost: 800,
+  estimatedProfit: 3200,
 }
 
 const account: Transaction = {
-  id: 't1', type: 'Receivable', status: 'Open', isOverdue: true, description: 'OS 42 (1/2)', categoryId: 'c', categoryName: 'Serviços',
-  customerId: 'c1', customerName: 'Maria Oliveira', supplierId: null, supplierName: null, workOrderId: null, workOrderNumber: null,
-  amount: 150, paidAmount: 0, remaining: 150, dueDate: '2026-11-01', installmentNumber: 1, installmentCount: 2,
+  id: 't1',
+  type: 'Receivable',
+  status: 'Open',
+  isOverdue: true,
+  description: 'OS 42 (1/2)',
+  categoryId: 'c',
+  categoryName: 'Serviços',
+  customerId: 'c1',
+  customerName: 'Maria Oliveira',
+  supplierId: null,
+  supplierName: null,
+  workOrderId: null,
+  workOrderNumber: null,
+  amount: 150,
+  paidAmount: 0,
+  remaining: 150,
+  dueDate: '2026-11-01',
+  installmentNumber: 1,
+  installmentCount: 2,
 }
 
 function mockOverview() {
   server.use(
     http.get('/api/finance/summary', () => HttpResponse.json(summary)),
-    http.get('/api/finance/cash-flow', () => HttpResponse.json({ from: '2026-11-01', to: '2026-11-18', openingBalance: 0, closingBalance: 3500, days: [] })),
+    http.get('/api/finance/cash-flow', () =>
+      HttpResponse.json({ from: '2026-11-01', to: '2026-11-18', openingBalance: 0, closingBalance: 3500, days: [] }),
+    ),
   )
 }
 
@@ -43,11 +72,17 @@ describe('finance', () => {
     let paid: { amount: number; method: string } | undefined
     mockOverview()
     server.use(
-      http.get('/api/finance/transactions', () => HttpResponse.json({ items: [account], page: 1, pageSize: 20, totalCount: 1, totalPages: 1 })),
+      http.get('/api/finance/transactions', () =>
+        HttpResponse.json({ items: [account], page: 1, pageSize: 20, totalCount: 1, totalPages: 1 }),
+      ),
       http.get('/api/finance/transactions/t1', () => HttpResponse.json({ transaction: account, cancelReason: null, payments: [] })),
       http.post('/api/finance/transactions/t1/payments', async ({ request }) => {
         paid = (await request.json()) as typeof paid
-        return HttpResponse.json({ transaction: { ...account, status: 'Paid', isOverdue: false, paidAmount: 150, remaining: 0 }, cancelReason: null, payments: [] })
+        return HttpResponse.json({
+          transaction: { ...account, status: 'Paid', isOverdue: false, paidAmount: 150, remaining: 0 },
+          cancelReason: null,
+          payments: [],
+        })
       }),
     )
     renderApp('/financeiro', adminUser)
@@ -65,7 +100,9 @@ describe('finance', () => {
   it('does not offer payment actions to read-only users', async () => {
     mockOverview()
     server.use(
-      http.get('/api/finance/transactions', () => HttpResponse.json({ items: [account], page: 1, pageSize: 20, totalCount: 1, totalPages: 1 })),
+      http.get('/api/finance/transactions', () =>
+        HttpResponse.json({ items: [account], page: 1, pageSize: 20, totalCount: 1, totalPages: 1 }),
+      ),
       http.get('/api/finance/transactions/t1', () => HttpResponse.json({ transaction: account, cancelReason: null, payments: [] })),
     )
     renderApp('/financeiro', { ...adminUser, permissions: [Permissions.financeView] })
@@ -96,7 +133,9 @@ describe('finance on a phone', () => {
     asPhone()
     mockOverview()
     server.use(
-      http.get('/api/finance/transactions', () => HttpResponse.json({ items: [account], page: 1, pageSize: 20, totalCount: 1, totalPages: 1 })),
+      http.get('/api/finance/transactions', () =>
+        HttpResponse.json({ items: [account], page: 1, pageSize: 20, totalCount: 1, totalPages: 1 }),
+      ),
       http.get('/api/finance/transactions/t1', () => HttpResponse.json({ transaction: account, cancelReason: null, payments: [] })),
     )
     renderApp('/financeiro?aba=receber', adminUser)
@@ -111,4 +150,3 @@ describe('finance on a phone', () => {
     expect(await screen.findByText('Nenhum pagamento registrado.')).toBeInTheDocument()
   })
 })
-

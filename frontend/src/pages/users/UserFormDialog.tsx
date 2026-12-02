@@ -70,21 +70,40 @@ export function UserFormDialog({ user, open, onOpenChange }: Props) {
             <Input id="email" type="email" aria-invalid={!!errors.email} {...form.register('email')} />
           </FormField>
           {isNew && (
-            <FormField label="Senha inicial" htmlFor="password" error={errors.password?.message} required hint="Mínimo de 8 caracteres, com maiúscula, minúscula e número.">
-              <Input id="password" type="password" autoComplete="new-password" aria-invalid={!!errors.password} {...form.register('password')} />
+            <FormField
+              label="Senha inicial"
+              htmlFor="password"
+              error={errors.password?.message}
+              required
+              hint="Mínimo de 8 caracteres, com maiúscula, minúscula e número."
+            >
+              <Input
+                id="password"
+                type="password"
+                autoComplete="new-password"
+                aria-invalid={!!errors.password}
+                {...form.register('password')}
+              />
             </FormField>
           )}
           <fieldset className="grid gap-2">
             <legend className="mb-1 text-sm font-medium">Perfis *</legend>
             <div className="grid grid-cols-2 gap-2">
               {Object.entries(RoleLabels).map(([value, label]) => (
-                <label key={value} className="flex items-center gap-2 rounded-md border px-3 py-2 text-sm has-checked:border-primary has-checked:bg-accent">
+                <label
+                  key={value}
+                  className="flex items-center gap-2 rounded-md border px-3 py-2 text-sm has-checked:border-primary has-checked:bg-accent"
+                >
                   <input type="checkbox" value={value} className="accent-primary" {...form.register('roles')} />
                   {label}
                 </label>
               ))}
             </div>
-            {errors.roles && <p role="alert" className="text-xs text-destructive">{errors.roles.message}</p>}
+            {errors.roles && (
+              <p role="alert" className="text-xs text-destructive">
+                {errors.roles.message}
+              </p>
+            )}
           </fieldset>
           {!isNew && (
             <label className="flex items-center gap-2 text-sm">
@@ -94,7 +113,9 @@ export function UserFormDialog({ user, open, onOpenChange }: Props) {
           )}
         </form>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            Cancelar
+          </Button>
           <Button type="submit" form="user-form" disabled={mutation.isPending}>
             {mutation.isPending ? 'Salvando…' : 'Salvar'}
           </Button>

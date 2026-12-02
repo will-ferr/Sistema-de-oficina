@@ -24,9 +24,7 @@ export function useListState<F extends Record<string, string>>(defaults: F = {} 
   const [search, setSearchValue] = useState(urlSearch)
   const debouncedSearch = useDebouncedValue(search)
   const page = Math.max(1, Number(params.get(key('pagina'))) || 1)
-  const filters = Object.fromEntries(
-    Object.entries(defaults).map(([name, fallback]) => [name, params.get(key(name)) ?? fallback]),
-  ) as F
+  const filters = Object.fromEntries(Object.entries(defaults).map(([name, fallback]) => [name, params.get(key(name)) ?? fallback])) as F
 
   /** Values equal to the default are left out of the URL, so a clean list has a clean address. */
   const write = (changes: Record<string, string | number>, replace: boolean) =>

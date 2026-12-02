@@ -33,8 +33,10 @@ const base = (id: string) => `/api/work-orders/${id}`
 
 export const intakeService = {
   inspection: (orderId: string) => api.get<Inspection>(`${base(orderId)}/inspection`).then((r) => r.data),
-  saveInspection: (orderId: string, input: { fuelLevel: FuelLevel | null; presentItems: string[]; damages: string | null; belongings: string | null }) =>
-    api.put<Inspection>(`${base(orderId)}/inspection`, input).then((r) => r.data),
+  saveInspection: (
+    orderId: string,
+    input: { fuelLevel: FuelLevel | null; presentItems: string[]; damages: string | null; belongings: string | null },
+  ) => api.put<Inspection>(`${base(orderId)}/inspection`, input).then((r) => r.data),
   photos: (orderId: string) => api.get<Photo[]>(`${base(orderId)}/photos`).then((r) => r.data),
   upload: (orderId: string, file: File, caption: string | null) => {
     const form = new FormData()

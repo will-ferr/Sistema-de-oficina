@@ -38,13 +38,21 @@ export function session(user: CurrentUser = adminUser): AuthResponse {
 export function renderApp(path: string, user?: CurrentUser | null) {
   server.use(
     http.post('/api/auth/refresh', () =>
-      user
-        ? HttpResponse.json(session(user))
-        : HttpResponse.json({ detail: 'Sessão expirada. Faça login novamente.' }, { status: 401 }),
+      user ? HttpResponse.json(session(user)) : HttpResponse.json({ detail: 'Sessão expirada. Faça login novamente.' }, { status: 401 }),
     ),
   )
   const router = createMemoryRouter(
-    [{ path: '*', element: <AuthProvider><AppRoutes /><Toaster /></AuthProvider> }],
+    [
+      {
+        path: '*',
+        element: (
+          <AuthProvider>
+            <AppRoutes />
+            <Toaster />
+          </AuthProvider>
+        ),
+      },
+    ],
     { initialEntries: [path] },
   )
   return render(

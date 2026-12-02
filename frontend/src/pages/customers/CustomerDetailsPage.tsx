@@ -65,7 +65,9 @@ export function CustomerDetailsPage() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-1">
-          <CardHeader><CardTitle>Dados de contato</CardTitle></CardHeader>
+          <CardHeader>
+            <CardTitle>Dados de contato</CardTitle>
+          </CardHeader>
           <CardContent>
             <dl className="grid gap-3 text-sm">
               {c.tradeName && <Info label="Nome fantasia" value={c.tradeName} />}
@@ -102,10 +104,18 @@ export function CustomerDetailsPage() {
                 {c.vehicles.map((v) => (
                   <li key={v.id}>
                     <Link to={`/veiculos/${v.id}`} className="flex items-center gap-3 py-2.5 hover:bg-muted/50">
-                      {v.type === 'Car' ? <Car className="size-4 text-muted-foreground" aria-hidden /> : <Bike className="size-4 text-muted-foreground" aria-hidden />}
+                      {v.type === 'Car' ? (
+                        <Car className="size-4 text-muted-foreground" aria-hidden />
+                      ) : (
+                        <Bike className="size-4 text-muted-foreground" aria-hidden />
+                      )}
                       <span className="font-mono text-sm font-semibold">{formatPlate(v.plate)}</span>
-                      <span className="flex-1 text-sm">{v.brand} {v.model} {v.modelYear}</span>
-                      <Badge variant="outline" className="tabular-nums">{formatNumber(v.currentMileage)} km</Badge>
+                      <span className="flex-1 text-sm">
+                        {v.brand} {v.model} {v.modelYear}
+                      </span>
+                      <Badge variant="outline" className="tabular-nums">
+                        {formatNumber(v.currentMileage)} km
+                      </Badge>
                     </Link>
                   </li>
                 ))}

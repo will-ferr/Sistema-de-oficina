@@ -67,7 +67,11 @@ export function CustomerPicker({
         onBlur={() => setTimeout(() => setOpen(false), 150)}
       />
       {open && term.trim().length >= 2 && (
-        <ul id={listId} role="listbox" className="absolute z-50 mt-1 max-h-64 w-full overflow-auto rounded-lg border bg-popover p-1 text-sm shadow-md">
+        <ul
+          id={listId}
+          role="listbox"
+          className="absolute z-50 mt-1 max-h-64 w-full overflow-auto rounded-lg border bg-popover p-1 text-sm shadow-md"
+        >
           {query.isFetching && <li className="px-2 py-1.5 text-muted-foreground">Buscando…</li>}
           {query.data?.items.length === 0 && <li className="px-2 py-1.5 text-muted-foreground">Nenhum cliente encontrado.</li>}
           {query.data?.items.map((c) => (

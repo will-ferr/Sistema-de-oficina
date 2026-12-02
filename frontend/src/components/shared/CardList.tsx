@@ -23,7 +23,8 @@ export interface CardListRow {
 }
 
 const mainClass = 'flex min-w-0 flex-1 items-center gap-3 px-3.5 py-3 text-left'
-const interactiveClass = 'transition-colors hover:bg-muted/40 active:bg-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
+const interactiveClass =
+  'transition-colors hover:bg-muted/40 active:bg-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring'
 
 function CardBody({ row, interactive }: { row: CardListRow; interactive: boolean }) {
   return (
@@ -34,7 +35,9 @@ function CardBody({ row, interactive }: { row: CardListRow; interactive: boolean
           {row.aside && <span className="shrink-0 text-sm font-medium tabular-nums">{row.aside}</span>}
         </div>
         {row.details?.filter(Boolean).map((detail, index) => (
-          <span key={index} className="mt-0.5 block truncate text-xs text-muted-foreground">{detail}</span>
+          <span key={index} className="mt-0.5 block truncate text-xs text-muted-foreground">
+            {detail}
+          </span>
         ))}
         {row.badge && <span className="mt-2 flex flex-wrap gap-1">{row.badge}</span>}
       </div>
@@ -53,11 +56,17 @@ export function CardList({ rows, label }: { rows: CardListRow[]; label: string }
       {rows.map((row) => (
         <li key={row.id} className={cn('flex items-stretch overflow-hidden rounded-lg border bg-card', row.muted && 'opacity-60')}>
           {row.to ? (
-            <Link to={row.to} className={cn(mainClass, interactiveClass)}><CardBody row={row} interactive /></Link>
+            <Link to={row.to} className={cn(mainClass, interactiveClass)}>
+              <CardBody row={row} interactive />
+            </Link>
           ) : row.onSelect ? (
-            <button type="button" onClick={row.onSelect} className={cn(mainClass, interactiveClass)}><CardBody row={row} interactive /></button>
+            <button type="button" onClick={row.onSelect} className={cn(mainClass, interactiveClass)}>
+              <CardBody row={row} interactive />
+            </button>
           ) : (
-            <div className={mainClass}><CardBody row={row} interactive={false} /></div>
+            <div className={mainClass}>
+              <CardBody row={row} interactive={false} />
+            </div>
           )}
           {row.actions && <div className="flex shrink-0 items-center gap-0.5 border-l px-1.5">{row.actions}</div>}
         </li>

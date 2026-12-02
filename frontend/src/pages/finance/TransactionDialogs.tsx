@@ -56,8 +56,15 @@ export function NewTransactionDialog({ type, onClose }: { type: TransactionType;
   const save = useMutation({
     mutationFn: () =>
       financeService.create({
-        type, categoryId, description, amount: Number(amount), installments: count, firstDueDate,
-        customerId: null, supplierId: supplierId || null, isInventoryPurchase: isPayable && isInventoryPurchase,
+        type,
+        categoryId,
+        description,
+        amount: Number(amount),
+        installments: count,
+        firstDueDate,
+        customerId: null,
+        supplierId: supplierId || null,
+        isInventoryPurchase: isPayable && isInventoryPurchase,
       }),
     onSuccess: () => {
       toast.success(isPayable ? 'Conta a pagar registrada.' : 'Conta a receber registrada.')
@@ -70,7 +77,9 @@ export function NewTransactionDialog({ type, onClose }: { type: TransactionType;
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-lg">
-        <DialogHeader><DialogTitle>{isPayable ? 'Nova conta a pagar' : 'Nova conta a receber'}</DialogTitle></DialogHeader>
+        <DialogHeader>
+          <DialogTitle>{isPayable ? 'Nova conta a pagar' : 'Nova conta a receber'}</DialogTitle>
+        </DialogHeader>
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField label="Descrição" htmlFor="txDescription" required className="sm:col-span-2">
             <Input id="txDescription" maxLength={200} value={description} onChange={(e) => setDescription(e.target.value)} />
@@ -78,14 +87,25 @@ export function NewTransactionDialog({ type, onClose }: { type: TransactionType;
           <FormField label="Categoria" htmlFor="txCategory" required>
             <NativeSelect id="txCategory" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
               <option value="">Selecione…</option>
-              {categories.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              {categories.data?.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
             </NativeSelect>
           </FormField>
           <FormField label="Valor total" htmlFor="txAmount" required>
             <MoneyInput id="txAmount" value={amount} onChange={(e) => setAmount(e.target.value)} />
           </FormField>
           <FormField label="Parcelas" htmlFor="txInstallments" required>
-            <Input id="txInstallments" type="number" min={1} max={48} value={installments} onChange={(e) => setInstallments(e.target.value)} />
+            <Input
+              id="txInstallments"
+              type="number"
+              min={1}
+              max={48}
+              value={installments}
+              onChange={(e) => setInstallments(e.target.value)}
+            />
           </FormField>
           <FormField label="Primeiro vencimento" htmlFor="txDue" required>
             <Input id="txDue" type="date" value={firstDueDate} onChange={(e) => setFirstDueDate(e.target.value)} />
@@ -94,20 +114,38 @@ export function NewTransactionDialog({ type, onClose }: { type: TransactionType;
             <FormField label="Fornecedor" htmlFor="txSupplier" className="sm:col-span-2">
               <NativeSelect id="txSupplier" value={supplierId} onChange={(e) => setSupplierId(e.target.value)}>
                 <option value="">Nenhum</option>
-                {suppliers.data?.items.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                {suppliers.data?.items.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
               </NativeSelect>
             </FormField>
           )}
           {isPayable && (
             <label className="flex items-start gap-2 text-sm sm:col-span-2">
-              <input type="checkbox" className="mt-0.5 accent-primary" checked={isInventoryPurchase} onChange={(e) => setIsInventoryPurchase(e.target.checked)} />
-              <span>Compra de mercadoria para estoque <span className="block text-xs text-muted-foreground">Não entra como despesa no lucro: o custo é contado quando a peça é usada.</span></span>
+              <input
+                type="checkbox"
+                className="mt-0.5 accent-primary"
+                checked={isInventoryPurchase}
+                onChange={(e) => setIsInventoryPurchase(e.target.checked)}
+              />
+              <span>
+                Compra de mercadoria para estoque{' '}
+                <span className="block text-xs text-muted-foreground">
+                  Não entra como despesa no lucro: o custo é contado quando a peça é usada.
+                </span>
+              </span>
             </label>
           )}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button disabled={!valid || save.isPending} onClick={() => save.mutate()}>{save.isPending ? 'Salvando…' : 'Registrar'}</Button>
+          <Button variant="outline" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button disabled={!valid || save.isPending} onClick={() => save.mutate()}>
+            {save.isPending ? 'Salvando…' : 'Registrar'}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -148,7 +186,11 @@ export function TransactionDetailsDialog({ transactionId, onClose }: { transacti
       <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>{t?.description ?? 'Conta'}</DialogTitle>
-          {t && <DialogDescription>{t.categoryName} · vencimento {formatDate(t.dueDate)}</DialogDescription>}
+          {t && (
+            <DialogDescription>
+              {t.categoryName} · vencimento {formatDate(t.dueDate)}
+            </DialogDescription>
+          )}
         </DialogHeader>
         {query.isPending && <LoadingRows rows={3} />}
         {query.isError && <ErrorState error={query.error} onRetry={() => query.refetch()} />}
@@ -156,16 +198,29 @@ export function TransactionDetailsDialog({ transactionId, onClose }: { transacti
           <div className="grid gap-4 text-sm">
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
               <TransactionStatusBadge transaction={t} />
-              <span>Valor: <strong className="tabular-nums">{formatCurrency(t.amount)}</strong></span>
-              <span>Pago: <strong className="tabular-nums">{formatCurrency(t.paidAmount)}</strong></span>
-              <span>Saldo: <strong className="tabular-nums">{formatCurrency(t.remaining)}</strong></span>
+              <span>
+                Valor: <strong className="tabular-nums">{formatCurrency(t.amount)}</strong>
+              </span>
+              <span>
+                Pago: <strong className="tabular-nums">{formatCurrency(t.paidAmount)}</strong>
+              </span>
+              <span>
+                Saldo: <strong className="tabular-nums">{formatCurrency(t.remaining)}</strong>
+              </span>
             </div>
             {t.workOrderId && (
-              <p>Origem: <Link to={`/ordens-servico/${t.workOrderId}`} className="font-mono font-semibold hover:underline">{formatOrderNumber(t.workOrderNumber!)}</Link></p>
+              <p>
+                Origem:{' '}
+                <Link to={`/ordens-servico/${t.workOrderId}`} className="font-mono font-semibold hover:underline">
+                  {formatOrderNumber(t.workOrderNumber!)}
+                </Link>
+              </p>
             )}
             {query.data.cancelReason && <p className="text-muted-foreground">Motivo do cancelamento: {query.data.cancelReason}</p>}
 
-            {canManage && t.remaining > 0 && t.status !== 'Canceled' && <PaymentForm transaction={t} onSaved={() => onSaved('Pagamento registrado.')} />}
+            {canManage && t.remaining > 0 && t.status !== 'Canceled' && (
+              <PaymentForm transaction={t} onSaved={() => onSaved('Pagamento registrado.')} />
+            )}
             {t.isOverdue && t.type === 'Receivable' && t.customerName && (
               <div>
                 <WhatsAppButton
@@ -173,7 +228,11 @@ export function TransactionDetailsDialog({ transactionId, onClose }: { transacti
                   phone={query.data.contactPhone}
                   label="Cobrar pelo WhatsApp"
                   message={messages.overdueInstallment({
-                    workshop: workshop.name, customer: t.customerName, description: t.description, dueDate: t.dueDate, amount: t.remaining,
+                    workshop: workshop.name,
+                    customer: t.customerName,
+                    description: t.description,
+                    dueDate: t.dueDate,
+                    amount: t.remaining,
                   })}
                 />
               </div>
@@ -188,13 +247,19 @@ export function TransactionDetailsDialog({ transactionId, onClose }: { transacti
                   {query.data.payments.map((p) => (
                     <li key={p.id} className="flex items-center gap-3 px-3 py-2">
                       <div className={p.reversedAt ? 'flex-1 text-muted-foreground line-through' : 'flex-1'}>
-                        <span className="font-medium tabular-nums">{formatCurrency(p.amount)}</span> · {paymentMethodLabels[p.method]} · {formatDate(p.paidOn)}
+                        <span className="font-medium tabular-nums">{formatCurrency(p.amount)}</span> · {paymentMethodLabels[p.method]} ·{' '}
+                        {formatDate(p.paidOn)}
                       </div>
                       {p.reversedAt ? (
                         <span className="text-xs text-muted-foreground">Estornado</span>
                       ) : (
                         canManage && (
-                          <Button variant="ghost" size="icon-sm" aria-label="Estornar pagamento" onClick={() => setReasonFor({ kind: 'reverse', paymentId: p.id })}>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label="Estornar pagamento"
+                            onClick={() => setReasonFor({ kind: 'reverse', paymentId: p.id })}
+                          >
                             <Undo2 />
                           </Button>
                         )
@@ -207,12 +272,20 @@ export function TransactionDetailsDialog({ transactionId, onClose }: { transacti
 
             {reasonFor && (
               <div className="grid gap-2 rounded-lg border p-3">
-                <FormField label={reasonFor.kind === 'reverse' ? 'Motivo do estorno' : 'Motivo do cancelamento'} htmlFor="txReason" required>
+                <FormField
+                  label={reasonFor.kind === 'reverse' ? 'Motivo do estorno' : 'Motivo do cancelamento'}
+                  htmlFor="txReason"
+                  required
+                >
                   <Input id="txReason" autoFocus maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />
                 </FormField>
                 <div className="flex justify-end gap-2">
-                  <Button size="sm" variant="outline" onClick={() => setReasonFor(null)}>Voltar</Button>
-                  <Button size="sm" variant="destructive" disabled={!reason.trim() || confirm.isPending} onClick={() => confirm.mutate()}>Confirmar</Button>
+                  <Button size="sm" variant="outline" onClick={() => setReasonFor(null)}>
+                    Voltar
+                  </Button>
+                  <Button size="sm" variant="destructive" disabled={!reason.trim() || confirm.isPending} onClick={() => confirm.mutate()}>
+                    Confirmar
+                  </Button>
                 </div>
               </div>
             )}
@@ -220,9 +293,13 @@ export function TransactionDetailsDialog({ transactionId, onClose }: { transacti
         )}
         <DialogFooter>
           {t && canManage && !t.workOrderId && t.paidAmount === 0 && t.status !== 'Canceled' && !reasonFor && (
-            <Button variant="outline" onClick={() => setReasonFor({ kind: 'cancel' })}><Ban aria-hidden /> Cancelar conta</Button>
+            <Button variant="outline" onClick={() => setReasonFor({ kind: 'cancel' })}>
+              <Ban aria-hidden /> Cancelar conta
+            </Button>
           )}
-          <Button variant="outline" onClick={onClose}>Fechar</Button>
+          <Button variant="outline" onClick={onClose}>
+            Fechar
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -244,14 +321,24 @@ function PaymentForm({ transaction, onSaved }: { transaction: Transaction; onSav
 
   return (
     <section className="grid gap-3 rounded-lg border bg-muted/30 p-3 sm:grid-cols-4 sm:items-end">
-      <FormField label="Valor" htmlFor="payAmount"><MoneyInput id="payAmount" max={transaction.remaining} value={amount} onChange={(e) => setAmount(e.target.value)} /></FormField>
+      <FormField label="Valor" htmlFor="payAmount">
+        <MoneyInput id="payAmount" max={transaction.remaining} value={amount} onChange={(e) => setAmount(e.target.value)} />
+      </FormField>
       <FormField label="Forma" htmlFor="payMethod">
         <NativeSelect id="payMethod" value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)}>
-          {Object.entries(paymentMethodLabels).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          {Object.entries(paymentMethodLabels).map(([v, l]) => (
+            <option key={v} value={v}>
+              {l}
+            </option>
+          ))}
         </NativeSelect>
       </FormField>
-      <FormField label="Data" htmlFor="payDate"><Input id="payDate" type="date" max={todayIso()} value={paidOn} onChange={(e) => setPaidOn(e.target.value)} /></FormField>
-      <Button disabled={!valid || pay.isPending} onClick={() => pay.mutate()}>{transaction.type === 'Receivable' ? 'Receber' : 'Pagar'}</Button>
+      <FormField label="Data" htmlFor="payDate">
+        <Input id="payDate" type="date" max={todayIso()} value={paidOn} onChange={(e) => setPaidOn(e.target.value)} />
+      </FormField>
+      <Button disabled={!valid || pay.isPending} onClick={() => pay.mutate()}>
+        {transaction.type === 'Receivable' ? 'Receber' : 'Pagar'}
+      </Button>
     </section>
   )
 }

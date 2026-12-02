@@ -80,7 +80,13 @@ export function LoginPage() {
               <Input id="email" type="email" autoComplete="username" autoFocus aria-invalid={!!errors.email} {...form.register('email')} />
             </FormField>
             <FormField label="Senha" htmlFor="password" error={errors.password?.message}>
-              <Input id="password" type="password" autoComplete="current-password" aria-invalid={!!errors.password} {...form.register('password')} />
+              <Input
+                id="password"
+                type="password"
+                autoComplete="current-password"
+                aria-invalid={!!errors.password}
+                {...form.register('password')}
+              />
             </FormField>
             <Button type="submit" size="lg" className="mt-2" disabled={isSubmitting}>
               {isSubmitting ? 'Entrando…' : 'Entrar'}

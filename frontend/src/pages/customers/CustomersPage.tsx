@@ -45,7 +45,9 @@ export function CustomersPage() {
         <NativeSelect aria-label="Tipo de pessoa" value={list.filters.type} onChange={(e) => list.setFilter('type', e.target.value)}>
           <option value="">Todos os tipos</option>
           {optionsOf(personTypeLabels).map((o) => (
-            <option key={o.value} value={o.value}>{o.label}</option>
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
           ))}
         </NativeSelect>
       </SearchBar>
@@ -70,43 +72,54 @@ export function CustomersPage() {
                 title: c.name,
                 aside: `${c.vehicleCount} ${c.vehicleCount === 1 ? 'veículo' : 'veículos'}`,
                 details: [formatPhone(c.phone), c.documentMasked],
-                badge: <Badge variant="outline" className="text-[10px]">{personTypeLabels[c.type]}</Badge>,
+                badge: (
+                  <Badge variant="outline" className="text-[10px]">
+                    {personTypeLabels[c.type]}
+                  </Badge>
+                ),
               }))}
             />
           ) : (
-          <div className="rounded-lg border bg-card">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Nome</TableHead>
-                  <TableHead className="hidden md:table-cell">CPF/CNPJ</TableHead>
-                  <TableHead className="hidden sm:table-cell">Telefone</TableHead>
-                  <TableHead className="hidden lg:table-cell">E-mail</TableHead>
-                  <TableHead className="text-right">Veículos</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {query.data.items.map((c) => (
-                  <TableRow key={c.id} className="cursor-pointer" onClick={() => navigate(`/clientes/${c.id}`)}>
-                    <TableCell>
-                      <Link to={`/clientes/${c.id}`} className="font-medium hover:underline" onClick={(e) => e.stopPropagation()}>
-                        {c.name}
-                      </Link>
-                      <div className="mt-0.5">
-                        <Badge variant="outline" className="text-[10px]">{personTypeLabels[c.type]}</Badge>
-                      </div>
-                    </TableCell>
-                    <TableCell className="hidden font-mono text-xs md:table-cell">{c.documentMasked}</TableCell>
-                    <TableCell className="hidden sm:table-cell">{formatPhone(c.phone)}</TableCell>
-                    <TableCell className="hidden text-muted-foreground lg:table-cell">{c.email ?? '—'}</TableCell>
-                    <TableCell className="text-right tabular-nums">{c.vehicleCount}</TableCell>
+            <div className="rounded-lg border bg-card">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Nome</TableHead>
+                    <TableHead className="hidden md:table-cell">CPF/CNPJ</TableHead>
+                    <TableHead className="hidden sm:table-cell">Telefone</TableHead>
+                    <TableHead className="hidden lg:table-cell">E-mail</TableHead>
+                    <TableHead className="text-right">Veículos</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                </TableHeader>
+                <TableBody>
+                  {query.data.items.map((c) => (
+                    <TableRow key={c.id} className="cursor-pointer" onClick={() => navigate(`/clientes/${c.id}`)}>
+                      <TableCell>
+                        <Link to={`/clientes/${c.id}`} className="font-medium hover:underline" onClick={(e) => e.stopPropagation()}>
+                          {c.name}
+                        </Link>
+                        <div className="mt-0.5">
+                          <Badge variant="outline" className="text-[10px]">
+                            {personTypeLabels[c.type]}
+                          </Badge>
+                        </div>
+                      </TableCell>
+                      <TableCell className="hidden font-mono text-xs md:table-cell">{c.documentMasked}</TableCell>
+                      <TableCell className="hidden sm:table-cell">{formatPhone(c.phone)}</TableCell>
+                      <TableCell className="hidden text-muted-foreground lg:table-cell">{c.email ?? '—'}</TableCell>
+                      <TableCell className="text-right tabular-nums">{c.vehicleCount}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           )}
-          <Pagination page={query.data.page} totalPages={query.data.totalPages} totalCount={query.data.totalCount} onPageChange={list.setPage} />
+          <Pagination
+            page={query.data.page}
+            totalPages={query.data.totalPages}
+            totalCount={query.data.totalCount}
+            onPageChange={list.setPage}
+          />
         </>
       )}
     </>

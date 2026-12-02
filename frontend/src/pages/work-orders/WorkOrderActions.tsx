@@ -35,7 +35,9 @@ function ActionButton({ action, className }: { action: OrderAction; className?: 
 export function OrderActionButtons({ actions }: { actions: OrderAction[] }) {
   return (
     <div className="flex flex-wrap gap-2">
-      {actions.map((action) => <ActionButton key={action.key} action={action} />)}
+      {actions.map((action) => (
+        <ActionButton key={action.key} action={action} />
+      ))}
     </div>
   )
 }
@@ -64,9 +66,13 @@ export function OrderActionBar({ actions }: { actions: OrderAction[] }) {
             <DropdownMenuTrigger
               render={
                 main ? (
-                  <Button variant="outline" size="icon" className="size-11" aria-label="Mais ações"><EllipsisVertical /></Button>
+                  <Button variant="outline" size="icon" className="size-11" aria-label="Mais ações">
+                    <EllipsisVertical />
+                  </Button>
                 ) : (
-                  <Button variant="outline" className="h-11 flex-1 text-base"><EllipsisVertical aria-hidden /> Ações</Button>
+                  <Button variant="outline" className="h-11 flex-1 text-base">
+                    <EllipsisVertical aria-hidden /> Ações
+                  </Button>
                 )
               }
             />

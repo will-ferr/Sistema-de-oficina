@@ -28,7 +28,9 @@ export function VehicleHistory({ vehicleId }: { vehicleId: string }) {
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-base font-semibold">Histórico de manutenção</h2>
         {can(Permissions.vehiclesManage) && (
-          <Button size="sm" variant="outline" onClick={() => setAdding(true)}><Plus aria-hidden /> Registrar manutenção externa</Button>
+          <Button size="sm" variant="outline" onClick={() => setAdding(true)}>
+            <Plus aria-hidden /> Registrar manutenção externa
+          </Button>
         )}
       </div>
       {query.isPending && <LoadingRows rows={3} />}
@@ -54,12 +56,16 @@ export function VehicleHistory({ vehicleId }: { vehicleId: string }) {
                   <TableCell className="max-w-md whitespace-normal">{r.summary}</TableCell>
                   <TableCell className="whitespace-nowrap">
                     {r.workOrderId ? (
-                      <Link to={`/ordens-servico/${r.workOrderId}`} className="font-mono text-xs font-semibold hover:underline">{formatOrderNumber(r.workOrderNumber!)}</Link>
+                      <Link to={`/ordens-servico/${r.workOrderId}`} className="font-mono text-xs font-semibold hover:underline">
+                        {formatOrderNumber(r.workOrderNumber!)}
+                      </Link>
                     ) : (
                       <span className="text-muted-foreground">Externa</span>
                     )}
                   </TableCell>
-                  <TableCell className="hidden text-right tabular-nums sm:table-cell">{r.total !== null ? formatCurrency(r.total) : '—'}</TableCell>
+                  <TableCell className="hidden text-right tabular-nums sm:table-cell">
+                    {r.total !== null ? formatCurrency(r.total) : '—'}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -97,15 +103,23 @@ function ExternalMaintenanceDialog({ vehicleId, onClose }: { vehicleId: string; 
           <DialogDescription>Serviço feito em outra oficina, para manter o histórico do veículo completo.</DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 sm:grid-cols-2">
-          <FormField label="Data" htmlFor="maintenanceDate" required><Input id="maintenanceDate" type="date" max={todayIso()} value={date} onChange={(e) => setDate(e.target.value)} /></FormField>
-          <FormField label="Quilometragem" htmlFor="maintenanceKm" required><Input id="maintenanceKm" type="number" min={0} value={mileage} onChange={(e) => setMileage(e.target.value)} /></FormField>
+          <FormField label="Data" htmlFor="maintenanceDate" required>
+            <Input id="maintenanceDate" type="date" max={todayIso()} value={date} onChange={(e) => setDate(e.target.value)} />
+          </FormField>
+          <FormField label="Quilometragem" htmlFor="maintenanceKm" required>
+            <Input id="maintenanceKm" type="number" min={0} value={mileage} onChange={(e) => setMileage(e.target.value)} />
+          </FormField>
           <FormField label="Serviço realizado" htmlFor="maintenanceSummary" required className="sm:col-span-2">
             <Textarea id="maintenanceSummary" rows={3} maxLength={1000} value={summary} onChange={(e) => setSummary(e.target.value)} />
           </FormField>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button disabled={!valid || save.isPending} onClick={() => save.mutate()}>Registrar</Button>
+          <Button variant="outline" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button disabled={!valid || save.isPending} onClick={() => save.mutate()}>
+            Registrar
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

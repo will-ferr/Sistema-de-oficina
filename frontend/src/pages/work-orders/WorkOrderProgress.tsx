@@ -25,9 +25,13 @@ export function WorkOrderProgress({ status }: { status: WorkOrderStatus }) {
           const active = index === current && !finished
           const label = active && paused ? 'Aguardando peças' : step.label
           return (
-            <li key={step.status} aria-current={active ? 'step' : undefined} className="relative flex flex-1 flex-col items-center text-center">
+            <li
+              key={step.status}
+              aria-current={active ? 'step' : undefined}
+              className="relative flex flex-1 flex-col items-center text-center"
+            >
               {index > 0 && (
-                <span aria-hidden className={cn('absolute top-3 right-1/2 h-0.5 w-full',index <= current ? 'bg-primary' : 'bg-border')} />
+                <span aria-hidden className={cn('absolute top-3 right-1/2 h-0.5 w-full', index <= current ? 'bg-primary' : 'bg-border')} />
               )}
               <span
                 aria-hidden
@@ -41,7 +45,12 @@ export function WorkOrderProgress({ status }: { status: WorkOrderStatus }) {
               >
                 {done ? <Check className="size-3.5" strokeWidth={3} /> : active && paused ? <Pause className="size-3" /> : index + 1}
               </span>
-              <span className={cn('mt-1.5 px-0.5 text-[11px] leading-tight sm:text-xs', active ? 'font-medium text-foreground' : 'text-muted-foreground')}>
+              <span
+                className={cn(
+                  'mt-1.5 px-0.5 text-[11px] leading-tight sm:text-xs',
+                  active ? 'font-medium text-foreground' : 'text-muted-foreground',
+                )}
+              >
                 {label}
                 <span className="sr-only">{done ? ' (concluída)' : active ? ' (etapa atual)' : ''}</span>
               </span>

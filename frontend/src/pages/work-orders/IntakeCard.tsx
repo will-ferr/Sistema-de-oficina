@@ -65,7 +65,9 @@ export function IntakeCard({ order }: { order: WorkOrderDetails }) {
         <CardTitle>Entrada do veículo</CardTitle>
         {canRecord && (
           <div className="flex gap-2">
-            <Button size="sm" variant="outline" onClick={() => setEditing(true)}><ClipboardList aria-hidden /> Checklist</Button>
+            <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
+              <ClipboardList aria-hidden /> Checklist
+            </Button>
             <Button size="sm" variant="outline" disabled={upload.isPending} onClick={() => fileInput.current?.click()}>
               <Camera aria-hidden /> {upload.isPending ? 'Enviando…' : 'Fotos'}
             </Button>
@@ -83,29 +85,59 @@ export function IntakeCard({ order }: { order: WorkOrderDetails }) {
         )}
       </CardHeader>
       <CardContent className="grid gap-4 text-sm">
-        {i && (i.updatedAt ? (
-          <div className="grid gap-2">
-          <dl className="grid gap-2 sm:grid-cols-2">
-            <div><dt className="text-xs text-muted-foreground">Combustível</dt><dd>{i.fuelLevel ? fuelLevelLabels[i.fuelLevel] : '—'}</dd></div>
-            <div><dt className="text-xs text-muted-foreground">Itens presentes</dt><dd>{i.presentItems.length ? i.presentItems.join(', ') : 'Nenhum marcado'}</dd></div>
-            {i.damages && <div className="sm:col-span-2"><dt className="text-xs text-muted-foreground">Avarias</dt><dd className="whitespace-pre-wrap">{i.damages}</dd></div>}
-            {i.belongings && <div className="sm:col-span-2"><dt className="text-xs text-muted-foreground">Pertences do cliente</dt><dd>{i.belongings}</dd></div>}
-          </dl>
-          <p className="text-xs text-muted-foreground">Vistoria por {i.inspectedBy ?? '—'} em {formatDateTime(i.updatedAt)}</p>
-          </div>
-        ) : (
-          <p className="text-muted-foreground">Checklist de entrada ainda não preenchido.</p>
-        ))}
+        {i &&
+          (i.updatedAt ? (
+            <div className="grid gap-2">
+              <dl className="grid gap-2 sm:grid-cols-2">
+                <div>
+                  <dt className="text-xs text-muted-foreground">Combustível</dt>
+                  <dd>{i.fuelLevel ? fuelLevelLabels[i.fuelLevel] : '—'}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-muted-foreground">Itens presentes</dt>
+                  <dd>{i.presentItems.length ? i.presentItems.join(', ') : 'Nenhum marcado'}</dd>
+                </div>
+                {i.damages && (
+                  <div className="sm:col-span-2">
+                    <dt className="text-xs text-muted-foreground">Avarias</dt>
+                    <dd className="whitespace-pre-wrap">{i.damages}</dd>
+                  </div>
+                )}
+                {i.belongings && (
+                  <div className="sm:col-span-2">
+                    <dt className="text-xs text-muted-foreground">Pertences do cliente</dt>
+                    <dd>{i.belongings}</dd>
+                  </div>
+                )}
+              </dl>
+              <p className="text-xs text-muted-foreground">
+                Vistoria por {i.inspectedBy ?? '—'} em {formatDateTime(i.updatedAt)}
+              </p>
+            </div>
+          ) : (
+            <p className="text-muted-foreground">Checklist de entrada ainda não preenchido.</p>
+          ))}
 
         {photos.data && photos.data.length > 0 && (
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {photos.data.map((p) => (
               <li key={p.id} className="group relative">
-                <button type="button" className="block w-full" onClick={() => setViewing(p)} aria-label={`Ver foto${p.caption ? `: ${p.caption}` : ''}`}>
+                <button
+                  type="button"
+                  className="block w-full"
+                  onClick={() => setViewing(p)}
+                  aria-label={`Ver foto${p.caption ? `: ${p.caption}` : ''}`}
+                >
                   <PhotoImage orderId={order.id} photo={p} className="aspect-square w-full rounded-md border object-cover" />
                 </button>
                 {editable && can(Permissions.workOrdersManage) && (
-                  <Button variant="secondary" size="icon-xs" className="absolute top-1 right-1 opacity-90" aria-label="Excluir foto" onClick={() => setRemoving(p)}>
+                  <Button
+                    variant="secondary"
+                    size="icon-xs"
+                    className="absolute top-1 right-1 opacity-90"
+                    aria-label="Excluir foto"
+                    onClick={() => setRemoving(p)}
+                  >
                     <Trash2 />
                   </Button>
                 )}
@@ -119,9 +151,13 @@ export function IntakeCard({ order }: { order: WorkOrderDetails }) {
       {viewing && (
         <Dialog open onOpenChange={(open) => !open && setViewing(null)} disablePointerDismissal={false}>
           <DialogContent className="sm:max-w-3xl">
-            <DialogHeader><DialogTitle>{viewing.caption ?? 'Foto do veículo'}</DialogTitle></DialogHeader>
+            <DialogHeader>
+              <DialogTitle>{viewing.caption ?? 'Foto do veículo'}</DialogTitle>
+            </DialogHeader>
             <PhotoImage orderId={order.id} photo={viewing} className="max-h-[70svh] w-full rounded-md object-contain" />
-            <p className="text-xs text-muted-foreground">Enviada por {viewing.uploadedBy ?? '—'} em {formatDateTime(viewing.createdAt)}</p>
+            <p className="text-xs text-muted-foreground">
+              Enviada por {viewing.uploadedBy ?? '—'} em {formatDateTime(viewing.createdAt)}
+            </p>
           </DialogContent>
         </Dialog>
       )}
@@ -169,9 +205,13 @@ function InspectionDialog({ orderId, inspection, onClose }: { orderId: string; i
   const [belongings, setBelongings] = useState(inspection.belongings ?? '')
 
   const save = useMutation({
-    mutationFn: () => intakeService.saveInspection(orderId, {
-      fuelLevel: fuel || null, presentItems: items, damages: damages.trim() || null, belongings: belongings.trim() || null,
-    }),
+    mutationFn: () =>
+      intakeService.saveInspection(orderId, {
+        fuelLevel: fuel || null,
+        presentItems: items,
+        damages: damages.trim() || null,
+        belongings: belongings.trim() || null,
+      }),
     onSuccess: (saved) => {
       queryClient.setQueryData(['inspection', orderId], saved)
       toast.success('Checklist salvo.')
@@ -185,19 +225,28 @@ function InspectionDialog({ orderId, inspection, onClose }: { orderId: string; i
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader><DialogTitle>Checklist de entrada</DialogTitle></DialogHeader>
+        <DialogHeader>
+          <DialogTitle>Checklist de entrada</DialogTitle>
+        </DialogHeader>
         <div className="grid gap-4">
           <FormField label="Nível de combustível" htmlFor="fuelLevel">
             <NativeSelect id="fuelLevel" value={fuel} onChange={(e) => setFuel(e.target.value as FuelLevel | '')}>
               <option value="">Não informado</option>
-              {Object.entries(fuelLevelLabels).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              {Object.entries(fuelLevelLabels).map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
             </NativeSelect>
           </FormField>
           <fieldset>
             <legend className="mb-2 text-sm font-medium">Itens presentes no veículo</legend>
             <div className="grid grid-cols-2 gap-2">
               {inspection.checklistItems.map((item) => (
-                <label key={item} className="flex items-center gap-2 rounded-md border px-3 py-2 text-sm has-checked:border-primary has-checked:bg-accent">
+                <label
+                  key={item}
+                  className="flex items-center gap-2 rounded-md border px-3 py-2 text-sm has-checked:border-primary has-checked:bg-accent"
+                >
                   <input type="checkbox" className="accent-primary" checked={items.includes(item)} onChange={() => toggle(item)} />
                   {item}
                 </label>
@@ -212,8 +261,12 @@ function InspectionDialog({ orderId, inspection, onClose }: { orderId: string; i
           </FormField>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button disabled={save.isPending} onClick={() => save.mutate()}>{save.isPending ? 'Salvando…' : 'Salvar checklist'}</Button>
+          <Button variant="outline" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button disabled={save.isPending} onClick={() => save.mutate()}>
+            {save.isPending ? 'Salvando…' : 'Salvar checklist'}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

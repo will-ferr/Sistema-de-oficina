@@ -4,15 +4,32 @@ import { login } from './helpers'
 
 // Main screens, checked against WCAG 2.1 AA (contrast, names, structure) in both themes.
 const pages = [
-  '/painel', '/agenda', '/ordens-servico', '/revisoes', '/clientes', '/clientes/novo', '/veiculos', '/servicos', '/funcionarios',
-  '/fornecedores', '/estoque', '/compras', '/financeiro', '/financeiro?aba=receber', '/relatorios', '/usuarios',
+  '/painel',
+  '/agenda',
+  '/ordens-servico',
+  '/revisoes',
+  '/clientes',
+  '/clientes/novo',
+  '/veiculos',
+  '/servicos',
+  '/funcionarios',
+  '/fornecedores',
+  '/estoque',
+  '/compras',
+  '/financeiro',
+  '/financeiro?aba=receber',
+  '/relatorios',
+  '/usuarios',
 ]
 
 async function violations(page: Page) {
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   // Readable on failure: rule, element and why.
   return result.violations.flatMap((v) =>
-    v.nodes.map((n) => `${page.url().replace(/^https?:\/\/[^/]+/, '')} · ${v.id} · ${n.target.join(' ')} · ${n.failureSummary?.split('\n')[1]?.trim() ?? ''}`),
+    v.nodes.map(
+      (n) =>
+        `${page.url().replace(/^https?:\/\/[^/]+/, '')} · ${v.id} · ${n.target.join(' ')} · ${n.failureSummary?.split('\n')[1]?.trim() ?? ''}`,
+    ),
   )
 }
 

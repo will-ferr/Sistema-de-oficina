@@ -58,7 +58,13 @@ export function SuppliersPage() {
       <PageHeader
         title="Fornecedores"
         description="Fornecedores de peças e produtos."
-        actions={canManage && <Button onClick={() => setEditing('new')}><Plus aria-hidden /> Novo fornecedor</Button>}
+        actions={
+          canManage && (
+            <Button onClick={() => setEditing('new')}>
+              <Plus aria-hidden /> Novo fornecedor
+            </Button>
+          )
+        }
       />
       <SearchBar value={list.search} onChange={list.setSearch} placeholder="Buscar por nome, contato ou CNPJ" />
 
@@ -76,47 +82,62 @@ export function SuppliersPage() {
                 details: [[s.contactName, s.phone ? formatPhone(s.phone) : null].filter(Boolean).join(' · ') || null, s.email],
                 actions: canManage ? (
                   <>
-                    <Button variant="ghost" size="icon-sm" aria-label={`Editar ${s.name}`} onClick={() => setEditing(s)}><Pencil /></Button>
-                    <Button variant="ghost" size="icon-sm" aria-label={`Excluir ${s.name}`} onClick={() => setDeleting(s)}><Trash2 /></Button>
+                    <Button variant="ghost" size="icon-sm" aria-label={`Editar ${s.name}`} onClick={() => setEditing(s)}>
+                      <Pencil />
+                    </Button>
+                    <Button variant="ghost" size="icon-sm" aria-label={`Excluir ${s.name}`} onClick={() => setDeleting(s)}>
+                      <Trash2 />
+                    </Button>
                   </>
                 ) : undefined,
               }))}
             />
           ) : (
-          <div className="rounded-lg border bg-card">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Nome</TableHead>
-                  <TableHead className="hidden md:table-cell">CNPJ/CPF</TableHead>
-                  <TableHead className="hidden sm:table-cell">Contato</TableHead>
-                  <TableHead className="hidden lg:table-cell">E-mail</TableHead>
-                  {canManage && <TableHead className="w-24 text-right">Ações</TableHead>}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {query.data.items.map((s) => (
-                  <TableRow key={s.id}>
-                    <TableCell className="font-medium">{s.name}</TableCell>
-                    <TableCell className="hidden font-mono text-xs md:table-cell">{s.document ? formatDocument(s.document) : '—'}</TableCell>
-                    <TableCell className="hidden sm:table-cell">
-                      {s.contactName ?? '—'}
-                      {s.phone && <span className="block text-xs text-muted-foreground">{formatPhone(s.phone)}</span>}
-                    </TableCell>
-                    <TableCell className="hidden text-muted-foreground lg:table-cell">{s.email ?? '—'}</TableCell>
-                    {canManage && (
-                      <TableCell className="text-right">
-                        <Button variant="ghost" size="icon-sm" aria-label={`Editar ${s.name}`} onClick={() => setEditing(s)}><Pencil /></Button>
-                        <Button variant="ghost" size="icon-sm" aria-label={`Excluir ${s.name}`} onClick={() => setDeleting(s)}><Trash2 /></Button>
-                      </TableCell>
-                    )}
+            <div className="rounded-lg border bg-card">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Nome</TableHead>
+                    <TableHead className="hidden md:table-cell">CNPJ/CPF</TableHead>
+                    <TableHead className="hidden sm:table-cell">Contato</TableHead>
+                    <TableHead className="hidden lg:table-cell">E-mail</TableHead>
+                    {canManage && <TableHead className="w-24 text-right">Ações</TableHead>}
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                </TableHeader>
+                <TableBody>
+                  {query.data.items.map((s) => (
+                    <TableRow key={s.id}>
+                      <TableCell className="font-medium">{s.name}</TableCell>
+                      <TableCell className="hidden font-mono text-xs md:table-cell">
+                        {s.document ? formatDocument(s.document) : '—'}
+                      </TableCell>
+                      <TableCell className="hidden sm:table-cell">
+                        {s.contactName ?? '—'}
+                        {s.phone && <span className="block text-xs text-muted-foreground">{formatPhone(s.phone)}</span>}
+                      </TableCell>
+                      <TableCell className="hidden text-muted-foreground lg:table-cell">{s.email ?? '—'}</TableCell>
+                      {canManage && (
+                        <TableCell className="text-right">
+                          <Button variant="ghost" size="icon-sm" aria-label={`Editar ${s.name}`} onClick={() => setEditing(s)}>
+                            <Pencil />
+                          </Button>
+                          <Button variant="ghost" size="icon-sm" aria-label={`Excluir ${s.name}`} onClick={() => setDeleting(s)}>
+                            <Trash2 />
+                          </Button>
+                        </TableCell>
+                      )}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           )}
-          <Pagination page={query.data.page} totalPages={query.data.totalPages} totalCount={query.data.totalCount} onPageChange={list.setPage} />
+          <Pagination
+            page={query.data.page}
+            totalPages={query.data.totalPages}
+            totalCount={query.data.totalCount}
+            onPageChange={list.setPage}
+          />
         </>
       )}
 
@@ -163,7 +184,14 @@ function SupplierFormDialog({ supplier, onClose }: { supplier: Supplier | null; 
   const mutation = useMutation({
     mutationFn: (v: FormValues) => {
       const blank = (s: string) => s.trim() || null
-      const input = { name: v.name, document: blank(onlyDigits(v.document)), contactName: blank(v.contactName), phone: blank(onlyDigits(v.phone)), email: blank(v.email), notes: blank(v.notes) }
+      const input = {
+        name: v.name,
+        document: blank(onlyDigits(v.document)),
+        contactName: blank(v.contactName),
+        phone: blank(onlyDigits(v.phone)),
+        email: blank(v.email),
+        notes: blank(v.notes),
+      }
       return supplier ? suppliersService.update(supplier.id, input) : suppliersService.create(input)
     },
     onSuccess: () => {
@@ -178,22 +206,44 @@ function SupplierFormDialog({ supplier, onClose }: { supplier: Supplier | null; 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-lg">
-        <DialogHeader><DialogTitle>{supplier ? 'Editar fornecedor' : 'Novo fornecedor'}</DialogTitle></DialogHeader>
+        <DialogHeader>
+          <DialogTitle>{supplier ? 'Editar fornecedor' : 'Novo fornecedor'}</DialogTitle>
+        </DialogHeader>
         <form id="supplier-form" className="grid gap-4 sm:grid-cols-2" onSubmit={form.handleSubmit((v) => mutation.mutate(v))} noValidate>
-          <FormField label="Nome / razão social" htmlFor="name" error={errors.name?.message} required className="sm:col-span-2"><Input {...field('name')} /></FormField>
+          <FormField label="Nome / razão social" htmlFor="name" error={errors.name?.message} required className="sm:col-span-2">
+            <Input {...field('name')} />
+          </FormField>
           <FormField label="CNPJ/CPF" htmlFor="document" error={errors.document?.message}>
-            <Input inputMode="numeric" {...withMask(field('document'), maskDocument)} onBlur={(e) => form.setValue('document', formatDocument(e.target.value))} />
+            <Input
+              inputMode="numeric"
+              {...withMask(field('document'), maskDocument)}
+              onBlur={(e) => form.setValue('document', formatDocument(e.target.value))}
+            />
           </FormField>
-          <FormField label="Contato" htmlFor="contactName" error={errors.contactName?.message}><Input {...field('contactName')} /></FormField>
+          <FormField label="Contato" htmlFor="contactName" error={errors.contactName?.message}>
+            <Input {...field('contactName')} />
+          </FormField>
           <FormField label="Telefone" htmlFor="phone" error={errors.phone?.message}>
-            <Input inputMode="tel" {...withMask(field('phone'), maskPhone)} onBlur={(e) => form.setValue('phone', formatPhone(e.target.value))} />
+            <Input
+              inputMode="tel"
+              {...withMask(field('phone'), maskPhone)}
+              onBlur={(e) => form.setValue('phone', formatPhone(e.target.value))}
+            />
           </FormField>
-          <FormField label="E-mail" htmlFor="email" error={errors.email?.message}><Input type="email" {...field('email')} /></FormField>
-          <FormField label="Observações" htmlFor="notes" error={errors.notes?.message} className="sm:col-span-2"><Textarea rows={2} {...field('notes')} /></FormField>
+          <FormField label="E-mail" htmlFor="email" error={errors.email?.message}>
+            <Input type="email" {...field('email')} />
+          </FormField>
+          <FormField label="Observações" htmlFor="notes" error={errors.notes?.message} className="sm:col-span-2">
+            <Textarea rows={2} {...field('notes')} />
+          </FormField>
         </form>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button type="submit" form="supplier-form" disabled={mutation.isPending}>{mutation.isPending ? 'Salvando…' : 'Salvar'}</Button>
+          <Button variant="outline" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button type="submit" form="supplier-form" disabled={mutation.isPending}>
+            {mutation.isPending ? 'Salvando…' : 'Salvar'}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

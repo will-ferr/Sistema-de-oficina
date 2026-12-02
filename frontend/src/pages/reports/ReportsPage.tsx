@@ -46,8 +46,12 @@ export function ReportsPage() {
         description="Escolha o relatório e o período. Os arquivos exportados trazem os mesmos números da tela."
         actions={
           <>
-            <Button variant="outline" disabled={!hasRows || exporting.isPending} onClick={() => exporting.mutate('pdf')}><FileText aria-hidden /> Exportar PDF</Button>
-            <Button variant="outline" disabled={!hasRows || exporting.isPending} onClick={() => exporting.mutate('xlsx')}><FileSpreadsheet aria-hidden /> Exportar Excel</Button>
+            <Button variant="outline" disabled={!hasRows || exporting.isPending} onClick={() => exporting.mutate('pdf')}>
+              <FileText aria-hidden /> Exportar PDF
+            </Button>
+            <Button variant="outline" disabled={!hasRows || exporting.isPending} onClick={() => exporting.mutate('xlsx')}>
+              <FileSpreadsheet aria-hidden /> Exportar Excel
+            </Button>
           </>
         }
       />
@@ -55,11 +59,19 @@ export function ReportsPage() {
       <div className="mb-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
         <FormField label="Relatório" htmlFor="reportKind">
           <NativeSelect id="reportKind" value={kind} onChange={(e) => setKind(e.target.value)}>
-            {reportCatalog.map((r) => <option key={r.kind} value={r.kind}>{r.label}</option>)}
+            {reportCatalog.map((r) => (
+              <option key={r.kind} value={r.kind}>
+                {r.label}
+              </option>
+            ))}
           </NativeSelect>
         </FormField>
-        <FormField label="De" htmlFor="reportFrom"><Input id="reportFrom" type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} /></FormField>
-        <FormField label="Até" htmlFor="reportTo"><Input id="reportTo" type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} /></FormField>
+        <FormField label="De" htmlFor="reportFrom">
+          <Input id="reportFrom" type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} />
+        </FormField>
+        <FormField label="Até" htmlFor="reportTo">
+          <Input id="reportTo" type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} />
+        </FormField>
       </div>
 
       {query.isPending && validPeriod && <LoadingRows />}
@@ -71,7 +83,9 @@ export function ReportsPage() {
             <TableHeader>
               <TableRow>
                 {report.columns.map((c) => (
-                  <TableHead key={c.label} className={c.type === 'Money' || c.type === 'Number' ? 'text-right' : undefined}>{c.label}</TableHead>
+                  <TableHead key={c.label} className={c.type === 'Money' || c.type === 'Number' ? 'text-right' : undefined}>
+                    {c.label}
+                  </TableHead>
                 ))}
               </TableRow>
             </TableHeader>
@@ -81,7 +95,11 @@ export function ReportsPage() {
                   {row.map((value, c) => {
                     const column = report.columns[c]
                     const numeric = column.type === 'Money' || column.type === 'Number'
-                    return <TableCell key={c} className={numeric ? 'text-right tabular-nums' : 'whitespace-normal'}>{formatCell(value, column.type, column.label)}</TableCell>
+                    return (
+                      <TableCell key={c} className={numeric ? 'text-right tabular-nums' : 'whitespace-normal'}>
+                        {formatCell(value, column.type, column.label)}
+                      </TableCell>
+                    )
                   })}
                 </TableRow>
               ))}

@@ -57,7 +57,13 @@ export function Pagination({
           <span>
             {page} de {totalPages}
           </span>
-          <Button variant="outline" size="icon-sm" disabled={page >= totalPages} onClick={() => onPageChange(page + 1)} aria-label="Próxima página">
+          <Button
+            variant="outline"
+            size="icon-sm"
+            disabled={page >= totalPages}
+            onClick={() => onPageChange(page + 1)}
+            aria-label="Próxima página"
+          >
             <ChevronRight />
           </Button>
         </div>

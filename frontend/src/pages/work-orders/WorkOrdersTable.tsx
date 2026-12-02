@@ -43,18 +43,28 @@ export function WorkOrdersTable({ orders, hideCustomer }: { orders: WorkOrderLis
           {orders.map((o) => (
             <TableRow key={o.id} className="cursor-pointer" onClick={() => navigate(`/ordens-servico/${o.id}`)}>
               <TableCell>
-                <Link to={`/ordens-servico/${o.id}`} className="font-mono text-sm font-semibold hover:underline" onClick={(e) => e.stopPropagation()}>
+                <Link
+                  to={`/ordens-servico/${o.id}`}
+                  className="font-mono text-sm font-semibold hover:underline"
+                  onClick={(e) => e.stopPropagation()}
+                >
                   {formatOrderNumber(o.number)}
                 </Link>
               </TableCell>
               {!hideCustomer && <TableCell className="hidden md:table-cell">{o.customerName}</TableCell>}
               <TableCell>
                 <span className="font-mono text-xs font-semibold">{formatPlate(o.vehiclePlate)}</span>
-                <span className="block text-xs text-muted-foreground">{o.vehicleBrand} {o.vehicleModel}</span>
+                <span className="block text-xs text-muted-foreground">
+                  {o.vehicleBrand} {o.vehicleModel}
+                </span>
               </TableCell>
-              <TableCell><WorkOrderStatusBadge status={o.status} /></TableCell>
+              <TableCell>
+                <WorkOrderStatusBadge status={o.status} />
+              </TableCell>
               <TableCell className="hidden text-muted-foreground lg:table-cell">{formatDate(o.createdAt)}</TableCell>
-              <TableCell className="hidden text-muted-foreground lg:table-cell">{o.expectedDeliveryAt ? formatDate(o.expectedDeliveryAt) : '—'}</TableCell>
+              <TableCell className="hidden text-muted-foreground lg:table-cell">
+                {o.expectedDeliveryAt ? formatDate(o.expectedDeliveryAt) : '—'}
+              </TableCell>
               <TableCell className="text-right font-medium tabular-nums">{formatCurrency(o.total)}</TableCell>
             </TableRow>
           ))}

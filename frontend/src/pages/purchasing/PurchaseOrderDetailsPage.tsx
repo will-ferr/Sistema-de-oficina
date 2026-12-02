@@ -43,7 +43,11 @@ export function PurchaseOrderDetailsPage() {
     void queryClient.invalidateQueries({ queryKey: ['purchase-orders'] })
     toast.success(message)
   }
-  const send = useMutation({ mutationFn: () => purchaseOrdersService.send(id!), onSuccess: (o) => onUpdated(o, 'Pedido marcado como enviado.'), onError: notifyError })
+  const send = useMutation({
+    mutationFn: () => purchaseOrdersService.send(id!),
+    onSuccess: (o) => onUpdated(o, 'Pedido marcado como enviado.'),
+    onError: notifyError,
+  })
   const cancel = useMutation({
     mutationFn: () => purchaseOrdersService.cancel(id!),
     onSuccess: (o) => {
@@ -52,7 +56,10 @@ export function PurchaseOrderDetailsPage() {
     },
     onError: notifyError,
   })
-  const pdf = useMutation({ mutationFn: (o: PurchaseOrderDetails) => purchaseOrdersService.downloadPdf(o.id, o.number), onError: notifyError })
+  const pdf = useMutation({
+    mutationFn: (o: PurchaseOrderDetails) => purchaseOrdersService.downloadPdf(o.id, o.number),
+    onError: notifyError,
+  })
 
   if (query.isPending) return <LoadingRows rows={6} />
   if (query.isError) return <ErrorState error={query.error} onRetry={() => query.refetch()} />
@@ -67,11 +74,25 @@ export function PurchaseOrderDetailsPage() {
         description={`${o.supplierName} · criado em ${formatDateTime(o.createdAt)}`}
         actions={
           <>
-            <Button variant="outline" disabled={pdf.isPending} onClick={() => pdf.mutate(o)}><FileDown aria-hidden /> PDF</Button>
+            <Button variant="outline" disabled={pdf.isPending} onClick={() => pdf.mutate(o)}>
+              <FileDown aria-hidden /> PDF
+            </Button>
             {open && <WhatsAppButton phone={o.supplierPhone} label="Enviar ao fornecedor" message={supplierMessage(workshop.name, o)} />}
-            {canManage && o.status === 'Draft' && <Button variant="outline" disabled={send.isPending} onClick={() => send.mutate()}><Send aria-hidden /> Marcar como enviado</Button>}
-            {canManage && open && <Button onClick={() => setReceiving(true)}><PackageCheck aria-hidden /> Receber</Button>}
-            {canManage && open && <Button variant="outline" onClick={() => setCanceling(true)}><Ban aria-hidden /> Cancelar</Button>}
+            {canManage && o.status === 'Draft' && (
+              <Button variant="outline" disabled={send.isPending} onClick={() => send.mutate()}>
+                <Send aria-hidden /> Marcar como enviado
+              </Button>
+            )}
+            {canManage && open && (
+              <Button onClick={() => setReceiving(true)}>
+                <PackageCheck aria-hidden /> Receber
+              </Button>
+            )}
+            {canManage && open && (
+              <Button variant="outline" onClick={() => setCanceling(true)}>
+                <Ban aria-hidden /> Cancelar
+              </Button>
+            )}
           </>
         }
       />
@@ -97,8 +118,14 @@ export function PurchaseOrderDetailsPage() {
             {o.items.map((i) => (
               <TableRow key={i.productId}>
                 <TableCell className="whitespace-normal">{i.description}</TableCell>
-                <TableCell className="text-right tabular-nums">{formatNumber(i.quantity)} {i.unit}</TableCell>
-                {o.status === 'Received' && <TableCell className="text-right tabular-nums">{formatNumber(i.receivedQuantity ?? 0)} {i.unit}</TableCell>}
+                <TableCell className="text-right tabular-nums">
+                  {formatNumber(i.quantity)} {i.unit}
+                </TableCell>
+                {o.status === 'Received' && (
+                  <TableCell className="text-right tabular-nums">
+                    {formatNumber(i.receivedQuantity ?? 0)} {i.unit}
+                  </TableCell>
+                )}
                 <TableCell className="text-right tabular-nums">{formatCurrency(i.unitCost)}</TableCell>
                 <TableCell className="text-right tabular-nums">{formatCurrency(i.total)}</TableCell>
               </TableRow>
@@ -106,10 +133,18 @@ export function PurchaseOrderDetailsPage() {
           </TableBody>
         </Table>
       </div>
-      <p className="mt-3 text-right font-medium">Total: <span className="tabular-nums">{formatCurrency(o.total)}</span></p>
+      <p className="mt-3 text-right font-medium">
+        Total: <span className="tabular-nums">{formatCurrency(o.total)}</span>
+      </p>
       {o.notes && <p className="mt-2 text-sm text-muted-foreground">Observações: {o.notes}</p>}
 
-      {receiving && <ReceiveDialog order={o} onClose={() => setReceiving(false)} onReceived={(r) => onUpdated(r, 'Mercadoria recebida e lançada no estoque.')} />}
+      {receiving && (
+        <ReceiveDialog
+          order={o}
+          onClose={() => setReceiving(false)}
+          onReceived={(r) => onUpdated(r, 'Mercadoria recebida e lançada no estoque.')}
+        />
+      )}
       <ConfirmDialog
         open={canceling}
         onOpenChange={setCanceling}
@@ -124,7 +159,15 @@ export function PurchaseOrderDetailsPage() {
   )
 }
 
-function ReceiveDialog({ order, onClose, onReceived }: { order: PurchaseOrderDetails; onClose: () => void; onReceived: (o: PurchaseOrderDetails) => void }) {
+function ReceiveDialog({
+  order,
+  onClose,
+  onReceived,
+}: {
+  order: PurchaseOrderDetails
+  onClose: () => void
+  onReceived: (o: PurchaseOrderDetails) => void
+}) {
   const queryClient = useQueryClient()
   const [quantities, setQuantities] = useState(() => Object.fromEntries(order.items.map((i) => [i.productId, String(i.quantity)])))
   const [costs, setCosts] = useState(() => Object.fromEntries(order.items.map((i) => [i.productId, String(i.unitCost)])))
@@ -132,15 +175,25 @@ function ReceiveDialog({ order, onClose, onReceived }: { order: PurchaseOrderDet
   const [expenseCategoryId, setExpenseCategoryId] = useState('')
   const [dueDate, setDueDate] = useState(todayIso())
   const [installments, setInstallments] = useState('1')
-  const categories = useQuery({ queryKey: ['categories', 'Expense'], queryFn: () => categoriesService.list('Expense'), enabled: generateBill })
+  const categories = useQuery({
+    queryKey: ['categories', 'Expense'],
+    queryFn: () => categoriesService.list('Expense'),
+    enabled: generateBill,
+  })
 
   const total = order.items.reduce((sum, i) => sum + (Number(quantities[i.productId]) || 0) * (Number(costs[i.productId]) || 0), 0)
-  const valid = order.items.some((i) => Number(quantities[i.productId]) > 0) && (!generateBill || (expenseCategoryId && dueDate && Number(installments) >= 1))
+  const valid =
+    order.items.some((i) => Number(quantities[i.productId]) > 0) &&
+    (!generateBill || (expenseCategoryId && dueDate && Number(installments) >= 1))
 
   const receive = useMutation({
     mutationFn: () =>
       purchaseOrdersService.receive(order.id, {
-        items: order.items.map((i) => ({ productId: i.productId, quantity: Number(quantities[i.productId]) || 0, unitCost: Number(costs[i.productId]) || 0 })),
+        items: order.items.map((i) => ({
+          productId: i.productId,
+          quantity: Number(quantities[i.productId]) || 0,
+          unitCost: Number(costs[i.productId]) || 0,
+        })),
         expenseCategoryId: generateBill ? expenseCategoryId : null,
         dueDate: generateBill ? dueDate : null,
         installments: Number(installments) || 1,
@@ -172,14 +225,28 @@ function ReceiveDialog({ order, onClose, onReceived }: { order: PurchaseOrderDet
           <TableBody>
             {order.items.map((i) => (
               <TableRow key={i.productId}>
-                <TableCell className="whitespace-normal">{i.description}<span className="block text-xs text-muted-foreground">pedido: {formatNumber(i.quantity)} {i.unit}</span></TableCell>
-                <TableCell>
-                  <Input aria-label={`Recebido de ${i.description}`} type="number" min={0} step="0.001" value={quantities[i.productId]}
-                    onChange={(e) => setQuantities({ ...quantities, [i.productId]: e.target.value })} />
+                <TableCell className="whitespace-normal">
+                  {i.description}
+                  <span className="block text-xs text-muted-foreground">
+                    pedido: {formatNumber(i.quantity)} {i.unit}
+                  </span>
                 </TableCell>
                 <TableCell>
-                  <MoneyInput aria-label={`Custo de ${i.description}`} value={costs[i.productId]}
-                    onChange={(e) => setCosts({ ...costs, [i.productId]: e.target.value })} />
+                  <Input
+                    aria-label={`Recebido de ${i.description}`}
+                    type="number"
+                    min={0}
+                    step="0.001"
+                    value={quantities[i.productId]}
+                    onChange={(e) => setQuantities({ ...quantities, [i.productId]: e.target.value })}
+                  />
+                </TableCell>
+                <TableCell>
+                  <MoneyInput
+                    aria-label={`Custo de ${i.description}`}
+                    value={costs[i.productId]}
+                    onChange={(e) => setCosts({ ...costs, [i.productId]: e.target.value })}
+                  />
                 </TableCell>
               </TableRow>
             ))}
@@ -196,20 +263,35 @@ function ReceiveDialog({ order, onClose, onReceived }: { order: PurchaseOrderDet
             <FormField label="Categoria da despesa" htmlFor="receiveCategory" required>
               <NativeSelect id="receiveCategory" value={expenseCategoryId} onChange={(e) => setExpenseCategoryId(e.target.value)}>
                 <option value="">Selecione…</option>
-                {categories.data?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                {categories.data?.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
               </NativeSelect>
             </FormField>
             <FormField label="Vencimento" htmlFor="receiveDue" required>
               <Input id="receiveDue" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
             </FormField>
             <FormField label="Parcelas" htmlFor="receiveInstallments" required>
-              <Input id="receiveInstallments" type="number" min={1} max={48} value={installments} onChange={(e) => setInstallments(e.target.value)} />
+              <Input
+                id="receiveInstallments"
+                type="number"
+                min={1}
+                max={48}
+                value={installments}
+                onChange={(e) => setInstallments(e.target.value)}
+              />
             </FormField>
           </div>
         )}
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancelar</Button>
-          <Button disabled={!valid || receive.isPending} onClick={() => receive.mutate()}>{receive.isPending ? 'Registrando…' : 'Confirmar recebimento'}</Button>
+          <Button variant="outline" onClick={onClose}>
+            Cancelar
+          </Button>
+          <Button disabled={!valid || receive.isPending} onClick={() => receive.mutate()}>
+            {receive.isPending ? 'Registrando…' : 'Confirmar recebimento'}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -32,7 +32,13 @@ function Tile({ label, value, icon: Icon, to }: { label: string; value: string; 
       </CardContent>
     </Card>
   )
-  return to ? <Link to={to} className="block rounded-xl">{content}</Link> : content
+  return to ? (
+    <Link to={to} className="block rounded-xl">
+      {content}
+    </Link>
+  ) : (
+    content
+  )
 }
 
 export function DashboardPage() {
@@ -51,36 +57,67 @@ export function DashboardPage() {
       <PageHeader title={`Olá, ${user?.name.split(' ')[0]}`} description="Como está a oficina hoje." />
 
       {d.lowStockProducts > 0 && can(Permissions.stockView) && (
-        <Link to="/estoque" className="mb-4 flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
+        <Link
+          to="/estoque"
+          className="mb-4 flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 hover:bg-amber-100 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200"
+        >
           <AlertTriangle className="size-4 shrink-0" aria-hidden />
           {d.lowStockProducts} {d.lowStockProducts === 1 ? 'produto com estoque baixo' : 'produtos com estoque baixo'}
         </Link>
       )}
 
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
-        {d.monthRevenue !== null && <Tile label="Faturamento do mês" value={formatCurrency(d.monthRevenue)} icon={DollarSign} to={can(Permissions.financeView) ? '/financeiro' : undefined} />}
+        {d.monthRevenue !== null && (
+          <Tile
+            label="Faturamento do mês"
+            value={formatCurrency(d.monthRevenue)}
+            icon={DollarSign}
+            to={can(Permissions.financeView) ? '/financeiro' : undefined}
+          />
+        )}
         <Tile label="OS abertas" value={formatNumber(d.openOrders)} icon={ClipboardList} to={ordersLink} />
         <Tile label="OS em andamento" value={formatNumber(d.inProgressOrders)} icon={Hammer} to={ordersLink} />
         <Tile label="OS concluídas" value={formatNumber(d.completedOrders)} icon={CheckCircle2} />
         <Tile label="Serviços realizados" value={formatNumber(d.servicesPerformed)} icon={Wrench} />
-        <Tile label="Veículos cadastrados" value={formatNumber(d.vehiclesRegistered)} icon={Car} to={can(Permissions.vehiclesView) ? '/veiculos' : undefined} />
+        <Tile
+          label="Veículos cadastrados"
+          value={formatNumber(d.vehiclesRegistered)}
+          icon={Car}
+          to={can(Permissions.vehiclesView) ? '/veiculos' : undefined}
+        />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         {d.monthlyResults && (
           <div className="lg:col-span-2">
-            <ChartCard title="Faturamento e despesas" description="Valores efetivamente recebidos e pagos nos últimos 12 meses." series={monthlySeries} rows={monthlyRows} categoryLabel="Mês">
+            <ChartCard
+              title="Faturamento e despesas"
+              description="Valores efetivamente recebidos e pagos nos últimos 12 meses."
+              series={monthlySeries}
+              rows={monthlyRows}
+              categoryLabel="Mês"
+            >
               <ColumnChart rows={monthlyRows} series={monthlySeries} />
             </ChartCard>
           </div>
         )}
 
-        <ChartCard title="Serviços mais realizados" description="Em ordens de serviço concluídas." series={[servicesSeries]} rows={serviceRows} categoryLabel="Serviço" format={formatNumber} empty="Nenhum serviço concluído ainda.">
+        <ChartCard
+          title="Serviços mais realizados"
+          description="Em ordens de serviço concluídas."
+          series={[servicesSeries]}
+          rows={serviceRows}
+          categoryLabel="Serviço"
+          format={formatNumber}
+          empty="Nenhum serviço concluído ainda."
+        >
           <RankingChart rows={serviceRows} series={servicesSeries} format={formatNumber} />
         </ChartCard>
 
         <Card>
-          <CardHeader><CardTitle>Movimentações recentes</CardTitle></CardHeader>
+          <CardHeader>
+            <CardTitle>Movimentações recentes</CardTitle>
+          </CardHeader>
           <CardContent>
             {d.recentActivity.length === 0 ? (
               <p className="py-12 text-center text-sm text-muted-foreground">Nenhuma movimentação ainda.</p>
@@ -88,9 +125,13 @@ export function DashboardPage() {
               <ul className="divide-y text-sm">
                 {d.recentActivity.map((a, index) => (
                   <li key={`${a.workOrderId}-${index}`} className="py-2">
-                    <Link to={`/ordens-servico/${a.workOrderId}`} className="font-mono text-xs font-semibold hover:underline">{formatOrderNumber(a.workOrderNumber)}</Link>
+                    <Link to={`/ordens-servico/${a.workOrderId}`} className="font-mono text-xs font-semibold hover:underline">
+                      {formatOrderNumber(a.workOrderNumber)}
+                    </Link>
                     <p className="mt-0.5">{a.description}</p>
-                    <p className="text-xs text-muted-foreground">{a.userName ?? 'Sistema'} · {formatDateTime(a.createdAt)}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {a.userName ?? 'Sistema'} · {formatDateTime(a.createdAt)}
+                    </p>
                   </li>
                 ))}
               </ul>

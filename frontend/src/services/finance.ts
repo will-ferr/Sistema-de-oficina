@@ -5,7 +5,7 @@ import { api } from './api'
 import { cleanParams, type ListParams } from './registry'
 
 const base = '/api/finance'
-const data = <T,>(r: { data: T }) => r.data
+const data = <T>(r: { data: T }) => r.data
 
 export const financeService = {
   list: (params: ListParams) => api.get<Paged<Transaction>>(`${base}/transactions`, { params: cleanParams(params) }).then(data),
@@ -28,8 +28,10 @@ export const financeService = {
   cancel: (id: string, reason: string) => api.post<TransactionDetails>(`${base}/transactions/${id}/cancel`, { reason }).then(data),
   summary: (from: string, to: string) => api.get<FinancialSummary>(`${base}/summary`, { params: { from, to } }).then(data),
   cashFlow: (from: string, to: string) => api.get<CashFlowReport>(`${base}/cash-flow`, { params: { from, to } }).then(data),
-  invoice: (workOrderId: string, input: { installments: number; firstDueDate: string; receiveFirstInstallmentWith: PaymentMethod | null }) =>
-    api.post<WorkOrderDetails>(`/api/work-orders/${workOrderId}/invoice`, input).then(data),
+  invoice: (
+    workOrderId: string,
+    input: { installments: number; firstDueDate: string; receiveFirstInstallmentWith: PaymentMethod | null },
+  ) => api.post<WorkOrderDetails>(`/api/work-orders/${workOrderId}/invoice`, input).then(data),
   cancelInvoice: (workOrderId: string, reason: string) =>
     api.post<WorkOrderDetails>(`/api/work-orders/${workOrderId}/invoice/cancel`, { reason }).then(data),
 }

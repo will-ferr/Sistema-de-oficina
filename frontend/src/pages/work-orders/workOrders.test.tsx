@@ -9,18 +9,68 @@ import type { WorkOrderDetails, WorkOrderItem } from '@/types/workOrders'
 import { Permissions } from '@/utils/permissions'
 
 const part: WorkOrderItem = {
-  id: 'i1', type: 'Product', serviceOfferingId: null, productId: 'p1', mechanicId: null, mechanicName: null,
-  description: 'Pastilha de freio', quantity: 2, unit: 'JG', unitPrice: 150, discount: 0, total: 300, stockStatus: 'Pending', availableStock: 1,
+  id: 'i1',
+  type: 'Product',
+  serviceOfferingId: null,
+  productId: 'p1',
+  mechanicId: null,
+  mechanicName: null,
+  description: 'Pastilha de freio',
+  quantity: 2,
+  unit: 'JG',
+  unitPrice: 150,
+  discount: 0,
+  total: 300,
+  stockStatus: 'Pending',
+  availableStock: 1,
 }
 
 const order: WorkOrderDetails = {
-  id: 'o1', number: 42, status: 'AwaitingApproval', customerId: 'c1', customerName: 'Maria Oliveira', customerPhone: '11987654321', customerWhatsApp: null,
-  vehicleId: 'v1', vehiclePlate: 'ABC1D23', vehicleBrand: 'Fiat', vehicleModel: 'Uno', vehicleModelYear: 2020, vehicleType: 'Car',
-  entryMileage: 51000, reportedProblem: 'Barulho ao frear', diagnosis: null, expectedDeliveryAt: null, internalNotes: null,
-  subtotal: 300, discount: 0, total: 300, approvedTotal: 0, createdAt: '2026-11-17T12:00:00Z', approvedAt: null, startedAt: null,
-  completedAt: null, deliveredAt: null, canceledAt: null, cancelReason: null, invoicedAt: null,
-  quoteExpiresAt: null, customerRespondedAt: null, customerRejectionReason: null, items: [part],
-  history: [{ id: 'h1', type: 'Created', description: 'Ordem de serviço aberta.', fromStatus: null, toStatus: null, userName: 'Ana Admin', createdAt: '2026-11-17T12:00:00Z' }],
+  id: 'o1',
+  number: 42,
+  status: 'AwaitingApproval',
+  customerId: 'c1',
+  customerName: 'Maria Oliveira',
+  customerPhone: '11987654321',
+  customerWhatsApp: null,
+  vehicleId: 'v1',
+  vehiclePlate: 'ABC1D23',
+  vehicleBrand: 'Fiat',
+  vehicleModel: 'Uno',
+  vehicleModelYear: 2020,
+  vehicleType: 'Car',
+  entryMileage: 51000,
+  reportedProblem: 'Barulho ao frear',
+  diagnosis: null,
+  expectedDeliveryAt: null,
+  internalNotes: null,
+  subtotal: 300,
+  discount: 0,
+  total: 300,
+  approvedTotal: 0,
+  createdAt: '2026-11-17T12:00:00Z',
+  approvedAt: null,
+  startedAt: null,
+  completedAt: null,
+  deliveredAt: null,
+  canceledAt: null,
+  cancelReason: null,
+  invoicedAt: null,
+  quoteExpiresAt: null,
+  customerRespondedAt: null,
+  customerRejectionReason: null,
+  items: [part],
+  history: [
+    {
+      id: 'h1',
+      type: 'Created',
+      description: 'Ordem de serviço aberta.',
+      fromStatus: null,
+      toStatus: null,
+      userName: 'Ana Admin',
+      createdAt: '2026-11-17T12:00:00Z',
+    },
+  ],
 }
 
 const mockOrder = (o: WorkOrderDetails) => server.use(http.get('/api/work-orders/o1', () => HttpResponse.json(o)))
@@ -103,7 +153,10 @@ describe('work order details', () => {
     mockOrder({ ...order, status: 'InProgress' })
     server.use(
       http.post('/api/work-orders/o1/complete', () =>
-        HttpResponse.json({ detail: 'Estoque insuficiente de Pastilha de freio: disponível 1 JG, necessário 2 JG.', code: 'insufficient_stock' }, { status: 422 }),
+        HttpResponse.json(
+          { detail: 'Estoque insuficiente de Pastilha de freio: disponível 1 JG, necessário 2 JG.', code: 'insufficient_stock' },
+          { status: 422 },
+        ),
       ),
     )
     renderApp('/ordens-servico/o1', adminUser)
@@ -158,11 +211,32 @@ describe('work order progress', () => {
 describe('work order list on a phone', () => {
   it('shows each order as a card that opens the order', async () => {
     asPhone()
-    server.use(http.get('/api/work-orders', () => HttpResponse.json({
-      items: [{ id: 'o1', number: 42, status: 'InProgress', customerId: 'c1', customerName: 'Maria Oliveira', vehicleId: 'v1', vehiclePlate: 'ABC1D23',
-        vehicleBrand: 'Fiat', vehicleModel: 'Uno', total: 300, createdAt: '2026-11-17T12:00:00Z', expectedDeliveryAt: null }],
-      page: 1, pageSize: 20, totalCount: 1, totalPages: 1,
-    })))
+    server.use(
+      http.get('/api/work-orders', () =>
+        HttpResponse.json({
+          items: [
+            {
+              id: 'o1',
+              number: 42,
+              status: 'InProgress',
+              customerId: 'c1',
+              customerName: 'Maria Oliveira',
+              vehicleId: 'v1',
+              vehiclePlate: 'ABC1D23',
+              vehicleBrand: 'Fiat',
+              vehicleModel: 'Uno',
+              total: 300,
+              createdAt: '2026-11-17T12:00:00Z',
+              expectedDeliveryAt: null,
+            },
+          ],
+          page: 1,
+          pageSize: 20,
+          totalCount: 1,
+          totalPages: 1,
+        }),
+      ),
+    )
     mockOrder(order)
     renderApp('/ordens-servico', adminUser)
 
@@ -182,10 +256,12 @@ describe('work order details on a phone', () => {
     asPhone()
     mockOrder({ ...order, status: 'Approved' })
     let started = false
-    server.use(http.post('/api/work-orders/o1/start', () => {
-      started = true
-      return HttpResponse.json({ ...order, status: 'InProgress' })
-    }))
+    server.use(
+      http.post('/api/work-orders/o1/start', () => {
+        started = true
+        return HttpResponse.json({ ...order, status: 'InProgress' })
+      }),
+    )
     renderApp('/ordens-servico/o1', adminUser)
 
     const bar = await screen.findByRole('toolbar', { name: 'Ações da ordem de serviço' })
@@ -205,4 +281,3 @@ describe('work order details on a phone', () => {
     expect(await within(bar).findByRole('button', { name: 'Concluir' })).toBeInTheDocument()
   })
 })
-

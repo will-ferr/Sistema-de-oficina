@@ -33,7 +33,11 @@ export function MovementsTable({ productId }: { productId?: string }) {
       <SearchBar value={list.search} onChange={list.setSearch} placeholder="Buscar por produto ou SKU">
         <NativeSelect aria-label="Tipo de movimentação" value={list.filters.type} onChange={(e) => list.setFilter('type', e.target.value)}>
           <option value="">Todos os tipos</option>
-          {Object.entries(movementLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          {Object.entries(movementLabels).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
         </NativeSelect>
       </SearchBar>
 
@@ -60,9 +64,17 @@ export function MovementsTable({ productId }: { productId?: string }) {
                   <TableRow key={m.id}>
                     <TableCell className="whitespace-nowrap text-muted-foreground">{formatDateTime(m.createdAt)}</TableCell>
                     {!productId && <TableCell className="font-medium">{m.productName}</TableCell>}
-                    <TableCell><Badge variant="outline">{movementLabels[m.type]}</Badge></TableCell>
-                    <TableCell className={cn('text-right font-medium tabular-nums', m.quantity > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-destructive')}>
-                      {m.quantity > 0 ? '+' : ''}{formatNumber(m.quantity)} {m.unit}
+                    <TableCell>
+                      <Badge variant="outline">{movementLabels[m.type]}</Badge>
+                    </TableCell>
+                    <TableCell
+                      className={cn(
+                        'text-right font-medium tabular-nums',
+                        m.quantity > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-destructive',
+                      )}
+                    >
+                      {m.quantity > 0 ? '+' : ''}
+                      {formatNumber(m.quantity)} {m.unit}
                     </TableCell>
                     <TableCell className="hidden text-right tabular-nums sm:table-cell">{formatNumber(m.balanceAfter)}</TableCell>
                     <TableCell className="hidden max-w-xs truncate md:table-cell">{m.reason}</TableCell>
@@ -72,7 +84,12 @@ export function MovementsTable({ productId }: { productId?: string }) {
               </TableBody>
             </Table>
           </div>
-          <Pagination page={query.data.page} totalPages={query.data.totalPages} totalCount={query.data.totalCount} onPageChange={list.setPage} />
+          <Pagination
+            page={query.data.page}
+            totalPages={query.data.totalPages}
+            totalCount={query.data.totalCount}
+            onPageChange={list.setPage}
+          />
         </>
       )}
     </>
