@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useUnsavedChanges } from '@/hooks/useUnsavedChanges'
 import { Sparkles, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -33,6 +34,7 @@ export function NewPurchaseOrderPage() {
   const [notes, setNotes] = useState('')
   const [lines, setLines] = useState<Line[]>([])
   const [productToAdd, setProductToAdd] = useState('')
+  const unsaved = useUnsavedChanges(!!supplierId || !!expectedAt || !!notes.trim() || lines.length > 0)
 
   const suppliers = useQuery({ queryKey: ['suppliers', 'options'], queryFn: () => suppliersService.list({ pageSize: 100 }) })
   const products = useQuery({ queryKey: ['products', 'options'], queryFn: () => productsService.list({ isActive: true, pageSize: 100 }) })
@@ -78,6 +80,7 @@ export function NewPurchaseOrderPage() {
     onSuccess: (order) => {
       toast.success('Pedido de compra criado.')
       void queryClient.invalidateQueries({ queryKey: ['purchase-orders'] })
+      unsaved.allowLeaving()
       navigate(`/compras/${order.id}`)
     },
     onError: notifyError,
@@ -86,6 +89,7 @@ export function NewPurchaseOrderPage() {
   return (
     <>
       <PageHeader title="Novo pedido de compra" />
+      {unsaved.dialog}
       <div className="grid gap-5">
         <FormSection title="Fornecedor">
           <div className="grid gap-4 sm:grid-cols-3">

@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useUnsavedChanges } from '@/hooks/useUnsavedChanges'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { Controller, useForm } from 'react-hook-form'
@@ -36,6 +37,7 @@ export function NewWorkOrderPage() {
     defaultValues: { customer: null, vehicleId: '', entryMileage: 0, reportedProblem: '', expectedDeliveryAt: '', internalNotes: '' },
   })
   const { errors } = form.formState
+  const unsaved = useUnsavedChanges(form.formState.isDirty)
   const customer = form.watch('customer')
   const vehicleId = form.watch('vehicleId')
 
@@ -66,6 +68,7 @@ export function NewWorkOrderPage() {
       toast.success('Ordem de serviço aberta.')
       void queryClient.invalidateQueries({ queryKey: ['work-orders'] })
       queryClient.setQueryData(['work-order', order.id], order)
+      unsaved.allowLeaving()
       navigate(`/ordens-servico/${order.id}`)
     },
     onError: (e) => handleFormError(e, form.setError),
@@ -74,6 +77,7 @@ export function NewWorkOrderPage() {
   return (
     <>
       <PageHeader title="Nova ordem de serviço" description="Registre a entrada do veículo. Serviços e peças são adicionados em seguida." />
+      {unsaved.dialog}
       <form className="grid gap-5" onSubmit={form.handleSubmit((v) => mutation.mutate(v))} noValidate>
         <FormSection title="Cliente e veículo">
           <div className="grid gap-4 sm:grid-cols-2">

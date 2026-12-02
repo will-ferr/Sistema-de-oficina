@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useUnsavedChanges } from '@/hooks/useUnsavedChanges'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -115,6 +116,7 @@ function CustomerForm({ customer }: { customer?: CustomerDetails }) {
   const queryClient = useQueryClient()
   const form = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: customer ? toForm(customer) : empty })
   const { errors } = form.formState
+  const unsaved = useUnsavedChanges(form.formState.isDirty)
   const type = form.watch('type')
 
   const mutation = useMutation({
@@ -123,6 +125,7 @@ function CustomerForm({ customer }: { customer?: CustomerDetails }) {
       toast.success(customer ? 'Cliente atualizado.' : 'Cliente cadastrado.')
       void queryClient.invalidateQueries({ queryKey: ['customers'] })
       queryClient.setQueryData(['customer', saved.id], saved)
+      unsaved.allowLeaving()
       navigate(`/clientes/${saved.id}`)
     },
     onError: (error) => handleFormError(error, form.setError),
@@ -133,6 +136,7 @@ function CustomerForm({ customer }: { customer?: CustomerDetails }) {
   return (
     <>
       <PageHeader title={customer ? 'Editar cliente' : 'Novo cliente'} description={customer?.name} />
+      {unsaved.dialog}
       <form className="grid gap-5" onSubmit={form.handleSubmit((v) => mutation.mutate(v))} noValidate>
         <FormSection title="Identificação">
           <div className="grid gap-4 sm:grid-cols-3">

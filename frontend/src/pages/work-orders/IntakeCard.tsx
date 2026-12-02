@@ -115,7 +115,7 @@ export function IntakeCard({ order }: { order: WorkOrderDetails }) {
 
       {editing && i && <InspectionDialog orderId={order.id} inspection={i} onClose={() => setEditing(false)} />}
       {viewing && (
-        <Dialog open onOpenChange={(open) => !open && setViewing(null)}>
+        <Dialog open onOpenChange={(open) => !open && setViewing(null)} disablePointerDismissal={false}>
           <DialogContent className="sm:max-w-3xl">
             <DialogHeader><DialogTitle>{viewing.caption ?? 'Foto do veículo'}</DialogTitle></DialogHeader>
             <PhotoImage orderId={order.id} photo={viewing} className="max-h-[70svh] w-full rounded-md object-contain" />

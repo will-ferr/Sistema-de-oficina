@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import type { ReactElement } from 'react'
-import { MemoryRouter } from 'react-router'
+import { createMemoryRouter, RouterProvider } from 'react-router'
 import { Toaster } from '@/components/ui/sonner'
 import { AuthProvider } from '@/contexts/AuthContext'
 import { AppRoutes } from '@/routes/AppRoutes'
@@ -43,14 +43,13 @@ export function renderApp(path: string, user?: CurrentUser | null) {
         : HttpResponse.json({ detail: 'Sessão expirada. Faça login novamente.' }, { status: 401 }),
     ),
   )
+  const router = createMemoryRouter(
+    [{ path: '*', element: <AuthProvider><AppRoutes /><Toaster /></AuthProvider> }],
+    { initialEntries: [path] },
+  )
   return render(
     <QueryClientProvider client={newQueryClient()}>
-      <MemoryRouter initialEntries={[path]}>
-        <AuthProvider>
-          <AppRoutes />
-          <Toaster />
-        </AuthProvider>
-      </MemoryRouter>
+      <RouterProvider router={router} />
     </QueryClientProvider>,
   )
 }

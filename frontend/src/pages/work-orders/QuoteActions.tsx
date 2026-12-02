@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Copy, FileDown, Send } from 'lucide-react'
+import { Copy, Send } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { useWorkshop, WhatsAppButton } from '@/components/shared/WhatsAppButton'
@@ -13,14 +13,9 @@ import { notifyError } from '@/utils/form'
 import { messages } from '@/utils/whatsapp'
 import { formatOrderNumber } from './WorkOrderStatusBadge'
 
-export function QuotePdfButton({ order }: { order: WorkOrderDetails }) {
-  const download = useMutation({ mutationFn: () => quotesService.downloadPdf(order.id, order.number), onError: notifyError })
-  return (
-    <Button variant="outline" disabled={download.isPending} onClick={() => download.mutate()}>
-      <FileDown aria-hidden /> Orçamento (PDF)
-    </Button>
-  )
-}
+export const useQuotePdf = (order: WorkOrderDetails) =>
+  useMutation({ mutationFn: () => quotesService.downloadPdf(order.id, order.number), onError: notifyError })
+
 
 /** Generates the personal approval link and hands it to WhatsApp. */
 export function SendQuoteDialog({ order, onClose }: { order: WorkOrderDetails; onClose: () => void }) {

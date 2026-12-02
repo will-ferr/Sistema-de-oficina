@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { BrowserRouter } from 'react-router'
+import { createBrowserRouter, RouterProvider } from 'react-router'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { AuthProvider } from '@/contexts/AuthContext'
@@ -18,17 +18,24 @@ const queryClient = new QueryClient({
   },
 })
 
+function Root() {
+  return (
+    <AuthProvider>
+      <TooltipProvider>
+        <AppRoutes />
+        <Toaster richColors position="bottom-right" mobileOffset={{ bottom: 88 }} />
+      </TooltipProvider>
+    </AuthProvider>
+  )
+}
+
+// A data router (needed for useBlocker, which guards unsaved forms); the routes stay declarative in AppRoutes.
+const router = createBrowserRouter([{ path: '*', element: <Root /> }])
+
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <AuthProvider>
-          <TooltipProvider>
-            <AppRoutes />
-            <Toaster richColors position="bottom-right" />
-          </TooltipProvider>
-        </AuthProvider>
-      </BrowserRouter>
+      <RouterProvider router={router} />
     </QueryClientProvider>
   )
 }

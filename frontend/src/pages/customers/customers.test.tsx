@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
@@ -98,3 +98,33 @@ describe('customers', () => {
     expect(await screen.findByText('Já existe um cliente cadastrado com este CPF/CNPJ.')).toBeInTheDocument()
   })
 })
+
+describe('unsaved changes', () => {
+  it('asks before leaving a form with changes and stays when the user regrets it', async () => {
+    server.use(http.get('/api/customers', () => HttpResponse.json(page([listItem]))))
+    renderApp('/clientes/novo', adminUser)
+
+    await userEvent.type(await screen.findByLabelText(/^Nome/), 'João')
+    await userEvent.click(screen.getByRole('link', { name: 'Cancelar' }))
+
+    const dialog = await screen.findByRole('alertdialog', { name: 'Descartar alterações?' })
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(screen.getByLabelText(/^Nome/)).toHaveValue('João')
+
+    await userEvent.click(screen.getByRole('link', { name: 'Cancelar' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Descartar e sair' }))
+    expect(await screen.findByText('Maria Oliveira')).toBeInTheDocument()
+  })
+
+  it('leaves an untouched form without asking', async () => {
+    server.use(http.get('/api/customers', () => HttpResponse.json(page([listItem]))))
+    renderApp('/clientes/novo', adminUser)
+
+    await userEvent.click(await screen.findByRole('link', { name: 'Cancelar' }))
+
+    expect(await screen.findByText('Maria Oliveira')).toBeInTheDocument()
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+  })
+})
+

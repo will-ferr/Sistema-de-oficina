@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
@@ -174,6 +174,35 @@ describe('work order list on a phone', () => {
 
     await userEvent.click(card)
     expect(await screen.findByRole('heading', { name: 'OS-000042' })).toBeInTheDocument()
+  })
+})
+
+describe('work order details on a phone', () => {
+  it('keeps the main action in a bottom bar and the others in a menu', async () => {
+    asPhone()
+    mockOrder({ ...order, status: 'Approved' })
+    let started = false
+    server.use(http.post('/api/work-orders/o1/start', () => {
+      started = true
+      return HttpResponse.json({ ...order, status: 'InProgress' })
+    }))
+    renderApp('/ordens-servico/o1', adminUser)
+
+    const bar = await screen.findByRole('toolbar', { name: 'Ações da ordem de serviço' })
+    expect(within(bar).queryByRole('button', { name: 'Cancelar OS' })).not.toBeInTheDocument()
+
+    const items = screen.getByRole('list', { name: 'Itens da ordem de serviço' })
+    expect(within(items).getByText('Pastilha de freio')).toBeInTheDocument()
+    expect(within(items).getByText('2 JG × R$ 150,00')).toBeInTheDocument()
+
+    await userEvent.click(within(bar).getByRole('button', { name: 'Mais ações' }))
+    expect(await screen.findByRole('menuitem', { name: 'Cancelar OS' })).toBeInTheDocument()
+    expect(screen.getByRole('menuitem', { name: 'Orçamento (PDF)' })).toBeInTheDocument()
+    await userEvent.keyboard('{Escape}')
+
+    await userEvent.click(within(bar).getByRole('button', { name: 'Iniciar execução' }))
+    await waitFor(() => expect(started).toBe(true))
+    expect(await within(bar).findByRole('button', { name: 'Concluir' })).toBeInTheDocument()
   })
 })
 
